@@ -1,0 +1,158 @@
+tabla,esquema,dueno,lectores,estado_asignacion,estado_tabla,dueno_texto_anexo_a,lectores_texto_anexo_a
+platform.tenants,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo y los demás agentes
+platform.branches,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo y los demás agentes
+platform.app_users,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo
+platform.tenant_modules,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
+platform.tenant_configs,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
+platform.date_attribution_rules,platform,operador-plataforma,inventario,,desplegada,Operador de la plataforma,Inventario
+platform.connectors,platform,operador-plataforma,agente-de-cada-fuente,,desplegada,Operador de la plataforma,Agente de cada fuente
+platform.connector_sync_runs,platform,conectores-sistema,agente-de-cada-fuente,sistema,desplegada,Conectores (sistema),Agente de cada fuente
+platform.raw_ingestions,platform,conectores-sistema,whatsapp;agente-de-cada-fuente,sistema,desplegada,Conectores (sistema),WhatsApp (evidencias recibidas por WhatsApp); agente de cada fuente
+platform.process_catalog,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
+platform.process_releases,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
+platform.tenant_process_pins,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
+platform.tenant_agents,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo
+platform.agent_runs,platform,sistema,cada-agente;ceo,bitácora de ejecuciones,desplegada,Sistema (bitácora de ejecuciones),Cada agente registra sus propias ejecuciones; GenCeo
+platform.approval_requests,platform,agente-solicitante,ceo,,desplegada,El agente que propone la acción crea la solicitud,GenCeo (enruta al dueño)
+platform.audit_log,platform,sistema,ceo,bitácora inmutable,desplegada,Sistema (bitácora inmutable),GenCeo
+platform.data_quality_issues,platform,agente-que-detecta,analitica,,desplegada,Agente del área que detecta el problema,Analítica
+core.attachments,core,whatsapp,caja-pos;agente-creador,propuesta,desplegada,WhatsApp para las fotos de corte (propuesta),Caja; el agente que creó cada adjunto
+core.business_units,core,caja-pos,todos,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),Todos los agentes
+core.customers,core,ventas,todos,propuesto,desplegada,Ventas (propuesto),Todos los agentes
+core.suppliers,core,compras,inventario,propuesto,desplegada,Compras (propuesto),Inventario
+core.payment_methods,core,caja-pos,todos,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),Todos los agentes
+core.fx_rates,core,caja-pos,todos,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),Todos los agentes
+pos.business_days,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.shift_closings,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.closing_payments,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.sales,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.sale_lines,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.sale_payments,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.tip_pools,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.tip_allocations,pos,caja-pos,analitica,,desplegada,Caja,Analítica
+pos.card_batches,pos,caja-pos,bancos;analitica,,desplegada,Caja,Bancos; Analítica
+pos.cash_deposits,pos,caja-pos,bancos,,desplegada,Caja,Bancos
+pos.cash_deposit_closings,pos,caja-pos,bancos,,desplegada,Caja,Bancos
+pos.terminals,pos,caja-pos,bancos,propuesta,desplegada,Caja (propuesta),Bancos
+pos.events,pos,proyectos,,propuesto,desplegada,Proyectos (propuesto),—
+pos.event_staff,pos,proyectos,,propuesto,desplegada,Proyectos (propuesto),—
+pos.dining_areas,pos,operaciones,,decidido,desplegada,Operaciones (decidido),—
+pos.tables,pos,operaciones,,decidido,desplegada,Operaciones (decidido),—
+pos.menu_items,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.menu_combo_items,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.menu_item_modifier_groups,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.modifier_groups,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.modifiers,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.sale_line_modifiers,pos,caja-pos,,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),—
+pos.kitchen_tickets,pos,operaciones,,decidido,desplegada,Operaciones (decidido),—
+pos.kitchen_ticket_lines,pos,operaciones,,decidido,desplegada,Operaciones (decidido),—
+inv.products,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.categories,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.units,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.locations,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.movements,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.counts,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.count_lines,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.stock_levels,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.purchases,inv,compras,inventario;analitica,decidido 8/12/2026,desplegada,Compras (decidido 8/12/2026),Inventario (actualiza solo los campos de recepción: `received_date` y `status`); Analítica
+inv.purchase_lines,inv,compras,inventario;analitica,decidido 8/12/2026,desplegada,Compras (decidido 8/12/2026),Inventario; Analítica
+inv.product_cost_history,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.daily_consumption,inv,inventario,analitica,,desplegada,Inventario,Analítica
+inv.recipes,inv,inventario,analitica,propuesta,desplegada,Inventario (propuesta),Analítica
+inv.recipe_lines,inv,inventario,analitica,propuesta,desplegada,Inventario (propuesta),Analítica
+bank.bank_accounts,bank,bancos,analitica,,desplegada,Bancos,Analítica
+bank.statements,bank,bancos,analitica,,desplegada,Bancos,Analítica
+bank.movements,bank,bancos,analitica,,desplegada,Bancos,Analítica
+bank.classification_rules,bank,bancos,analitica,,desplegada,Bancos,Analítica
+bank.card_settlements,bank,bancos,caja-pos;analitica,,desplegada,Bancos,Caja; Analítica
+bank.balance_snapshots,bank,bancos,analitica,,desplegada,Bancos,Analítica
+fel.documents,fel,facturacion,analitica,,desplegada,Facturación,Analítica
+fel.document_lines,fel,facturacion,analitica,,desplegada,Facturación,Analítica
+fel.withholdings,fel,facturacion,analitica,,desplegada,Facturación,Analítica
+fin.money_accounts,fin,finanzas-contabilidad,caja-pos;bancos;analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Caja; Bancos; Analítica
+fin.transactions,fin,finanzas-contabilidad,caja-pos;bancos;analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Caja; Bancos; Analítica
+fin.reconciliations,fin,bancos,analitica,propuesta,desplegada,Bancos (propuesta),Analítica
+fin.reconciliation_items,fin,bancos,analitica,propuesta,desplegada,Bancos (propuesta),Analítica
+fin.accounts,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.bills,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.bill_payments,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.receivables,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.receivable_movements,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.petty_cash_funds,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.petty_cash_vouchers,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.petty_cash_counts,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.petty_cash_replenishments,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.partners,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_capital_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_loans,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_loan_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.profit_distributions,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.distribution_runs,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.distribution_lines,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.budgets,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.kpi_definitions,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.kpi_values,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+fin.period_closes,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+analytics,analytics,ninguno-vistas,analitica;dashboard,son vistas,desplegada,No se escribe (son vistas),Analítica; dashboard
+hr.attendance_punches,hr,operaciones,rrhh;analitica,decidido,desplegada,Operaciones (decidido),Recursos Humanos; Analítica
+hr.climate_dimensions,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_question_options,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_questions,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_response_answers,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_responses,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_surveys,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.climate_templates,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.departments,hr,rrhh,operaciones;analitica,propuesto,desplegada,Recursos Humanos (propuesto),Operaciones; Analítica
+hr.employee_compensation,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.employee_movements,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.employees,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.eval_factor_options,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.eval_factors,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.eval_sections,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.eval_templates,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.job_descriptions,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.job_positions,hr,rrhh,operaciones;analitica,propuesto,desplegada,Recursos Humanos (propuesto),Operaciones; Analítica
+hr.leave_requests,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.leave_types,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.pay_concepts,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.payroll_line_details,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.payroll_lines,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.payroll_runs,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.performance_cycles,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.performance_review_answers,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.performance_reviews,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+hr.shift_schedules,hr,operaciones,rrhh;analitica,decidido,desplegada,Operaciones (decidido),Recursos Humanos; Analítica
+hr.shift_templates,hr,operaciones,rrhh;analitica,decidido,desplegada,Operaciones (decidido),Recursos Humanos; Analítica
+hr.vacation_balances,hr,rrhh,analitica,propuesto,desplegada,Recursos Humanos (propuesto),Analítica
+acct.account_balances,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.depreciation_schedules,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.entry_sequences,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.fiscal_periods,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.fiscal_years,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.fixed_assets,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.journal_entries,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.journal_lines,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.labor_provisions,acct,finanzas-contabilidad,rrhh;analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Recursos Humanos; Analítica
+acct.posting_rule_lines,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.posting_rules,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.statutory_rates,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.tax_filings,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+acct.tax_profiles,acct,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
+crm.activities,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.customer_contacts,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.customer_payments,crm,ventas,proyectos;analitica,decidido,desplegada,Ventas (decidido),Proyectos; Analítica
+crm.customer_types,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.deal_stage_history,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.deals,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.engagement_expenses,crm,proyectos,ventas;analitica,propuesto,desplegada,Proyectos (propuesto),Ventas; Analítica
+crm.engagement_staff,crm,proyectos,ventas;analitica,propuesto,desplegada,Proyectos (propuesto),Ventas; Analítica
+crm.engagements,crm,proyectos,ventas;analitica,propuesto,desplegada,Proyectos (propuesto),Ventas; Analítica
+crm.leads,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.payment_schedules,crm,ventas,proyectos;analitica,decidido,desplegada,Ventas (decidido),Proyectos; Analítica
+crm.pipeline_stages,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.pipelines,crm,ventas,analitica,decidido,desplegada,Ventas (decidido),Analítica
+crm.quote_lines,crm,ventas,proyectos;analitica,decidido,desplegada,Ventas (decidido),Proyectos; Analítica
+crm.quotes,crm,ventas,proyectos;analitica,decidido,desplegada,Ventas (decidido),Proyectos; Analítica
+crm.sales_orders,crm,ventas,proyectos;analitica,decidido,desplegada,Ventas (decidido),Proyectos; Analítica
+legal.documents,legal,legal-cumplimiento,,decidido 8/12/2026,propuesta (no existe en migraciones),Legal y Cumplimiento (decidido 8/12/2026),—
+legal.document_renewals,legal,legal-cumplimiento,,decidido 8/12/2026,propuesta (no existe en migraciones),Legal y Cumplimiento (decidido 8/12/2026),—

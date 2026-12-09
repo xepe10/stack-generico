@@ -1,0 +1,15 @@
+name: reglas-del-cliente
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: El repo del cliente no toca baseline/ y sus skills son válidos
+        run: python3 tools/check_client_repo.py --base origin/${{ github.base_ref }}
+      - name: Sin secretos
+        run: python3 tools/secretscan.py .

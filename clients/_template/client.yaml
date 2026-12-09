@@ -1,0 +1,39 @@
+# client.yaml — configuración de un cliente del stack genérico
+# Lo rellena el CEO con el skill baseline/ceo/skills/generar-skills-cliente.md.
+# Nunca va una credencial aquí: solo referencias a la bóveda (vault_ref).
+# Lo que el cliente no dio se deja como "PENDIENTE".
+stack_version: v0.3.0           # versión de stack-generico con la que se desplegó (debe coincidir con stack.lock.yaml)
+tenant:
+  slug: PENDIENTE              # ^[a-z0-9][a-z0-9-]{1,62}$
+  trade_name: PENDIENTE
+  legal_name: PENDIENTE        # paso 2; NULL si no se proporciona
+  nit: PENDIENTE
+  tenant_id: PENDIENTE         # UUID de platform.tenants (después del alta)
+  release_channel: stable      # canary: solo clientes de prueba que el operador designe; el resto, stable
+  timezone: America/Guatemala
+  base_currency: GTQ
+  plan: PENDIENTE              # decisión 7
+  modulos: []                  # pos, inv, bank, fel, hr, fin, acct, crm, analytics, messaging
+sucursales: []                 # - {code, nombre, direccion, business_day_cutoff: "06:00", opening_hours}
+usuarios_aprobadores: []       # - {nombre, rol, whatsapp, approval_limit}  (paso 4)
+sistemas:                      # parámetros {...} de los skills genéricos
+  pos: PENDIENTE               # {pos}  paso 12
+  sistema_inventario: PENDIENTE   # paso 14
+  banco: []                    # {banco}  paso 8: - {banco, cuenta_alias, tipo, moneda, last4, vault_ref}
+  certificador_fel: PENDIENTE  # paso 13
+  gateway_whatsapp: PENDIENTE  # paso 5 (decisión 3)
+  app_finanzas: PENDIENTE      # paso 18 (decisión 5)
+  biometrico: PENDIENTE        # paso 18
+  hojas_historial: []          # paso 7
+  carpeta_respaldos_pos: PENDIENTE   # paso 18
+  almacen_archivos: supabase_storage_bucket_privado   # RNF-28
+whatsapp:
+  numero_negocio: PENDIENTE
+  grupos: []                   # ver baseline/interactions/whatsapp-groups.md
+  rutas: []                    # - {name, grupo, destino_agente, mode: forward_only, notas}
+horarios: {}                   # paso 19: lotes, rutinas, chequeos (clave → hora/días)
+umbrales: {}                   # paso 19: caja.umbral_diferencia, aprobaciones.*
+agentes_activos: []            # slugs de baseline que cumplen su criterio de «listo»
+interacciones: []              # ajustes del cliente a baseline/interactions/flows (RF-39)
+skills_cliente: []             # - {name, extends, mode, version}
+pins: []                       # - {process_key, pinned_version, reason, pinned_until}

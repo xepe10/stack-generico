@@ -1,0 +1,42 @@
+# Changelog
+
+Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `platform.process_catalog` usan `core.semver` (`v0.2.0`).
+
+## v0.3.0 — 8 de diciembre de 2026
+
+**Separación del stack en dos repositorios.** Hasta v0.2.0 existía un solo repo (local, sin remoto) con la línea base y la carpeta del primer cliente. Desde v0.3.0:
+
+- **`stack-generico` (este repo):** solo la línea base y la plantilla de cliente. No contiene datos de ningún cliente.
+- **`stack-<cliente>`:** un repo privado por cliente con `clients/<slug>/` y `stack.lock.yaml` que fija la versión de este repo. El primero es el del cliente de referencia.
+
+**Qué cambió**
+- El CEO de la línea base se llama ahora **GenCeo (CEO Genérico)** y es el agente que se deja listo para exportar. El slug técnico sigue siendo `ceo`.
+- Salieron de este repo: la carpeta de cliente de referencia (`client.yaml`, 10 skills propios, proceso, rutas, scripts, matriz), el seed de alta del tenant, la REQ v1.9 completa, `fuentes.md` y las contradicciones/pendientes propias de ese cliente (`decisiones-abiertas.md` quedó con lo genérico).
+- Se quitaron o generalizaron los nombres propios de un cliente: nombres de agentes con sufijo de cliente, sistemas concretos (POS, inventario, banco, gateway de WhatsApp, app de finanzas) y personas. En SQL solo se tocaron comentarios y valores de ejemplo, más dos identificadores y un valor por defecto (abajo).
+- Nuevo: `clients/_template/` ahora incluye `stack.lock.yaml.template`, `seeds/tenant.sql.template`, `tools/check_client_repo.py`, `tools/secretscan.py` y `ci/ci.yml` para el repo del cliente.
+- Nuevo: `tools/check_generico.py` (sin clientes en el repo, sin sistemas de cliente en `baseline/`, `SKILLS_INDEX.txt` al día, sin secretos), `tools/gen_index.py`, `tools/secretscan.py` y `SKILLS_INDEX.txt`. Reemplaza a `tools/check_client_pr.py`.
+- `generar-skills-cliente` y `docs/reglas-skills.md` describen el flujo de dos repos: el repo del cliente no puede contener ni modificar `baseline/`.
+
+**Cambios de esquema (solo para clientes nuevos; una base ya desplegada con el esquema anterior debe migrarse antes de adoptar v0.3.0)**
+- `fin.accounts.pl_group`: el valor heredado de un cliente se renombró a `cortesias_casa`, y la columna de la vista de resultados a `cortesias_casa`.
+- `core.suppliers`: se renombró la columna con el id de proveedor del sistema de inventario a `inventory_supplier_ref`.
+- Valor por defecto de `bank_name` (cuentas y estados de cuenta) y de `processor` (terminales): ahora `'Banco'`.
+- Sin cambios: columnas `legacy_wallet_*` y el valor `legacy_wallet` de `recon_type` (trazabilidad de migración desde una app de finanzas).
+
+## v0.2.0 — 8 de diciembre de 2026
+
+Primera versión publicada. Incluye el alcance pedido para la v0.1.0 más la ampliación del 8/12/2026; la v0.1.0 no se etiquetó por separado.
+
+**Línea base (v0.1.0 del pedido original)**
+- CEO, 11 agentes de área y 4 de soporte con `AGENT.md` (definición, alcance, tablas que posee y lee del Anexo A, conexiones, rutinas, criterio de «listo», ola, fuentes y pendientes).
+- Matriz agente-tablas en CSV (157 filas), esquema erp_01 a erp_21, seed de referencia y prueba de humo.
+- Procesos del CEO: despliegue (RF-35 a RF-41), onboarding de 19 pasos, validación por dato, paso a active, liberación de versiones y lote de reportes.
+- Copia de la REQ v1.9, decisiones abiertas y fuentes.
+
+**Ampliación del 8/12/2026 (instrucción del dueño del producto por llamada)**
+- Flujos transversales con diagrama de secuencia: cierre-de-dia, compras, eventos-proyectos, reporteria (`baseline/interactions/flows/`), con cada paso marcado como respaldado o propuesta; matriz de interacciones y handoffs generados desde los flujos.
+- Separación de skills: 41 genéricos en `baseline/` con parámetros (`{pos}`, `{banco}`, `{sistema_inventario}`…) y los skills propios de un cliente de referencia aparte (hoy viven en el repo de ese cliente).
+- `docs/reglas-skills.md`: criterios, nombres, `extends:` / `mode`, promoción por PR y regla de CI.
+- `clients/_template/` (`client.yaml`, plantillas de skill y proceso) y el skill del CEO `generar-skills-cliente`.
+- `tools/check_generico.py` y `.github/workflows/ci.yml` (propuestos): un PR de cliente no puede tocar `baseline/`.
+- Carpeta de un cliente de referencia con su `client.yaml`, notas por bot y scripts sin credenciales (desde v0.3.0 vive en el repo de ese cliente).

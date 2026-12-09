@@ -1,0 +1,109 @@
+# stack-generico
+
+Línea base **genérica** y versionada del stack de agentes para bares y restaurantes: definiciones de agentes, skills, procesos, interacciones, esquema ERP y la plantilla para instanciar un cliente nuevo. **No contiene datos de ningún cliente.** Cada cliente vive en su propio repositorio privado (`stack-<cliente>`) que fija la versión de este.
+
+- **Versión:** v0.3.0 (`VERSION`), 8 de diciembre de 2026
+- **Responsable:** PENDIENTE (responsable de la línea base)
+- **Idioma:** español (es-GT)
+- **Agente exportable:** **GenCeo** (CEO Genérico), definido en `baseline/ceo/`. Es el agente que se despliega en cada cliente nuevo.
+- **Base:** Requerimientos v1.9 (se cita por sección: 4.k, 4.l, Anexo A; el documento completo está en el repo privado del operador, no aquí), Guía de despliegue del CEO v0.1, esquema ERP erp_01 a erp_21.
+- **Regla de oro:** nada se inventa. Cada skill y proceso cita su fuente; lo que no tiene respaldo dice `PENDIENTE:` o «propuesta».
+
+## Qué es y qué no es
+
+| Este repo (`stack-generico`) | El repo de cada cliente (`stack-<cliente>`) |
+|---|---|
+| `baseline/`: agentes por área, skills y procesos genéricos con parámetros (`{pos}`, `{banco}`, `{sistema_inventario}`…), matriz agente-tablas, interacciones, esquema ERP | `clients/<slug>/`: `client.yaml`, skills y procesos propios (con `extends:`), seeds, rutas, scripts, notas por agente |
+| `clients/_template/`: plantilla para crear un cliente | `stack.lock.yaml`: la versión de `stack-generico` que usa |
+| Se versiona con tags `vX.Y.Z` | Se versiona con sus propios tags |
+| Nunca nombra sistemas ni datos de un cliente | Nunca modifica `baseline/` (ni contiene una copia editable) |
+
+## Estructura
+
+```
+README.md  VERSION  CHANGELOG.md  SKILLS_INDEX.txt
+baseline/
+  ceo/            AGENT.md (GenCeo)  skills/  processes/    # despliegue (RF-35..41), onboarding, gobierno
+  agents/<agente>/AGENT.md  skills/  processes/
+  interactions/   matrix.md  handoffs.md  whatsapp-groups.md  flows/<flujo>.md
+  matrix/agent-tables.csv                          # tabla, esquema, dueño, lectores (Anexo A)
+  schema/         README.md  migrations/  tests/
+clients/
+  _template/      client.yaml  stack.lock.yaml.template  skills/  processes/  seeds/  tools/  ci/
+docs/             decisiones-abiertas.md  reglas-skills.md  diagramas/
+tools/            check_generico.py  gen_index.py  secretscan.py
+.github/          workflows/ci.yml  CODEOWNERS
+```
+
+## Agentes
+
+Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de tablas en el Anexo A:
+
+- **Bancos** y **Facturación** son sub-roles del área de Finanzas y contabilidad: la 4.k reparte esa área entre Finanzas y Contabilidad, Bancos (cuentas bancarias y conciliaciones) y Facturación (DTE/FEL).
+- **Analítica** es transversal: solo lee y reporta; no posee tablas (son vistas).
+- **WhatsApp** es transversal: el canal de mensajería que reparte a los demás.
+- **Eventos no es un agente aparte** (decidido el 8/12/2026): es la etiqueta de Proyectos en bares.
+
+| Slug | Agente | Tipo | Área (4.k) | Nota | Tablas que posee | Skills | Procesos |
+|---|---|---|---|---|---|---|---|
+| [`ceo`](baseline/ceo/AGENT.md) | GenCeo (CEO Genérico, orquestador) | Orquestador | Corporativo y sociedad; despliegue | CEO Genérico, exportable | 7 | 9 | 6 |
+| [`ventas`](baseline/agents/ventas/AGENT.md) | Ventas | Área | Ventas y CRM | — | 14 | 2 | 1 |
+| [`compras`](baseline/agents/compras/AGENT.md) | Compras | Área | Compras | Pedidos y órdenes de compra (decidido 8/12/2026) | 3 | 3 | 1 |
+| [`caja-pos`](baseline/agents/caja-pos/AGENT.md) | Caja/POS | Área | Ventas (cierres y POS) | — | 21 | 3 | 1 |
+| [`inventario`](baseline/agents/inventario/AGENT.md) | Inventario | Área | Inventario | — | 12 | 5 | 2 |
+| [`finanzas-contabilidad`](baseline/agents/finanzas-contabilidad/AGENT.md) | Finanzas y Contabilidad | Área | Finanzas y contabilidad | — | 29 | 3 | 2 |
+| [`rrhh`](baseline/agents/rrhh/AGENT.md) | Recursos Humanos (RRHH) | Área | Recursos humanos | — | 27 | 2 | 1 |
+| [`operaciones`](baseline/agents/operaciones/AGENT.md) | Operaciones | Área | Operaciones | — | 7 | 2 | 1 |
+| [`proyectos`](baseline/agents/proyectos/AGENT.md) | Proyectos (etiqueta «Eventos» en bares) | Área | Proyectos | Se llama «Eventos» en bares | 5 | 1 | 1 |
+| [`legal-cumplimiento`](baseline/agents/legal-cumplimiento/AGENT.md) | Legal y Cumplimiento | Área | Legal y cumplimiento | — | 2 | 2 | 1 |
+| [`marketing`](baseline/agents/marketing/AGENT.md) | Marketing | Área | Marketing | — | 0 | 1 | 0 |
+| [`mantenimiento`](baseline/agents/mantenimiento/AGENT.md) | Mantenimiento | Área | Mantenimiento | — | 0 | 1 | 0 |
+| [`bancos`](baseline/agents/bancos/AGENT.md) | Bancos (soporte de Finanzas y Contabilidad) | Soporte | Finanzas y contabilidad (sub-rol: cuentas bancarias y conciliaciones) | — | 8 | 2 | 2 |
+| [`facturacion`](baseline/agents/facturacion/AGENT.md) | Facturación (soporte de Finanzas y Contabilidad) | Soporte | Finanzas y contabilidad (sub-rol: DTE/FEL) | — | 3 | 1 | 1 |
+| [`analitica`](baseline/agents/analitica/AGENT.md) | Analítica (soporte transversal) | Soporte | Transversal: reportería (lee de todas las áreas) | — | 0 | 2 | 1 |
+| [`whatsapp`](baseline/agents/whatsapp/AGENT.md) | WhatsApp / mensajería (soporte transversal) | Soporte | Transversal: canal de mensajería | — | 1 | 2 | 2 |
+
+## Conteos v0.3.0
+
+| Elemento | Cantidad |
+|---|---|
+| Agentes (área + soporte + CEO) | 11 + 4 + 1 = 16 |
+| Skills genéricos (`baseline/`) | 41 |
+| Procesos genéricos | 23 |
+| Flujos transversales | 4: cierre-de-dia, compras, eventos-proyectos, reporteria |
+| Tablas en la matriz | 157 filas (154 desplegadas + 2 propuestas de `legal` + 1 fila de vistas `analytics`) |
+| Skills y procesos de cliente | 0 (viven en el repo de cada cliente) |
+
+## Cómo instanciar un cliente nuevo (flujo de GenCeo)
+
+1. **Repo del cliente.** Crear un repositorio privado `stack-<slug>` (por ejemplo `stack-acme`) y copiar `clients/_template/` como `clients/<slug>/`. Copiar también `clients/_template/stack.lock.yaml.template` → `stack.lock.yaml`, `SKILLS_INDEX.txt` de este repo, `clients/_template/tools/check_client_repo.py` → `tools/` y `clients/_template/ci/ci.yml` → `.github/workflows/ci.yml`.
+2. **Fijar la versión.** En `stack.lock.yaml`: `generic_repo`, `generic_version` (por ejemplo `v0.3.0`), `client_slug`, `release_channel` (`stable`; `canary` solo para clientes de prueba que el operador designe).
+3. **Despliegue y onboarding.** GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
+4. **Por cada dato recibido.** `baseline/ceo/processes/validacion-por-dato.md`: validar → mapear a la tabla de su agente dueño → activar al agente.
+5. **Skills propios del cliente.** `baseline/ceo/skills/generar-skills-cliente.md` rellena `client.yaml`, instancia `skills/_skill-template.md` como `<slug>-<sistema>-<tarea>.md` con `extends:` y los registra en `platform.process_catalog` (`scope = tenant`) o `platform.tenant_process_pins`. El seed del tenant se arma desde `clients/_template/seeds/tenant.sql.template`.
+6. **Validar antes de abrir el PR.** `python3 tools/check_client_repo.py` en el repo del cliente: no puede tocar `baseline/` y los `extends:` deben existir en `SKILLS_INDEX.txt`.
+7. **Cierre.** `baseline/ceo/processes/paso-a-active.md` (checklist de 16 puntos y paso a `active`).
+
+## Cómo se usa este repo
+
+- **Cambiar la línea base:** rama `baseline/<tema>` o `promocion/<skill>`, PR con fuente, entrada en `CHANGELOG.md`, `python3 tools/gen_index.py > SKILLS_INDEX.txt`, tag `vX.Y.Z`. Se libera primero en `canary` y luego en `stable` (`baseline/ceo/processes/liberacion-de-version.md`, REQ 4.i).
+- **CI:** `tools/check_generico.py` (sin carpetas de cliente, sin sistemas de cliente en `baseline/`, índice al día, sin secretos). Defina la variable de repositorio `NOMBRES_CLIENTE` (nombres separados por comas) para que el CI detecte fugas de datos de clientes; esa lista no se guarda en el repo.
+- **Reglas de skills** (dónde va cada uno, nombres, `extends:`, promoción): `docs/reglas-skills.md`.
+- **Registro de versiones en la base:** `platform.process_catalog` (`scope` core o tenant), `platform.process_releases` (canary/stable) y `platform.tenant_process_pins` (pinned). PENDIENTE: no existe todavía la herramienta que publica el repo en esas tablas.
+
+## Fuentes
+
+| Código | Fuente |
+|---|---|
+| REQ | Requerimientos v1.9 (8/12/2026). Se cita la sección (4.k, 4.l, Anexo A), el RF/RNF o la decisión. |
+| GUIA | Guía de despliegue del CEO v0.1 (8/12/2026). |
+| OFERTA | Oferta comercial del stack: resultados prometidos y grupos de WhatsApp recomendados. |
+| MEM | Memoria del CEO (visión, Opción A, decisiones del 7/12 y 8/12). |
+| PERFIL-<bot> / CONV-<bot> | Perfiles y conversaciones de los bots del cliente de referencia; el detalle está en el repo de ese cliente. |
+| ESQ | Esquema ERP: migraciones erp_01 a erp_21 (`baseline/schema/`). |
+| Instrucción del dueño del 8/12/2026 | Pedido de separar skills genéricos y de cliente, definir los flujos entre agentes y la plantilla del CEO. |
+
+## Lo que este repo no tiene
+
+- Credenciales, ids de bóveda, números de cuenta completos ni teléfonos. `tools/secretscan.py` lo revisa en el CI.
+- Datos de clientes: tenants, seeds, skills de cliente, horarios ni rutas de un cliente concreto.

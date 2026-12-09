@@ -1,0 +1,38 @@
+flowchart LR
+  PERS["Personal del bar<br/>(fotos y mensajes de corte)"]
+  WA["<b>WhatsApp</b><br/>centro de mensajería<br/>({gateway_whatsapp})"]
+  CAJA["<b>Caja</b><br/>cierres de turno,<br/>ingresos del bar,<br/>cuadre de efectivo"]
+  INV["<b>Inventario</b><br/>existencias, mínimos,<br/>compras, alertas,<br/>licor de la noche"]
+  AN["<b>Analítica</b><br/>solo consolida y reporta<br/>(lotes de jueves y lunes)"]
+  CEO["<b>GenCeo</b><br/>orquestador para el dueño:<br/>enruta solicitudes, reenvía lotes,<br/>chequeo semanal de respaldo del POS"]
+  DUENO["Dueño del negocio<br/>(WhatsApp + dashboard)"]
+  BAN["<b>Bancos</b><br/>cuentas bancarias, conciliaciones,<br/>puente banco→{app_finanzas}"]
+  FINAPP["{app_finanzas}"]
+  FEL["<b>Facturación</b><br/>DTE/FEL emitidas<br/>y recibidas"]
+
+  subgraph BDC["Base de datos propia del negocio (una por cliente)"]
+    direction LR
+    BASE["<b>Línea base genérica</b><br/>tablas mínimas de cada agente<br/>(lo único versionado centralmente)"]
+    EXT["<b>Extensiones del cliente</b><br/>cada agente propone y aplica<br/>directamente los cambios de esquema<br/>que necesite su cliente"]
+    BASE -->|"se personaliza"| EXT
+  end
+
+  PERS --> WA
+  WA -->|"fotos de corte"| CAJA
+  CAJA -->|"ventas"| AN
+  INV -->|"licor al costo"| AN
+  AN -->|"lotes"| CEO
+  CEO -->|"lotes"| DUENO
+  DUENO <-->|"solicitudes y<br/>aprobaciones"| CEO
+  BAN -->|"puente banco→{app_finanzas}"| FINAPP
+
+  WA ~~~ BAN
+  CAJA ~~~ FEL
+
+  WA -.->|"guarda: platform"| BDC
+  CAJA -.->|"guarda: pos, fin"| BDC
+  INV -.->|"guarda: inv"| BDC
+  BAN -.->|"guarda: bank, fin"| BDC
+  FEL -.->|"guarda: fel"| BDC
+  AN -.->|"lee: analytics"| BDC
+  CEO -.->|"platform"| BDC

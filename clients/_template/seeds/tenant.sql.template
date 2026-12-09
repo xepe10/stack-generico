@@ -1,0 +1,10 @@
+-- Alta del negocio (cliente). NO es migración de esquema. Se aplica con execute_sql al hacer el despliegue (GUIA 1.4).
+-- Reemplazar los marcadores <...>. Si el cliente no dio razón social o NIT, dejarlos fuera (quedan NULL).
+-- 'core' no existe como módulo en tenant_modules (es esquema compartido).
+WITH t AS (
+  INSERT INTO platform.tenants (slug, trade_name, country_code, timezone, base_currency, release_channel)
+  VALUES ('<slug>', '<nombre comercial>', 'GT', 'America/Guatemala', 'GTQ', '<stable|canary>')
+  RETURNING id
+)
+INSERT INTO platform.tenant_modules (tenant_id, module, enabled)
+SELECT t.id, m, true FROM t, unnest(ARRAY[<'pos','inv',...>]) m;

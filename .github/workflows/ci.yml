@@ -1,0 +1,15 @@
+name: reglas-del-stack-generico
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reglas del repo genérico (sin clientes, índice al día, sin secretos)
+        env:
+          NOMBRES_CLIENTE: ${{ vars.NOMBRES_CLIENTE }}
+        run: python3 tools/check_generico.py
