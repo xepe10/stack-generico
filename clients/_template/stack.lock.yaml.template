@@ -1,6 +1,6 @@
 # stack.lock.yaml — fija la versión del stack genérico que usa este cliente.
 # Se copia a la raíz del repo del cliente (stack-<slug>). Lo valida tools/check_client_repo.py.
-generic_repo: xepe10/stack-generico     # PENDIENTE: confirmar propietario del repo genérico
+generic_repo: xepe10/stack-generico
 generic_version: v0.3.0                 # tag de stack-generico; debe coincidir con la cabecera de SKILLS_INDEX.txt
 client_slug: <slug>                     # ^[a-z0-9][a-z0-9-]{1,62}$
 release_channel: stable                 # canary solo para clientes de prueba designados por el operador

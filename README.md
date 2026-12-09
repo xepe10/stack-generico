@@ -3,7 +3,7 @@
 Línea base **genérica** y versionada del stack de agentes para bares y restaurantes: definiciones de agentes, skills, procesos, interacciones, esquema ERP y la plantilla para instanciar un cliente nuevo. **No contiene datos de ningún cliente.** Cada cliente vive en su propio repositorio privado (`stack-<cliente>`) que fija la versión de este.
 
 - **Versión:** v0.3.0 (`VERSION`), 8 de diciembre de 2026
-- **Responsable:** PENDIENTE (responsable de la línea base)
+- **Responsable:** @xepe10 (responsable de la línea base)
 - **Idioma:** español (es-GT)
 - **Agente exportable:** **GenCeo** (CEO Genérico), definido en `baseline/ceo/`. Es el agente que se despliega en cada cliente nuevo.
 - **Base:** Requerimientos v1.9 (se cita por sección: 4.k, 4.l, Anexo A; el documento completo está en el repo privado del operador, no aquí), Guía de despliegue del CEO v0.1, esquema ERP erp_01 a erp_21.
