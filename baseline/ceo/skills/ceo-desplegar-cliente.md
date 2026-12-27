@@ -28,7 +28,7 @@ Se toman de `clients/<cliente>/client.yaml` y de `platform.tenant_configs`; nunc
 
 ## Pasos
 
-Antes del primer paso, completar `getting-started`: línea base pública obtenida automáticamente por HTTPS y Supabase conectado mediante el skill de servidor de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda.
+Antes del primer paso, completar `getting-started`: línea base pública obtenida automáticamente por HTTPS y Supabase conectado mediante el skill de servidor de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` guardadas como `env_secret` en la bóveda.
 
 1. Recorrer el checklist de onboarding de la sección 6 (descubrimiento, conectores, contrato, alta, credenciales, reglas, WhatsApp, historial, corrida en paralelo, salida en vivo, seguimiento) y registrar qué está hecho y qué falta (RF-35).
 2. Dar de alta el tenant en `platform.tenants` con estado `onboarding` y activar sus módulos en `platform.tenant_modules`, con el patrón de `seeds/<cliente>_tenant.sql` (RF-36).

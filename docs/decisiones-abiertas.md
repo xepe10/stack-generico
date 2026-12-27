@@ -6,7 +6,7 @@
 ## Decisiones vigentes de instalación y personalización (26/12/2026)
 
 - **Línea base y personalizaciones:** **Resuelto.** Por ahora Barmin funciona **sin forks por cliente**. `xepe10/stack-generico` es la línea base pública de solo lectura, que Barmin CEO obtiene automáticamente por HTTPS sin conectar GitHub. Las personalizaciones y los skills de cada cliente se guardan en su propia cuenta de Grok Bot y se respaldan en el Supabase de ese cliente.
-- **Conexión a Supabase:** **Resuelto.** Se usa el skill de servidor de Supabase, sin el conector MCP de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda del cliente.
+- **Conexión a Supabase:** **Resuelto.** Se usa el skill de servidor de Supabase, sin el conector MCP de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` guardadas como `env_secret` en la bóveda del cliente. `SUPABASE_DB_URL`, agregada el 26/12/2026, permite aplicar las migraciones directamente con `psql "$SUPABASE_DB_URL"`.
 
 - **Creación de la base y comunicación con el cliente:** **Resuelto.** Barmin CEO crea automáticamente solo `erp_01_platform_base.sql` y agrega los demás módulos cuando el cliente activa cada área. Al cliente final se le habla siempre en español sencillo, sin términos técnicos.
 

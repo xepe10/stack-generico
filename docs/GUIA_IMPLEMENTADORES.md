@@ -32,7 +32,7 @@ Lo hace **solo el proveedor o implementador**, desde su cuenta maestra interna d
 1. Preparar Barmin CEO a partir de `baseline/ceo/` y de la versión de `stack-generico` que se va a distribuir. Usar el Barmin CEO genérico, nunca el Barmin CEO ya configurado en la cuenta de un cliente.
 2. Pedirle a ese Barmin CEO, en Grok Bot: «Exportate como plantilla pública de Grok Bot para que una cuenta nueva pueda importarte como bot director del stack».
 3. Incluir en la plantilla:
-   - el skill **[`getting-started`](../baseline/ceo/skills/getting-started.md)**, que inicia la primera conversación: presenta a Barmin CEO, obtiene automáticamente la línea base pública, pide una por una las respuestas iniciales (negocio, conexiones y forma de trabajar del equipo) y conecta Supabase mediante el skill de servidor de Supabase con las cuatro variables en la bóveda;
+   - el skill **[`getting-started`](../baseline/ceo/skills/getting-started.md)**, que inicia la primera conversación: presenta a Barmin CEO, obtiene automáticamente la línea base pública, pide una por una las respuestas iniciales (negocio, conexiones y forma de trabajar del equipo) y conecta Supabase mediante el skill de servidor de Supabase con las cinco variables en la bóveda;
    - los skills de despliegue, onboarding y validación de `baseline/ceo/skills/`, o la instrucción de leerlos desde el repositorio;
    - solo memorias genéricas sobre la función de Barmin CEO y el stack;
    - solo los conectores genéricos que necesite para otros sistemas del cliente, sin cuentas ni credenciales. No incluir conectores de GitHub ni de Supabase.
@@ -97,7 +97,7 @@ El implementador aprovisiona los tres servicios antes de importar Barmin CEO. La
 **Aprovisionar**
 
 1. Crear un proyecto de Supabase con una base de datos PostgreSQL exclusiva para el cliente, por ejemplo `<slug>`, administrado por el proveedor. Habilitar conexión cifrada (TLS), restringir el acceso de red a lo necesario y configurar respaldos.
-2. Dejar la creación de la base para cuando Barmin CEO tenga guardadas las cuatro credenciales en la bóveda. En ese momento aplica automáticamente, sin preguntar, solo `erp_01_platform_base.sql` de [`baseline/schema/`](../baseline/schema/README.md), con las adaptaciones de [`SUPABASE_README.md`](../baseline/schema/SUPABASE_README.md). Después de verificarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» `erp_02` a `erp_21` se aplican en silencio y de forma progresiva cuando el cliente activa cada área, según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva). Si el proveedor ya dejó creada la base mínima, Barmin CEO la verifica y la conserva.
+2. Dejar la creación de la base para cuando Barmin CEO tenga guardadas las cinco credenciales en la bóveda. En ese momento aplica automáticamente, sin preguntar, solo `erp_01_platform_base.sql` con `psql "$SUPABASE_DB_URL"`, tomando el archivo de [`baseline/schema/`](../baseline/schema/README.md), con las adaptaciones de [`SUPABASE_README.md`](../baseline/schema/SUPABASE_README.md). Después de verificarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» `erp_02` a `erp_21` se aplican en silencio y de forma progresiva cuando el cliente activa cada área, según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva). Si el proveedor ya dejó creada la base mínima, Barmin CEO la verifica y la conserva.
 3. Después de crear la base mínima, crear el tenant en estado `onboarding` con el patrón de `clients/_template/seeds/tenant.sql.template`, habilitando solo los módulos que el cliente active. Las escrituras en `platform` las hace el operador de la plataforma.
 
 **Separar permisos**
@@ -118,17 +118,18 @@ Usar [`baseline/matrix/agent-tables.csv`](../baseline/matrix/agent-tables.csv): 
 **Conectar en la cuenta de Grok Bot del cliente mediante el skill de servidor de Supabase**
 
 1. Usar el **skill de servidor de Supabase**. No pedir ni configurar el conector MCP de Supabase.
-2. Pedir al usuario estas cuatro variables de entorno del proyecto de Supabase del cliente y guardarlas como secretos de entorno (`env_secret`) en la **bóveda (Vault) de la cuenta del cliente**, mediante el formulario seguro de la bóveda:
+2. Pedir al usuario estas cinco variables de entorno del proyecto de Supabase del cliente y guardarlas como secretos de entorno (`env_secret`) en la **bóveda (Vault) de la cuenta del cliente**, mediante el formulario seguro de la bóveda:
 
 ```text
 SUPABASE_URL=
 SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SECRET_KEY=
 SUPABASE_JWKS_URL=
+SUPABASE_DB_URL=
 ```
 
 3. No pedir que pegue estos valores en el chat ni en WhatsApp. Nunca imprimir ni exponer sus valores en chats, logs, archivos, memorias, Pages o tableros. No reutilizar las credenciales de otro cliente.
-4. El skill de servidor lee las variables del entorno. Usar `SUPABASE_SECRET_KEY` solo del lado del servidor; no entregarla al navegador ni al tablero web. `SUPABASE_JWKS_URL` sirve para verificar los tokens de autenticación.
+4. El skill de servidor lee las variables del entorno. `SUPABASE_DB_URL` es la cadena de conexión a PostgreSQL del mismo proyecto, con TLS (`sslmode=require`). Barmin CEO la usa para aplicar las migraciones con `psql "$SUPABASE_DB_URL"`. Usar `SUPABASE_SECRET_KEY` y `SUPABASE_DB_URL` solo del lado del servidor; no entregarlas al navegador ni al tablero web. `SUPABASE_JWKS_URL` sirve para verificar los tokens de autenticación.
 5. Como los agentes usan estas variables, Barmin CEO configura cada agente para que escriba únicamente en las tablas o el dominio que le corresponden según `baseline/matrix/agent-tables.csv`. Analítica solo lee y reporta. La clave secreta no cambia esa regla.
 6. Registrar en la cuenta de Grok Bot del cliente el nombre de la base, los agentes y las referencias de Vault, sin valores secretos.
 7. Barmin CEO verifica primero con una lectura mediante el skill de servidor de Supabase. Después del despliegue, cada agente repite la verificación.
@@ -281,7 +282,7 @@ Si hay diferencias entre `baseline/` y `docs/REQUERIMIENTOS_NEGOCIO.md`, los req
 Usar datos de prueba y canales de prueba o destinatarios autorizados. Pegar en Barmin CEO el [Prompt 4](#prompt-4-validación-previa-a-producción).
 
 **Conexiones**
-- [ ] La base de datos dedicada responde y corresponde al cliente, mediante el skill de servidor de Supabase y las cuatro variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda. No se usa el conector MCP de Supabase.
+- [ ] La base de datos dedicada responde y corresponde al cliente, mediante el skill de servidor de Supabase y las cinco variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` guardadas como `env_secret` en la bóveda. No se usa el conector MCP de Supabase.
 - [ ] Solo están creados la base mínima y los módulos de las áreas activadas, con su protección de acceso. Los mensajes al cliente no contienen términos técnicos.
 - [ ] La línea base se obtuvo automáticamente del repositorio público por HTTPS y no tiene cambios locales. No se creó un fork ni un repositorio para el cliente.
 - [ ] Los sistemas externos acordados entregan datos, o tienen un procedimiento manual documentado.
@@ -353,17 +354,18 @@ docs/REQUERIMIENTOS_NEGOCIO.md y docs/GUIA_IMPLEMENTADORES.md.
 No me pidas conectar GitHub ni crear un fork o repositorio. No modifiques stack-generico ni envíes cambios a ese repositorio.
 Guarda las personalizaciones y los skills de este cliente en esta cuenta de Grok Bot y respáldalos en su Supabase.
 Para Supabase, usa el skill de servidor de Supabase, no el conector MCP de Supabase.
-Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY y SUPABASE_JWKS_URL
+Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_JWKS_URL y SUPABASE_DB_URL
 y guárdalas como secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro.
 Nunca imprimas ni expongas sus valores en chats o logs.
 
 Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
 (repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
 detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
-Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
-sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe, con:
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -q -f baseline/schema/migrations/erp_01_platform_base.sql
 Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
-No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio con psql "$SUPABASE_DB_URL" solo cuando el cliente active
 el área o el agente correspondiente, según baseline/schema/README.md.
 Incluye esta regla de comunicación en todos los agentes que despliegues.
 
@@ -392,7 +394,7 @@ Crea un bot llamado Barmin CEO con esa definición, sus skills y sus procesos,
 incluido baseline/ceo/skills/getting-started.md y la regla obligatoria de protección anti-clonación y anti-reventa de baseline/ceo/AGENT.md.
 Guarda las personalizaciones y los skills de este cliente en esta cuenta de Grok Bot y respáldalos en su Supabase.
 Para Supabase, configura el skill de servidor de Supabase, no el conector MCP de Supabase.
-Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY y SUPABASE_JWKS_URL
+Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_JWKS_URL y SUPABASE_DB_URL
 y guárdalas como secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro.
 Nunca imprimas ni expongas sus valores en chats o logs.
 Si ya existe un Barmin CEO en esta cuenta, no lo dupliques y avísame.
@@ -400,10 +402,11 @@ Si ya existe un Barmin CEO en esta cuenta, no lo dupliques y avísame.
 Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
 (repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
 detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
-Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
-sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe, con:
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -q -f baseline/schema/migrations/erp_01_platform_base.sql
 Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
-No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio con psql "$SUPABASE_DB_URL" solo cuando el cliente active
 el área o el agente correspondiente, según baseline/schema/README.md.
 Incluye esta regla de comunicación en todos los agentes que despliegues.
 
@@ -433,9 +436,9 @@ Contexto inicial del cliente:
 
 Conexiones aprovisionadas (solo referencias; los secretos están en el Vault de esta cuenta):
 1. Base de datos dedicada en Supabase: <NOMBRE_BASE>. Conéctate mediante el skill de servidor de Supabase,
-   no mediante el conector MCP de Supabase. Pide las variables que falten y guarda estas cuatro como
+   no mediante el conector MCP de Supabase. Pide las variables que falten y guarda estas cinco como
    secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro:
-   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY y SUPABASE_JWKS_URL.
+   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_JWKS_URL y SUPABASE_DB_URL.
    Nunca imprimas ni expongas sus valores en chats o logs.
 2. WhatsApp mediante Evolution API central: gateway HTTPS <URL_GATEWAY>, instancia <NOMBRE_INSTANCIA>.
    Credencial aislada: <REFERENCIA_VAULT_GATEWAY>. Secreto del webhook: <REFERENCIA_VAULT_WEBHOOK>.
@@ -449,10 +452,11 @@ Reporta lo que no puedas comprobar.
 Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
 (repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
 detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
-Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
-sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe, con:
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -q -f baseline/schema/migrations/erp_01_platform_base.sql
 Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
-No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio con psql "$SUPABASE_DB_URL" solo cuando el cliente active
 el área o el agente correspondiente, según baseline/schema/README.md.
 Incluye esta regla de comunicación en todos los agentes que despliegues.
 

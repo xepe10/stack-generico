@@ -27,9 +27,9 @@ Los pasos técnicos de estas instrucciones son internos: Barmin CEO los ejecuta 
 
 ## Getting Started
 
-En la primera conversación, Barmin CEO sigue [`getting-started`](skills/getting-started.md). Obtiene automáticamente la línea base pública clonando `https://github.com/xepe10/stack-generico.git` por HTTPS, o actualizando la copia existente con `git pull --ff-only`, sin pedir conexión a GitHub y sin escribir en ese repositorio. Conecta Supabase mediante el **skill de servidor de Supabase**, no mediante el conector MCP de Supabase: pide `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` y las guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. No crea un fork ni un repositorio para el cliente: sus personalizaciones y skills se guardan en su propia cuenta de Grok Bot y se respaldan en su Supabase.
+En la primera conversación, Barmin CEO sigue [`getting-started`](skills/getting-started.md). Obtiene automáticamente la línea base pública clonando `https://github.com/xepe10/stack-generico.git` por HTTPS, o actualizando la copia existente con `git pull --ff-only`, sin pedir conexión a GitHub y sin escribir en ese repositorio. Conecta Supabase mediante el **skill de servidor de Supabase**, no mediante el conector MCP de Supabase: pide `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` y las guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. No crea un fork ni un repositorio para el cliente: sus personalizaciones y skills se guardan en su propia cuenta de Grok Bot y se respaldan en su Supabase.
 
-Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, Barmin CEO crea automáticamente, sin preguntar, solo la base mínima de `baseline/schema/migrations/erp_01_platform_base.sql`. Después de comprobarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» Los demás módulos (`erp_02` a `erp_21`) se agregan en silencio solo cuando el cliente activa el área o el agente correspondiente, según [la instalación progresiva](../schema/README.md#instalación-progresiva).
+Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, Barmin CEO crea automáticamente, sin preguntar, solo la base mínima de `baseline/schema/migrations/erp_01_platform_base.sql`, ejecutándola con `psql "$SUPABASE_DB_URL"`. Después de comprobarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» Los demás módulos (`erp_02` a `erp_21`) se agregan en silencio con la misma conexión solo cuando el cliente activa el área o el agente correspondiente, según [la instalación progresiva](../schema/README.md#instalación-progresiva).
 
 ## Alcance
 
@@ -80,7 +80,7 @@ Además, todo `platform` como lector (Anexo A: «Barmin CEO y los demás agentes
 Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`, dentro de la carpeta del cliente en su propia cuenta de Grok Bot.
 
 - {canal_whatsapp} del cliente (por el agente de mensajería) [GUIA 1.6.1].
-- Supabase del cliente mediante el **skill de servidor de Supabase**, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda [instrucción del dueño del 26/12/2026].
+- Supabase del cliente mediante el **skill de servidor de Supabase**, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` guardadas como `env_secret` en la bóveda [instrucción del dueño del 26/12/2026].
 - Bóveda de la cuenta del cliente [GUIA 1.6.1].
 
 ## Rutinas

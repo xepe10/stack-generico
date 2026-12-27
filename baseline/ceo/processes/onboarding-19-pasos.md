@@ -52,7 +52,7 @@ Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting
 | Elemento | Detalle |
 |---|---|
 | Qué pregunta el CEO | No hacer preguntas técnicas. Si la base ya fue creada en `getting-started`, continuar con el siguiente paso. Si falta algún acceso, pedirlo en lenguaje sencillo mediante el formulario seguro. |
-| Formato que acepta | Respuesta libre. Si las variables todavía no están guardadas, pedir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` mediante el formulario seguro de la bóveda y guardarlas como `env_secret`. Usar el skill de servidor de Supabase, no el conector MCP de Supabase. Nunca pedir estos valores por WhatsApp ni mostrarlos en chats o logs. |
+| Formato que acepta | Respuesta libre. Si las variables todavía no están guardadas, pedir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` mediante el formulario seguro de la bóveda y guardarlas como `env_secret`. Usar el skill de servidor de Supabase, no el conector MCP de Supabase. Nunca pedir estos valores por WhatsApp ni mostrarlos en chats o logs. |
 | Si no lo tiene | Caso normal: se usa la base dedicada de Supabase del cliente, administrada por el proveedor. |
 | Agente que desbloquea | Ninguno todavía; habilita el alta del tenant y todo lo demás. |
 

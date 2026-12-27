@@ -1,6 +1,21 @@
 # Barmin — Despliegue en Supabase (PG17)
 
 En un cliente nuevo se aplica primero solo `erp_01_platform_base.sql`; los demás módulos se agregan cuando el cliente activa cada área. Ver [instalación progresiva](README.md#instalación-progresiva).
+
+## Conexión y ejecución de migraciones
+
+Las cinco variables se guardan como `env_secret` en la bóveda de la cuenta del cliente: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL`. `SUPABASE_DB_URL` es la cadena de conexión a PostgreSQL del mismo proyecto, con TLS.
+
+Barmin CEO ejecuta las migraciones directamente desde la raíz de la copia de `stack-generico`, sin el conector MCP de Supabase y sin intervención manual:
+
+```bash
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -q -f baseline/schema/migrations/erp_01_platform_base.sql
+```
+
+Para los módulos posteriores usa el mismo comando, cambiando el archivo después de `-f`, solo cuando el cliente active el área correspondiente. Nunca imprimir ni registrar el valor de ninguna de estas variables, y nunca mencionar estos pasos técnicos al cliente.
+
+## Historial del esquema
+
 Migraciones 01..18 generadas por `build_supabase.py` desde `../src` (originales intactos).
 Aplicadas el 2026-12-07 vía apply_migration. Adaptaciones:
 1. Se quitan BEGIN/COMMIT (cada migración es una transacción).

@@ -44,7 +44,7 @@ Todos los agentes contratados cumplen su criterio de «listo» y terminó la cor
 | # | Verificación | Responsable | Hecho |
 |---|---|---|---|
 | 1 | Acuerdo de servicio y de tratamiento de datos firmado (RNF-12) | Operador | ☐ |
-| 2 | Supabase conectado mediante el skill de servidor de Supabase, con las cuatro variables en la bóveda; prueba de humo y pruebas de aislamiento OK (RNF-01). Línea base pública sin cambios; personalizaciones en la cuenta del cliente y respaldadas en su Supabase | Operador | ☐ |
+| 2 | Supabase conectado mediante el skill de servidor de Supabase, con las cinco variables en la bóveda; prueba de humo y pruebas de aislamiento OK (RNF-01). Línea base pública sin cambios; personalizaciones en la cuenta del cliente y respaldadas en su Supabase | Operador | ☐ |
 | 3 | `platform.tenants` con razón social y NIT validados (o faltante aprobado por el dueño) | CEO / Operador | ☐ |
 | 4 | Sucursales, unidades de negocio y usuarios con aprobadores | CEO | ☐ |
 | 5 | Módulos contratados en `platform.tenant_modules` | Operador | ☐ |

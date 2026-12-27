@@ -13,7 +13,7 @@
 
 Instrucción del dueño del 26/12/2026. Todo esto es interno: el cliente no recibe preguntas ni explicaciones técnicas.
 
-1. **Inicio.** Cuando las cuatro credenciales de Supabase estén en la bóveda, Barmin CEO aplica automáticamente solo `migrations/erp_01_platform_base.sql`: 17 tablas de `platform` y los esquemas de negocio vacíos. No aplica `erp_02` a `erp_21` en ese momento.
+1. **Inicio.** Cuando las cinco credenciales de Supabase estén en la bóveda (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL`), Barmin CEO aplica automáticamente solo `migrations/erp_01_platform_base.sql`, desde la raíz de la copia de `stack-generico`, con `psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -q -f baseline/schema/migrations/erp_01_platform_base.sql`: 17 tablas de `platform` y los esquemas de negocio vacíos. No aplica `erp_02` a `erp_21` en ese momento.
 2. **Activación de un área.** Cuando el cliente dice que sí a activar un área, Barmin CEO aplica en silencio solo los módulos que esa área necesita, junto con sus dependencias, antes de activar el agente:
 
 | Área que activa el cliente | Módulos |
@@ -29,11 +29,11 @@ Instrucción del dueño del 26/12/2026. Todo esto es interno: el cliente no reci
 | WhatsApp, marketing y mantenimiento | Usan la base mínima y los módulos de las áreas con las que trabajan |
 | Legal y cumplimiento | Sus tablas todavía no existen en estas migraciones (ver «Brechas») |
 
-3. **Dependencias.** Antes de aplicar un archivo, revisar sus referencias a tablas, tipos y funciones. Aplicar primero las dependencias que falten, en orden numérico, y omitir lo que ya esté aplicado. No recrear ni borrar tablas existentes. Si una parte de un archivo depende de un área que el cliente no activó, aplicar solo lo necesario para el área activa, siempre que quede consistente.
+3. **Dependencias.** Aplicar cada módulo posterior con el mismo `psql "$SUPABASE_DB_URL"`, usando `-X -v ON_ERROR_STOP=1 --single-transaction -q` y `-f` para el archivo correspondiente. Antes de aplicar un archivo, revisar sus referencias a tablas, tipos y funciones. Aplicar primero las dependencias que falten, en orden numérico, y omitir lo que ya esté aplicado. No recrear ni borrar tablas existentes. Si una parte de un archivo depende de un área que el cliente no activó, aplicar solo lo necesario para el área activa, siempre que quede consistente.
 4. **Seguridad, vistas e índices.** `erp_12` concentra RLS, políticas y auditoría; `erp_13` a `erp_18`, vistas y permisos; `erp_19` a `erp_21`, ajustes de funciones e índices. Después de crear la base mínima y después de cada módulo, aplicar en silencio las partes de estas migraciones que correspondan a los objetos ya creados, sin crear por ello módulos de áreas inactivas. Omitir políticas, triggers, índices y demás objetos que ya existan. No exponer los esquemas a `anon` ni a `authenticated` sin las políticas correspondientes. No cargar datos del cliente en tablas sin protección.
 5. **Registro.** Anotar qué migraciones y partes se aplicaron en la carpeta del cliente, dentro de su cuenta de Grok Bot, e incluir ese registro en el respaldo de su Supabase. No modificar `stack-generico`.
 6. **Pruebas.** `tests/smoke_test.sql` está preparado para el esquema completo; en una instalación parcial, verificar solo los objetos ya creados. Ejecutar la prueba completa únicamente cuando estén aplicadas todas las migraciones.
-7. **Errores.** Si el skill de servidor de Supabase no puede ejecutar el SQL con las cuatro credenciales, o una migración falla, resolverlo internamente con el proveedor. No pedir al cliente que tome decisiones técnicas ni decirle que quedó listo.
+7. **Errores.** Si `psql "$SUPABASE_DB_URL"` no puede conectarse o una migración falla, resolverlo internamente con el proveedor. No imprimir ni registrar el valor de `SUPABASE_DB_URL`, no activar trazas de shell y no mostrar errores técnicos al cliente. No pedir al cliente que tome decisiones técnicas ni decirle que quedó listo.
 
 ## Tablas del registro de versiones por cliente
 
