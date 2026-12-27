@@ -17,7 +17,7 @@ Llega un mensaje al grupo de caja.
 
 1. Guardar media.
 2. Aplicar regla de ruteo.
-3. Reenviar crudo al agente destino.
+3. Reenviar crudo al agente destino, usando solo la instancia `EVOLUTION_INSTANCE_NAME` del cliente.
 4. Registrar el id reenviado.
 
 ## Salidas

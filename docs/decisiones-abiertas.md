@@ -10,6 +10,8 @@
 
 - **Creación de la base y comunicación con el cliente:** **Resuelto.** Barmin CEO crea automáticamente solo `erp_01_platform_base.sql` y agrega los demás módulos cuando el cliente activa cada área. Al cliente final se le habla siempre en español sencillo, sin términos técnicos.
 
+- **Conexión a WhatsApp:** **Resuelto.** Para conectar WhatsApp se piden únicamente `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, guardadas como `env_secret` en la bóveda del cliente. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Al cliente se le habla siempre en español sencillo, sin términos técnicos, y nunca se imprimen ni se exponen los valores de estas variables en chats, logs, archivos, memorias o respaldos.
+
 ## Pendientes más importantes
 
 1. **Base compartida o una por cliente** (decisión 18). Bloquea cómo se aplica la personalización libre del esquema (RF-30) y la bitácora de migraciones.
@@ -18,14 +20,14 @@
 4. **Dueño de la tesorería** (`fin.transactions`) en el cierre de día: Finanzas según el Anexo A; Caja y Bancos en un cliente de referencia.
 5. **Sincronización repo → `platform.process_catalog`** y ampliar los CHECK de `area` y `module` para Ventas, Compras, Operaciones, Proyectos, Legal, Marketing y Mantenimiento.
 6. **Canal seguro de credenciales y 2FA** de banca y SAT (sección 6 paso 5, decisión 14).
-7. **Gateway de WhatsApp y hosting persistente** (decisiones 2 y 3).
+7. **Hosting persistente de Evolution API** (decisión 2).
 8. **Brechas de tablas:** migración `legal`, presupuestos de compra, recepción separada, bitácora de migraciones y matriz por cliente.
 
 ## Decisiones abiertas de la REQ v1.9 (sección 10)
 
 1. **Proveedor de base de datos:** **Resuelto (26/12/2026):** cada cliente tiene su propia base de datos en Supabase. ¿Se confirma además el aislamiento por `tenant_id` + RLS?
-2. **Hosting:** ¿qué VPS o cloud se usará para el gateway de WhatsApp, los conectores y la API/MCP? ¿Quién lo opera?
-3. **WhatsApp:** ¿usar un gateway no oficial autoalojado o migrar a la API oficial de WhatsApp Business?
+2. **Hosting:** ¿qué VPS o cloud se usará para el Evolution API central, los conectores y la API/MCP? ¿Quién lo opera?
+3. **WhatsApp:** **Resuelto (26/12/2026):** Evolution API central, con una instancia exclusiva por cliente y las tres variables de conexión guardadas en la bóveda.
 4. **Conectores prioritarios:** ¿qué POS, sistemas de inventario y bancos se soportan primero?
 5. **{app_finanzas}:** ¿sigue como herramienta operativa o se reemplaza por completo con la base de datos?
 6. **Dashboard:** **Resuelto (26/12/2026):** Grok Bot Pages o tablero web, conectado en modo de solo lectura a la base de Supabase de cada cliente.
@@ -144,7 +146,7 @@
 
 ### `baseline/agents/whatsapp/AGENT.md`
 
-- PENDIENTE: Gateway definitivo y hosting persistente (decisiones 2 y 3) [GUIA 1.6.2].
+- PENDIENTE: Hosting persistente del Evolution API central (decisión 2) [GUIA 1.6.2].
 - PENDIENTE: Reglas de ruteo hacia Inventario, Bancos y otros, «cuando el dueño las defina» [PERFIL-WhatsApp].
 - PENDIENTE: Confirmar `core.attachments` en WhatsApp (propuesta, decisión 19).
 

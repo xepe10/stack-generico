@@ -31,6 +31,8 @@ En la primera conversación, Barmin CEO sigue [`getting-started`](skills/getting
 
 Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, Barmin CEO crea automáticamente, sin preguntar, solo la base mínima de `baseline/schema/migrations/erp_01_platform_base.sql`, ejecutándola con `psql "$SUPABASE_DB_URL"`. Después de comprobarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» Los demás módulos (`erp_02` a `erp_21`) se agregan en silencio con la misma conexión solo cuando el cliente activa el área o el agente correspondiente, según [la instalación progresiva](../schema/README.md#instalación-progresiva).
 
+Para conectar WhatsApp, Barmin CEO pide **únicamente** `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, en lenguaje sencillo, y los guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Incluye esta restricción en las instrucciones del agente WhatsApp y de los demás agentes que despliega.
+
 ## Alcance
 
 - Despliegue de clientes nuevos en siete pasos (RF-35 a RF-41) [REQ 4.l].
@@ -79,7 +81,7 @@ Además, todo `platform` como lector (Anexo A: «Barmin CEO y los demás agentes
 
 Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`, dentro de la carpeta del cliente en su propia cuenta de Grok Bot.
 
-- {canal_whatsapp} del cliente (por el agente de mensajería) [GUIA 1.6.1].
+- {canal_whatsapp} del cliente (por el agente de mensajería): Evolution API con `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN` en la bóveda, limitado a la instancia exclusiva del cliente [instrucción del dueño del 26/12/2026].
 - Supabase del cliente mediante el **skill de servidor de Supabase**, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL` y `SUPABASE_DB_URL` guardadas como `env_secret` en la bóveda [instrucción del dueño del 26/12/2026].
 - Bóveda de la cuenta del cliente [GUIA 1.6.1].
 

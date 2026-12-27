@@ -4,6 +4,8 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Para conectar WhatsApp se piden únicamente `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, guardadas como `env_secret` en la bóveda del cliente. Los agentes del cliente solo usan su propia instancia y nunca reciben la clave global de Evolution API. Instrucción del dueño del 26/12/2026.
+
 - Se agrega `SUPABASE_DB_URL` como quinta variable de Supabase, guardada como `env_secret` en la bóveda del cliente. Barmin CEO la usa para aplicar `erp_01_platform_base.sql` y los módulos posteriores directamente con `psql "$SUPABASE_DB_URL"`. Instrucción del dueño del 26/12/2026.
 - Getting Started crea automáticamente solo la base mínima (`erp_01_platform_base.sql`) cuando se guardan las credenciales de Supabase, y agrega los demás módulos cuando el cliente activa cada área. Nueva regla obligatoria: todos los agentes hablan con el cliente final en español sencillo, sin términos técnicos ni detalles internos. Instrucción del dueño del 26/12/2026.
 - Nuevo skill `baseline/ceo/skills/getting-started.md`. Supabase se conecta mediante el skill de servidor de Supabase, sin el conector MCP de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda del cliente. Barmin CEO obtiene automáticamente `stack-generico` por HTTPS público, sin conectar GitHub y sin escribir en ese repositorio. Por ahora Barmin funciona sin forks por cliente y ya no se crea un repositorio para cada uno: sus personalizaciones y skills se guardan en su cuenta de Grok Bot y se respaldan en su Supabase. Instrucción del dueño del 26/12/2026.

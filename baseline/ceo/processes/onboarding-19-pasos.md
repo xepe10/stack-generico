@@ -88,8 +88,8 @@ Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting
 | Elemento | Detalle |
 |---|---|
 | Qué pregunta el CEO | «¿Qué número de WhatsApp va a usar el negocio para este servicio? Para conectarlo le voy a enviar un código de vinculación que debe ingresar en el teléfono, en Dispositivos vinculados.» |
-| Formato que acepta | Número en formato internacional (+502…). La vinculación se hace en el teléfono del cliente, nunca compartiendo una contraseña. |
-| Si no lo tiene | Se pide un número dedicado; mientras tanto, el onboarding sigue por el canal disponible **[por definir]**. Si se usará la API oficial de WhatsApp Business es **[por definir]** (decisión 3). |
+| Formato que acepta | Número en formato internacional (+502…). La vinculación se hace en el teléfono del cliente, nunca compartiendo una contraseña. Para conectar WhatsApp, si aún no están guardados, pedir únicamente `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN` mediante el formulario seguro y guardarlos como `env_secret` en la bóveda del cliente, según [`getting-started`](../skills/getting-started.md). Pedirlos en lenguaje sencillo: la dirección del servicio, el nombre de la conexión y la clave de acceso de esa conexión. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Al cliente se le habla siempre en español sencillo, sin términos técnicos, y nunca se imprimen ni se exponen los valores de estas variables en chats, logs, archivos, memorias o respaldos. |
+| Si no lo tiene | Se pide un número dedicado; mientras tanto, el onboarding sigue por el canal disponible **[por definir]**. WhatsApp se conecta mediante Evolution API. |
 | Agente que desbloquea | WhatsApp / mensajería y, con él, las evidencias de cierre de Caja/POS. |
 
 #### Paso 6. Correo

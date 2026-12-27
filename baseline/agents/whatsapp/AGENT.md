@@ -36,7 +36,15 @@ Además, las tablas marcadas «Todos los agentes» en el Anexo A (clientes, mét
 
 Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`.
 
-- {gateway_whatsapp}: puede ser un gateway autoalojado no oficial (vinculación de dispositivo) o la API oficial de WhatsApp Business; elegir es la decisión 3 [GUIA 1.6.2].
+- {gateway_whatsapp}: Evolution API central, con una instancia exclusiva para el cliente [instrucción del dueño del 26/12/2026].
+
+Para conectar WhatsApp se piden **únicamente** estos tres datos, que se guardan como secretos de entorno (`env_secret`) en la bóveda de la cuenta del cliente mediante el formulario seguro:
+
+- `EVOLUTION_API_URL`: URL HTTPS de Evolution API.
+- `EVOLUTION_INSTANCE_NAME`: nombre de la instancia exclusiva del cliente.
+- `EVOLUTION_INSTANCE_TOKEN`: token exclusivo de esa instancia. **Nunca** la clave global de Evolution API.
+
+El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Todas las solicitudes usan `EVOLUTION_API_URL`, la instancia `EVOLUTION_INSTANCE_NAME` en la ruta y la cabecera `apikey` con `EVOLUTION_INSTANCE_TOKEN`. Solo el administrador del proveedor crea o administra instancias. Al cliente se le habla siempre en español sencillo, sin términos técnicos, y nunca se imprimen ni se exponen los valores de estas variables en chats, logs, archivos, memorias o respaldos. Si faltan los datos de conexión, se le piden al cliente uno a la vez, por ejemplo: «Para conectar tu WhatsApp necesito tres datos de acceso. Te voy a abrir una ventana segura para que guardes la dirección del servicio», luego «Ahora guarda el nombre de la conexión de tu WhatsApp» y «Por último, guarda la clave de acceso de esa conexión».
 
 ## Rutinas
 
@@ -66,7 +74,7 @@ Paso 5 [GUIA 2.2].
 
 ## Pendientes
 
-- PENDIENTE: Gateway definitivo y hosting persistente (decisiones 2 y 3) [GUIA 1.6.2].
+- PENDIENTE: Hosting persistente del Evolution API central (decisión 2) [GUIA 1.6.2].
 - PENDIENTE: Reglas de ruteo hacia Inventario, Bancos y otros, «cuando el dueño las defina» [PERFIL-WhatsApp].
 - PENDIENTE: Confirmar `core.attachments` en WhatsApp (propuesta, decisión 19).
 

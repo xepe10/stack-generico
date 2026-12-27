@@ -21,7 +21,7 @@ sistemas:                      # parámetros {...} de los skills genéricos
   sistema_inventario: PENDIENTE   # paso 14
   banco: []                    # {banco}  paso 8: - {banco, cuenta_alias, tipo, moneda, last4, vault_ref}
   certificador_fel: PENDIENTE  # paso 13
-  gateway_whatsapp: PENDIENTE  # paso 5 (decisión 3)
+  gateway_whatsapp: evolution_api  # paso 5
   app_finanzas: PENDIENTE      # paso 18 (decisión 5)
   biometrico: PENDIENTE        # paso 18
   hojas_historial: []          # paso 7
@@ -29,6 +29,7 @@ sistemas:                      # parámetros {...} de los skills genéricos
   almacen_archivos: supabase_storage_bucket_privado   # RNF-28
 whatsapp:
   numero_negocio: PENDIENTE
+  conexion_vault: [EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, EVOLUTION_INSTANCE_TOKEN]  # solo nombres de variables env_secret; nunca sus valores
   grupos: []                   # ver baseline/interactions/whatsapp-groups.md
   rutas: []                    # - {name, grupo, destino_agente, mode: forward_only, notas}
 horarios: {}                   # paso 19: lotes, rutinas, chequeos (clave → hora/días)

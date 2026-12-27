@@ -82,7 +82,7 @@ Si la importación falla o el enlace no está disponible, el bot general de la c
 | Procesos | Procesos de RN-01 a RN-16 que se activarán y en qué orden |
 | Roles | Roles existentes, responsables y aprobadores (se detalla en el paso 4) |
 | Canales | Canales deseados, grupos de WhatsApp y canales privados |
-| Conexiones | Referencias no secretas a la base de datos, al gateway y la instancia de WhatsApp, y a Grok Bot Pages / tablero web |
+| Conexiones | Referencias no secretas a la base de datos, a las tres variables de WhatsApp en la bóveda, y a Grok Bot Pages / tablero web |
 
 Lo que el cliente no haya definido queda como `PENDIENTE`.
 
@@ -159,44 +159,43 @@ Registrar solo el resultado de cada prueba. Identificar y retirar los datos de p
 
 **Aprovisionar (administrador del proveedor)**
 
-1. En el **Evolution API central**, alojado en un servidor administrado, crear una instancia exclusiva para el número del cliente, por ejemplo `<slug>`, con un token propio.
-2. Exponer esa instancia únicamente mediante un **gateway HTTPS restrictivo**. El gateway identifica al cliente por una credencial única, distinta para cada instancia, y la traduce internamente al token de su instancia. El servidor de Evolution API no debe quedar accesible directamente para los clientes.
-3. Configurar el gateway con una lista de operaciones permitidas: consultar el estado de la propia instancia, enviar mensajes y las demás operaciones necesarias. Debe responder `403` a cualquier acceso a otra instancia, al listado general de instancias, a la creación o eliminación de instancias, al cierre de sesión (`logout`) y a los cambios de webhook. Sin credencial, o con una inválida o revocada, responde `401`.
-4. Conservar la clave global de Evolution API solo en el Vault del administrador. Ni el cliente ni sus agentes reciben esa clave ni el token interno de la instancia.
-5. Generar un secreto distinto para el **webhook** de esta instancia. El administrador configura en Evolution API la URL HTTPS receptora de la cuenta del cliente, con una cabecera secreta, por ejemplo `X-Webhook-Secret`. El receptor comprueba la cabecera y que el evento corresponda a la instancia del cliente; rechaza y registra, sin exponer su contenido, los eventos sin cabecera, con secreto incorrecto o de otra instancia. Si la URL receptora solo existe después de crear el agente WhatsApp, completar este punto en el paso 3 y repetir las pruebas antes de activar.
-6. Vincular el número del cliente: el administrador genera el código QR o de vinculación y el dueño lo completa desde su teléfono. No compartir ese código fuera de la sesión de vinculación.
-7. El cliente agrega su número a los grupos operativos necesarios: Caja, Inventario, Compras y proveedores, Operaciones / Personal, Reportes / Gerencia, Alertas y los canales privados que use. Ver [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md).
+1. En el **Evolution API central**, alojado en un servidor administrado, crear una instancia exclusiva para el número del cliente, por ejemplo `<slug>`, con un token propio y distinto del de cualquier otra instancia.
+2. Comprobar que ese token solo permita operar sobre la instancia del cliente. El proveedor puede publicar el servicio detrás de un **gateway HTTPS restrictivo**; en ese caso, la dirección y la credencial que se entregan siguen siendo las tres variables de conexión del cliente. El servidor o el gateway debe rechazar con ese token el acceso a otras instancias, el listado general de instancias, la creación o eliminación de instancias y los cambios de webhook.
+3. Conservar la clave global de Evolution API solo en el Vault del proveedor. Ni el cliente ni sus agentes reciben esa clave.
+4. Generar un secreto distinto para el **webhook** de esta instancia. El administrador configura en Evolution API la URL HTTPS receptora de la cuenta del cliente, con una cabecera secreta, por ejemplo `X-Webhook-Secret`, y lo guarda directamente en el Vault del cliente como `EVOLUTION_WEBHOOK_SECRET`. Este secreto lo configura el proveedor internamente; no se le pide al cliente para conectar WhatsApp. El receptor comprueba la cabecera y que el evento corresponda a la instancia del cliente; rechaza y registra, sin exponer su contenido, los eventos sin cabecera, con secreto incorrecto o de otra instancia. Si la URL receptora solo existe después de crear el agente WhatsApp, completar este punto en el paso 3 y repetir las pruebas antes de activar.
+5. Vincular el número del cliente: el administrador genera el código QR o de vinculación y el dueño lo completa desde su teléfono. No compartir ese código fuera de la sesión de vinculación.
+6. El cliente agrega su número a los grupos operativos necesarios: Caja, Inventario, Compras y proveedores, Operaciones / Personal, Reportes / Gerencia, Alertas y los canales privados que use. Ver [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md).
 
 **Conectar en la cuenta de Grok Bot del cliente**
 
-1. Guardar en el Vault del cliente la credencial del gateway, por ejemplo `EVOLUTION_GATEWAY_APIKEY`, y el secreto del webhook, por ejemplo `EVOLUTION_WEBHOOK_SECRET`.
-2. Entregar al agente WhatsApp, y a Barmin CEO como referencia, únicamente estos datos:
+1. Para conectar WhatsApp, Barmin CEO pide **únicamente** estas tres variables y las guarda como secretos de entorno (`env_secret`) en la **bóveda (Vault) de la cuenta del cliente**, mediante el formulario seguro:
 
-| Dato | Dónde se configura |
+| Variable | Contenido |
 |---|---|
-| URL HTTPS del gateway | Configuración del agente WhatsApp y `sistemas.gateway_whatsapp` en `clients/<slug>/client.yaml` |
-| Nombre de la instancia | Ficha del cliente en su cuenta de Grok Bot y configuración del agente WhatsApp |
-| Credencial aislada del gateway | Vault del cliente; en archivos, solo `vault_ref` |
-| Secreto del webhook | Vault del cliente y receptor del webhook |
-| Grupos y rutas | `whatsapp.grupos` y `whatsapp.rutas` en `client.yaml` |
+| `EVOLUTION_API_URL` | URL HTTPS de Evolution API (o del gateway restrictivo que publique el proveedor) |
+| `EVOLUTION_INSTANCE_NAME` | Nombre de la instancia exclusiva del cliente |
+| `EVOLUTION_INSTANCE_TOKEN` | Token exclusivo de esa instancia. **Nunca** la clave global de Evolution API |
 
-3. Hacer que el agente WhatsApp envíe la credencial desde el Vault en la cabecera que espere el gateway. No escribir la credencial en skills ni en memorias.
+2. Pedir los tres datos uno a la vez y en lenguaje sencillo: la dirección del servicio de WhatsApp, el nombre de la conexión y la clave de acceso de esa conexión. No mencionar detalles técnicos. Nunca pedirlos por chat ni por WhatsApp, y nunca imprimir ni exponer sus valores en chats, logs, archivos, memorias o respaldos.
+3. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API.
+4. Verificar la conexión consultando únicamente el estado de `EVOLUTION_INSTANCE_NAME`: `GET /instance/connectionState/$EVOLUTION_INSTANCE_NAME` sobre `EVOLUTION_API_URL`, con la cabecera `apikey` tomada de `EVOLUTION_INSTANCE_TOKEN`. No activar trazas de shell ni mostrar la respuesta completa. Si está conectada, decirle al cliente: «Listo, tu WhatsApp ya quedó conectado.»
+5. En `clients/<slug>/client.yaml`, anotar solo las referencias a estas variables. Los grupos y rutas se guardan en `whatsapp.grupos` y `whatsapp.rutas`.
 
 **Validar el aislamiento**
 
-Hacer las pruebas negativas con dos instancias de prueba, A y B, o con la instancia del cliente contra una instancia de prueba. No intentar borrar ni cerrar la sesión de un cliente real.
+Estas pruebas las hace el **administrador del proveedor**, con dos instancias de prueba, A y B. Los agentes del cliente no las ejecutan. No intentar borrar ni cerrar la sesión de un cliente real.
 
 | Prueba | Resultado esperado |
 |---|---|
-| Credencial de A consulta el estado de A | `200` y estado conectado |
-| Solicitud sin credencial o con credencial inválida | `401` |
-| Credencial de A lee o envía un mensaje a B | `403` |
-| Credencial de B lee o envía un mensaje a A | `403` |
-| Credencial de A intenta crear, borrar, cerrar sesión o cambiar el webhook de una instancia de prueba | `403` |
+| Token de A consulta el estado de A | `200` y estado conectado |
+| Solicitud sin token o con token inválido | Rechazada (`401` o `403`) |
+| Token de A lee o envía un mensaje a B | Rechazada |
+| Token de B lee o envía un mensaje a A | Rechazada |
+| Token de A intenta listar, crear o borrar instancias, o cambiar el webhook de una instancia de prueba | Rechazada |
 | Mensaje de prueba en un grupo autorizado | Llega solo al receptor del cliente y la respuesta sale desde su número |
 | Webhook sin cabecera, con secreto incorrecto o con otra instancia | Rechazado, sin procesar el mensaje |
 
-Si se revoca o rota la credencial del gateway, la anterior debe dejar de funcionar sin desvincular el número de WhatsApp.
+Si alguna prueba cruzada tiene éxito, no activar WhatsApp para ese cliente hasta que el proveedor corrija el aislamiento. Si se revoca o rota el token de la instancia, el anterior debe dejar de funcionar sin desvincular el número de WhatsApp.
 
 #### 2.C Grok Bot Pages / tablero web de Barmin (reportería gráfica)
 
@@ -286,10 +285,10 @@ Usar datos de prueba y canales de prueba o destinatarios autorizados. Pegar en B
 - [ ] Solo están creados la base mínima y los módulos de las áreas activadas, con su protección de acceso. Los mensajes al cliente no contienen términos técnicos.
 - [ ] La línea base se obtuvo automáticamente del repositorio público por HTTPS y no tiene cambios locales. No se creó un fork ni un repositorio para el cliente.
 - [ ] Los sistemas externos acordados entregan datos, o tienen un procedimiento manual documentado.
-- [ ] WhatsApp recibe y responde desde el número del cliente a través del gateway.
+- [ ] WhatsApp recibe y responde desde el número del cliente, usando solo `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN` guardadas como `env_secret` en la bóveda.
 
 **Aislamiento de Evolution API**
-- [ ] La prueba cruzada devuelve `401` sin credencial válida y `403` al acceder a otra instancia o a operaciones prohibidas.
+- [ ] Las pruebas del proveedor confirman que se rechazan las solicitudes sin token válido y el acceso a otras instancias o a operaciones prohibidas.
 - [ ] El webhook acepta solo eventos de la instancia con su cabecera secreta.
 - [ ] La cuenta del cliente no tiene la clave global de Evolution API.
 
@@ -440,13 +439,18 @@ Conexiones aprovisionadas (solo referencias; los secretos están en el Vault de 
    secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro:
    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_JWKS_URL y SUPABASE_DB_URL.
    Nunca imprimas ni expongas sus valores en chats o logs.
-2. WhatsApp mediante Evolution API central: gateway HTTPS <URL_GATEWAY>, instancia <NOMBRE_INSTANCIA>.
-   Credencial aislada: <REFERENCIA_VAULT_GATEWAY>. Secreto del webhook: <REFERENCIA_VAULT_WEBHOOK>.
+2. WhatsApp mediante Evolution API central: usa o pide únicamente EVOLUTION_API_URL,
+   EVOLUTION_INSTANCE_NAME y EVOLUTION_INSTANCE_TOKEN, y guárdalas como secretos de entorno
+   (env_secret) en la bóveda de esta cuenta mediante el formulario seguro.
+   Pídeselas al cliente en lenguaje sencillo y nunca muestres sus valores en chats o logs.
+   EVOLUTION_INSTANCE_TOKEN es el token exclusivo de la instancia de este cliente.
+   Nunca pidas ni guardes la clave global de Evolution API, y nunca listes, crees, elimines
+   ni accedas a otras instancias.
 3. Grok Bot Pages / tablero web de Barmin: <URL_TABLERO>, dashboards <DASHBOARDS_CLIENTE>.
    El tablero muestra solo datos de lectura de la base de Supabase de este cliente.
 
 Confirma las tres conexiones con pruebas de lectura: que la base sea la de este cliente,
-que el gateway responda solo para esta instancia y que la Page o el tablero web muestre el espacio de este cliente.
+que WhatsApp responda con la instancia de este cliente y que la Page o el tablero web muestre el espacio de este cliente.
 Reporta lo que no puedas comprobar.
 
 Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
@@ -467,7 +471,7 @@ CT-01 (trazabilidad centralizada) y CT-02 (accountability por rol).
 Para cada proceso distingue objetivo del negocio, KPIs, entrega por chat y entrega en Grok Bot Pages / tablero web.
 
 Conecta cada agente a la base dedicada mediante el skill de servidor de Supabase y las variables de la bóveda, respetando un solo agente escritor por dominio.
-Configura el agente WhatsApp para usar exclusivamente el gateway y la instancia indicados.
+Configura el agente WhatsApp para usar exclusivamente EVOLUTION_INSTANCE_NAME con EVOLUTION_INSTANCE_TOKEN.
 Guarda la configuración, las personalizaciones y los skills en la cuenta de Grok Bot de este cliente
 y respáldalos en su Supabase. No modifiques stack-generico ni envíes cambios a ese repositorio.
 Incluye en las instrucciones y el perfil de cada agente que despliegues, y conserva en las tuyas,
@@ -524,11 +528,11 @@ Verifica:
 1. Base de datos dedicada: cada agente se conecta a la base de este cliente y escribe solo
    en su dominio; los usuarios de solo lectura no pueden escribir; ninguna credencial accede
    a otra base. Revisa los permisos y usa solo datos de prueba.
-2. Evolution API central: el agente WhatsApp usa el gateway HTTPS y la instancia de este cliente;
+2. Evolution API central: el agente WhatsApp usa únicamente EVOLUTION_API_URL,
+   EVOLUTION_INSTANCE_NAME y EVOLUTION_INSTANCE_TOKEN, guardadas en la bóveda;
    recibe y responde mensajes; el webhook rechaza eventos sin la cabecera secreta correcta.
-   Comprueba el aislamiento contra <INSTANCIA_DE_PRUEBA>: 401 sin credencial válida y
-   403 al intentar acceder a otra instancia. No borres instancias ni cierres sesiones;
-   para esas operaciones, usa los resultados de las pruebas que hizo el administrador
+   No listes, crees ni elimines instancias, ni accedas a otras instancias.
+   Para el aislamiento, usa los resultados de las pruebas que hizo el administrador
    con instancias de prueba.
 3. Grok Bot Pages / tablero web: muestra en solo lectura únicamente datos de la base de Supabase de este cliente;
    cada usuario ve solo sus Pages y dashboards, sin acceso a otros clientes ni acceso público.
