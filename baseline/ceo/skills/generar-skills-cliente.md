@@ -26,6 +26,8 @@ Se toman de `clients/<cliente>/client.yaml` y de `platform.tenant_configs`; nunc
 
 ## Pasos
 
+Este skill se ejecuta de forma incremental: al crear cada agente, preparar solo la definición, los skills y los procesos de esa área. Si la carpeta del cliente ya existe, reutilizarla y conservar su contenido.
+
 1. Trabajar en una carpeta separada de la **cuenta de Grok Bot del cliente**, por ejemplo `barmin-cliente/clients/<slug>/`, fuera de la copia de `stack-generico`. Copiar allí `clients/_template/` (configuración, plantillas de skills y procesos, seeds y `CHANGELOG.md`) y guardar también `stack.lock.yaml` (desde `stack.lock.yaml.template`, con la versión de la línea base que se despliega). Obtener la línea base pública automáticamente por HTTPS según `getting-started`. No crear un repositorio ni un fork para el cliente.
 2. Rellenar `clients/<slug>/client.yaml` con las respuestas del onboarding: tenant (slug, nombre, NIT si lo dio, `tenant_id` cuando exista), sistemas conectados (pasos 5, 7, 8, 12, 13, 14, 18), grupos de WhatsApp (paso 5 y la estructura recomendada), horarios y umbrales (paso 19) y agentes activos (criterio de «listo»). Lo que no se tenga queda como `PENDIENTE`.
 3. Para cada sistema conectado, revisar qué skills genéricos de `baseline/` tienen parámetros (`{pos}`, `{banco}`, `{sistema_inventario}`, `{certificador_fel}`, `{gateway_whatsapp}`, `{app_finanzas}`). Si la operación del cliente cabe en el skill genérico con solo llenar parámetros, NO crear skill: el valor va en `client.yaml`.

@@ -245,14 +245,20 @@ Consultar la Page o el tablero web lee datos ya preparados y no ejecuta agentes 
 1. Entrar a la **cuenta nueva de Grok Bot del cliente**.
 2. Con la sesión iniciada en la cuenta del cliente, abrir la plantilla oficial [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm). Este enlace instala **Barmin CEO** directamente en la cuenta de Grok Bot del cliente. También se puede pegar en el bot general de esa cuenta el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva). Si la importación falla, usar el camino manual del [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla).
 3. Comprobar que exista un solo bot **Barmin CEO**, que haya obtenido automáticamente la línea base pública y que reconozca su definición en `baseline/ceo/AGENT.md`.
-4. Abrir la conversación con **Barmin CEO** y pegar el [Prompt 2](#prompt-2-desplegar-los-agentes-del-cliente), con la ficha inicial sin secretos.
-5. Barmin CEO crea solo los agentes de las áreas que el cliente active y, antes de activar cada uno, aplica en silencio los módulos que necesite según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva). Sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
+4. Abrir la conversación con **Barmin CEO**. Si el implementador tiene una ficha inicial, puede pegar el [Prompt 2](#prompt-2-desplegar-los-agentes-del-cliente), sin secretos. Barmin CEO no espera ese prompt para avanzar: después de conocer lo básico del negocio y preparar las conexiones iniciales, hace por iniciativa propia el [inventario de sistemas y accesos](../baseline/ceo/skills/getting-started.md#inventario-de-sistemas-y-accesos). Pregunta, una pregunta a la vez, por punto de venta, inventario, facturación electrónica, bancos, contabilidad, planilla, hojas de cálculo o Drive, correo, reservas y entregas, y cualquier otro sistema. Por cada uno pregunta cómo se accede y pide el acceso mediante el formulario seguro de la bóveda, o un archivo exportado. Guarda el inventario sin secretos en `platform.connectors` y `client.yaml`, y continúa con los 19 pasos.
+5. Barmin CEO crea solo los agentes de las áreas que el cliente use, **sobre la marcha**. En el mismo turno en que un área tenga sus datos mínimos y su acceso, aplica en silencio los módulos que necesite según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva), crea el bot real con `CreateAgent` (por ejemplo «Caja <Negocio>»), lo registra en `platform.tenant_agents`, le entrega sus skills y procesos y le avisa al cliente en una frase sencilla. Orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crea agentes para áreas que el cliente no usa. Ver [la creación progresiva de agentes](../baseline/ceo/skills/ceo-desplegar-cliente.md#creación-progresiva-de-agentes). Sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
    - **Área:** Ventas, Compras, Caja/POS, Inventario, Finanzas y Contabilidad, Recursos Humanos (RRHH), Operaciones, Proyectos (Eventos en bares), Legal y Cumplimiento, Marketing y Mantenimiento.
    - **Soporte:** Bancos, Facturación, Analítica y WhatsApp / mensajería.
 6. Barmin CEO asigna, de los **16 procesos operativos (RN-01 a RN-16)** y las **2 capacidades transversales (CT-01 y CT-02)**, los que correspondan a las áreas activadas, según las secciones 4 y 6 de los requerimientos. Para cada proceso conserva por separado el objetivo del negocio, los KPIs, la entrega por chat y la entrega en Grok Bot Pages / tablero web.
 7. Configurar las conexiones de cada agente como se indica en el paso 2. Barmin CEO configura las interacciones desde `baseline/interactions/` y genera los skills propios del cliente con [`generar-skills-cliente`](../baseline/ceo/skills/generar-skills-cliente.md), sin modificar `baseline/`.
 8. Mantener las rutinas inactivas hasta que cada agente cumpla su criterio de «listo» y se apruebe la salida a producción.
 9. Barmin CEO incluye la regla de hablar con el cliente sin términos técnicos y la regla de **protección anti-clonación y anti-reventa** (sección 1 y sección 2.3 de los requerimientos) en sus propias instrucciones y en las instrucciones y el perfil de **todos** los agentes que despliega, de área y de soporte. Comprobar que cada agente la tenga antes de pasar al paso 4.
+
+**Retomar un onboarding en curso.** Si el onboarding empezó con una versión anterior, en el siguiente turno Barmin CEO actualiza la línea base pública con `git pull --ff-only`, revisa qué está hecho y continúa con el inventario de sistemas y la creación de agentes que falten, sin reiniciar ni repetir preguntas ya respondidas. Para un Barmin CEO ya desplegado, se le puede escribir:
+
+```text
+Actualizá tu copia de stack-generico desde https://github.com/xepe10/stack-generico.git, leé baseline/ceo/skills/getting-started.md y continuá desde donde quedaste, preguntándome por los sistemas que faltan y creando los encargados de cada área.
+```
 
 Si hay diferencias entre `baseline/` y `docs/REQUERIMIENTOS_NEGOCIO.md`, los requerimientos establecen la prioridad de los objetivos de negocio. Barmin CEO debe reportar lo que todavía no esté implementado en lugar de darlo por hecho.
 
@@ -464,8 +470,15 @@ No apliques erp_02 a erp_21 al inicio: agrégalos en silencio con psql "$SUPABAS
 el área o el agente correspondiente, según baseline/schema/README.md.
 Incluye esta regla de comunicación en todos los agentes que despliegues.
 
-Después, despliega y configura solo los agentes de las áreas que el cliente active, desde baseline/agents/,
+Después, pregunta por iniciativa propia qué sistemas usa el negocio y cómo se accede a cada uno,
+según el inventario de sistemas y accesos de baseline/ceo/skills/getting-started.md,
+y continúa con baseline/ceo/processes/onboarding-19-pasos.md.
+Crea sobre la marcha, con CreateAgent, los bots reales de las áreas que el cliente use, desde baseline/agents/,
+en el mismo turno en que cada área tenga sus datos mínimos y su acceso,
 siguiendo baseline/ceo/skills/ceo-desplegar-cliente.md y baseline/interactions/.
+Registra cada bot en platform.tenant_agents y entrégale sus skills y procesos.
+Orden recomendado: WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto. No crees agentes para áreas que el cliente no usa.
+Si ya empezaste el onboarding, revisa lo hecho y continúa sin reiniciar.
 Asigna los procesos operativos de RN-01 a RN-16 que correspondan a esas áreas y las capacidades transversales
 CT-01 (trazabilidad centralizada) y CT-02 (accountability por rol).
 Para cada proceso distingue objetivo del negocio, KPIs, entrega por chat y entrega en Grok Bot Pages / tablero web.

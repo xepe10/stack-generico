@@ -12,11 +12,13 @@
 
 - **Conexión a WhatsApp:** **Resuelto.** Para conectar WhatsApp se piden únicamente `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, guardadas como `env_secret` en la bóveda del cliente. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Al cliente se le habla siempre en español sencillo, sin términos técnicos, y nunca se imprimen ni se exponen los valores de estas variables en chats, logs, archivos, memorias o respaldos.
 
+- **Inventario de sistemas y creación de agentes:** **Resuelto (27/12/2026), RF-37.** Barmin CEO pregunta por iniciativa propia qué sistemas usa el negocio y cómo acceder a ellos. Crea el bot real de cada área con `CreateAgent` en el mismo turno en que esa área tenga sus datos mínimos y su acceso. Orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crea agentes para áreas que el cliente no usa.
+
 ## Pendientes más importantes
 
 1. **Base compartida o una por cliente** (decisión 18). Bloquea cómo se aplica la personalización libre del esquema (RF-30) y la bitácora de migraciones.
 2. **Permiso del CEO en `platform`** durante el despliegue y quién valida y aprueba el paso a `active` (RF-40, RF-41; GUIA 4.3 #3).
-3. **Agentes por defecto** en un cliente nuevo (RF-37) y empaquetado: un agente modular o varios (decisiones 15 y 17).
+3. **Empaquetado de agentes:** un agente modular o varios (decisiones 15 y 17).
 4. **Dueño de la tesorería** (`fin.transactions`) en el cierre de día: Finanzas según el Anexo A; Caja y Bancos en un cliente de referencia.
 5. **Sincronización repo → `platform.process_catalog`** y ampliar los CHECK de `area` y `module` para Ventas, Compras, Operaciones, Proyectos, Legal, Marketing y Mantenimiento.
 6. **Canal seguro de credenciales y 2FA** de banca y SAT (sección 6 paso 5, decisión 14).
@@ -60,7 +62,6 @@
 
 - PENDIENTE: Si el CEO puede escribir en `platform` durante el despliegue o solo propone y el operador aplica [GUIA 0, 4.3 #3].
 - PENDIENTE: Dónde se registra el checklist de onboarding (RF-35) [REQ 4.l].
-- PENDIENTE: Qué agentes se activan por defecto en un cliente nuevo (RF-37) [REQ 4.l].
 - PENDIENTE: Criterios detallados de validación y quién valida (RF-40) [REQ 4.l].
 - PENDIENTE: Quién aprueba el paso de `onboarding` a `active` (RF-41) [REQ 4.l].
 - PENDIENTE: Interlocución del cliente: con cada agente o solo con el CEO (decisión 17) [REQ 10].
@@ -74,7 +75,6 @@
 ### `baseline/ceo/skills/ceo-desplegar-cliente.md`
 
 - PENDIENTE: Dónde se registra el checklist (RF-35).
-- PENDIENTE: Agentes por defecto (RF-37).
 - PENDIENTE: Criterios de validación y quién valida (RF-40).
 - PENDIENTE: Quién aprueba el paso a active (RF-41).
 - PENDIENTE: Si el CEO escribe en `platform` o solo propone.
@@ -106,7 +106,6 @@
 
 ### `baseline/ceo/processes/despliegue-cliente.md`
 
-- PENDIENTE: Agentes por defecto (RF-37).
 - PENDIENTE: Permiso del CEO en `platform`.
 
 ### `baseline/ceo/processes/liberacion-de-version.md`

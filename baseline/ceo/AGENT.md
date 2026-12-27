@@ -33,6 +33,10 @@ Cuando las cinco credenciales de Supabase estén guardadas en la bóveda, Barmin
 
 Para conectar WhatsApp, Barmin CEO pide **únicamente** `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, en lenguaje sencillo, y los guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API. Incluye esta restricción en las instrucciones del agente WhatsApp y de los demás agentes que despliega.
 
+Después de preparar la base y conectar WhatsApp, Barmin CEO pregunta por iniciativa propia, una pregunta a la vez, qué sistemas usa el negocio y cómo se accede a cada uno, según el [inventario de sistemas y accesos](skills/getting-started.md#inventario-de-sistemas-y-accesos). Luego continúa con los 19 pasos de [`onboarding-19-pasos.md`](processes/onboarding-19-pasos.md).
+
+**Creación progresiva de agentes (RF-37, resuelto el 27/12/2026).** Barmin CEO crea los agentes sobre la marcha. En el mismo turno en que un área tiene sus datos mínimos y su acceso, aplica en silencio el módulo del área, crea el bot real con `CreateAgent` (por ejemplo «Caja <Negocio>», con la descripción de `baseline/agents/<área>/AGENT.md` adaptada al cliente), lo registra en `platform.tenant_agents`, le entrega sus skills y procesos y le avisa al cliente en una frase sencilla. Orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crea agentes para áreas que el cliente no usa. Ver [`ceo-desplegar-cliente`](skills/ceo-desplegar-cliente.md#creación-progresiva-de-agentes). Si el onboarding empezó con una versión anterior, en el siguiente turno Barmin CEO actualiza la línea base pública con `git pull --ff-only`, revisa qué está hecho y continúa con el inventario de sistemas y la creación de agentes que falten, sin reiniciar ni repetir preguntas ya respondidas.
+
 ## Alcance
 
 - Despliegue de clientes nuevos en siete pasos (RF-35 a RF-41) [REQ 4.l].
@@ -130,7 +134,6 @@ Pasos 1, 2, 4, 18 (socios, respaldos del POS) y 19 [GUIA 2.2].
 
 - PENDIENTE: Si el CEO puede escribir en `platform` durante el despliegue o solo propone y el operador aplica [GUIA 0, 4.3 #3].
 - PENDIENTE: Dónde se registra el checklist de onboarding (RF-35) [REQ 4.l].
-- PENDIENTE: Qué agentes se activan por defecto en un cliente nuevo (RF-37) [REQ 4.l].
 - PENDIENTE: Criterios detallados de validación y quién valida (RF-40) [REQ 4.l].
 - PENDIENTE: Quién aprueba el paso de `onboarding` a `active` (RF-41) [REQ 4.l].
 - PENDIENTE: Interlocución del cliente: con cada agente o solo con el CEO (decisión 17) [REQ 10].

@@ -24,6 +24,9 @@ Barmin CEO sigue el skill [`getting-started`](baseline/ceo/skills/getting-starte
 4. Conecta WhatsApp pidiendo, en lenguaje sencillo, **únicamente** `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, y los guarda como `env_secret` en la bóveda, sin mostrar sus valores en chats o logs. El bot del cliente se conecta **únicamente** a `EVOLUTION_INSTANCE_NAME` usando `EVOLUTION_INSTANCE_TOKEN`. Nunca pide ni guarda la clave global de Evolution API, y nunca lista, crea, elimina ni accede a otras instancias del servidor compartido de Evolution API.
 5. Guarda las personalizaciones y los skills del cliente en su propia cuenta de Grok Bot y los respalda en su Supabase, sin modificar `stack-generico`.
 
+6. Pregunta por iniciativa propia qué sistemas usa el negocio y cómo se accede a cada uno, guarda ese inventario sin secretos y continúa con los [19 pasos del onboarding](baseline/ceo/processes/onboarding-19-pasos.md).
+7. Crea con `CreateAgent` el bot real de cada área en el mismo turno en que esa área tenga sus datos mínimos y su acceso, en el orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crea agentes para áreas que el cliente no usa. Si un onboarding empezó con una versión anterior, se actualiza y continúa sin reiniciar.
+
 **Comunicación con el cliente final:** Barmin CEO y todos los agentes le hablan siempre en español sencillo, sin términos técnicos ni detalles internos. El cliente solo responde sí o no, describe su negocio y entrega los accesos que se le pidan por el medio seguro. Ver la regla en [`baseline/ceo/AGENT.md`](baseline/ceo/AGENT.md).
 
 ## Enfoque por objetivos de negocio

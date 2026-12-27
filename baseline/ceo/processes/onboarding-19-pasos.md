@@ -7,22 +7,25 @@
 
 ## Disparador
 
-Tenant dado de alta y canal de WhatsApp disponible.
+Tenant dado de alta y completado el inventario de sistemas y accesos de `getting-started`. WhatsApp no es obligatorio para continuar si el cliente no lo usa.
 
 ## Entradas
 
-- Respuestas del cliente por WhatsApp
+- Respuestas del cliente en el chat de Barmin CEO o por WhatsApp
 - Archivos (RTU, estados de cuenta, catálogos, planilla, menú, DTE)
 
 ## Pasos
 
 Todas las preguntas al cliente se hacen en español sencillo, sin términos técnicos, según `baseline/ceo/AGENT.md`. Si una pregunta de abajo menciona algo técnico, reformularla antes de enviarla.
 
-Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting-started.md): obtiene automáticamente la línea base pública por HTTPS, sin conectar GitHub, y conecta Supabase mediante el skill de servidor de Supabase.
+Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting-started.md): obtiene automáticamente la línea base pública por HTTPS, sin conectar GitHub, y conecta Supabase mediante el skill de servidor de Supabase y hace el [inventario de sistemas y accesos](../skills/getting-started.md#inventario-de-sistemas-y-accesos).
 
-1. Seguir los pasos de la tabla de abajo, en orden.
+1. Seguir los pasos de la tabla de abajo, en orden, reutilizando lo obtenido en el inventario de sistemas y preguntando solo lo que falte.
 2. Cada respuesta pasa por `validacion-por-dato.md`.
-3. Al cerrar cada fase, resumen al dueño.
+3. En el mismo turno en que un área tenga los datos mínimos y el acceso indicados en «Agente que desbloquea», crear su bot real según [la creación progresiva de agentes](../skills/ceo-desplegar-cliente.md#creación-progresiva-de-agentes). Orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crear agentes para áreas que el cliente no usa.
+4. Al cerrar cada fase, resumen al dueño.
+
+Si el onboarding empezó con una versión anterior, en el siguiente turno Barmin CEO actualiza la línea base pública con `git pull --ff-only`, revisa qué está hecho y continúa con el inventario de sistemas y la creación de agentes que falten, sin reiniciar ni repetir preguntas ya respondidas.
 
 ## Salidas
 

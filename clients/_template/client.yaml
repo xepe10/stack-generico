@@ -27,6 +27,12 @@ sistemas:                      # parámetros {...} de los skills genéricos
   hojas_historial: []          # paso 7
   carpeta_respaldos_pos: PENDIENTE   # paso 18
   almacen_archivos: supabase_storage_bucket_privado   # RNF-28
+inventario_sistemas: []        # - {categoria, servicio, forma_acceso, vault_ref, archivo_ref, areas, estado}; nunca secretos
+onboarding:                    # avance para retomar sin reiniciar
+  categorias_preguntadas: []   # pos, inventario, facturacion, bancos, contabilidad, planilla, hojas, correo, reservas_entregas, otros
+  pasos_completados: []        # números de los 19 pasos
+  areas_no_usadas: []          # slugs de áreas para las que no se crea agente
+agentes_creados: []            # - {area, nombre, bot_ref}
 whatsapp:
   numero_negocio: PENDIENTE
   conexion_vault: [EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, EVOLUTION_INSTANCE_TOKEN]  # solo nombres de variables env_secret; nunca sus valores

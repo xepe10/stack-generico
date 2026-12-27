@@ -21,8 +21,8 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 2. Fuente de datos: base dedicada de Supabase del cliente. Al guardar las credenciales, Barmin CEO crea automáticamente solo `erp_01_platform_base.sql` y verifica el resultado. Los módulos `erp_02` a `erp_21` se agregan en silencio cuando el cliente activa cada área, según [la instalación progresiva](../../schema/README.md#instalación-progresiva).
 3. Alta del tenant (`onboarding`) y módulos (RF-36) [GUIA 1.4].
 4. Seeds de Guatemala en orden: tasas, ejercicio, conceptos de planilla, tipos de ausencia, reglas del CRM [GUIA 1.5].
-5. Aprovisionar en `platform.tenant_agents` cada agente que el cliente active, después de aplicar en silencio los módulos que necesite, sin rutinas activas hasta su criterio de «listo» (RF-37) [GUIA 1.6].
-6. Onboarding interactivo de 19 pasos (`onboarding-19-pasos.md`).
+5. Hacer el inventario de sistemas y accesos de [`getting-started`](../skills/getting-started.md#inventario-de-sistemas-y-accesos).
+6. Onboarding interactivo de 19 pasos (`onboarding-19-pasos.md`). Durante el inventario y el onboarding, crear cada bot real con `CreateAgent` en el mismo turno en que su área tenga los datos mínimos y el acceso, después de aplicar en silencio sus módulos, y registrarlo en `platform.tenant_agents` según [la creación progresiva de agentes](../skills/ceo-desplegar-cliente.md#creación-progresiva-de-agentes). Orden recomendado: **WhatsApp → Caja/POS → Inventario → Facturación → Bancos → Analítica → el resto**. No crear agentes para áreas que el cliente no usa. Mantener las rutinas programadas inactivas hasta su criterio de «listo» (RF-37) [GUIA 1.6].
 7. Asignar tablas por agente y registrar la matriz del cliente (RF-38).
 8. Configurar interacciones desde `baseline/interactions/` (RF-39).
 9. Generar skills y procesos del cliente (`generar-skills-cliente`).
@@ -45,7 +45,7 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 
 ## A quién entrega
 
-- Operador de la plataforma: escrituras en `platform`
+- Operador de la plataforma: escrituras en `platform`, salvo los registros del onboarding que Barmin CEO hace en su nombre para guardar los sistemas y crear los agentes
 - Cada agente de área: su activación
 
 ## Escalación
@@ -55,7 +55,6 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 
 ## Pendientes
 
-- PENDIENTE: Agentes por defecto (RF-37).
 - PENDIENTE: Permiso del CEO en `platform`.
 
 ## Fuentes
