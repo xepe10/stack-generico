@@ -1,0 +1,752 @@
+# Requerimientos de negocio: objetivos, agentes y flujos de información
+
+- **Fecha:** 26 de diciembre de 2026
+- **Estado:** documento inicial de requerimientos, a partir de la instrucción del dueño del producto del 26/12/2026.
+- **Alcance:** línea base genérica para bares y restaurantes. No contiene datos de ningún cliente.
+- **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados) y las definiciones existentes en `baseline/`.
+
+## 1. Propósito y cambio de enfoque
+
+El stack se diseña a partir de los **objetivos del negocio** y de los resultados operativos y financieros que el dueño necesita para dirigir su bar o restaurante. El punto de partida ya no es la base de datos default.
+
+Para cada objetivo se responde, en este orden:
+
+1. ¿Qué resultado necesita el negocio?
+2. ¿De qué sistemas y personas del cliente se obtiene la información, y qué hace cada agente para recaudarla?
+3. ¿En qué chats y canales entra, circula y sale esa información?
+4. ¿Cómo se valida, cruza y consolida para producir el resultado?
+5. ¿Cómo se comprueba que el resultado es correcto y quién lo aprueba?
+
+El esquema ERP de `baseline/schema/` y la matriz agente-tablas siguen disponibles como una implementación de referencia. No son un requisito para lograr estos objetivos: el cliente puede trabajar con su POS, su ERP o sistema de inventario, hojas de cálculo, su sistema contable, su propia base de datos o una combinación de ellos. Este documento no elimina ni modifica esos componentes.
+
+Este documento describe lo que el stack **debe lograr**; no afirma que todos los procesos ya estén implementados. Los 14 objetivos fueron acordados. El detalle de flujos, fórmulas, frecuencias y canales nuevos que no estaba definido en la línea base se marca en conjunto como **propuesta**, configurable y sujeta a confirmación con cada cliente. Las asignaciones de agentes conservan las responsabilidades existentes; las ampliaciones se indican expresamente.
+
+## 2. Principios comunes
+
+- **Un responsable por proceso y un solo escritor por tipo de información.** Los demás agentes entregan avisos, solicitudes y datos de lectura. Si un agente detecta un error, pide la corrección al responsable.
+- **Nada se inventa.** Un dato ausente, ilegible o contradictorio queda como pendiente o en revisión. Nunca se sustituye por cero ni por una estimación presentada como dato real.
+- **Prioridad de captura.** Se usa primero la integración disponible (API o conector), después la exportación programada o archivo, y por último la hoja de cálculo, foto o mensaje. El cliente elige el medio según lo que tenga.
+- **Evidencia original.** Toda información extraída de fotos, audios o mensajes conserva la referencia al mensaje y al archivo original. Si la lectura es dudosa, el agente pide confirmación a quien la envió.
+- **Día de negocio.** Cada cliente define su zona horaria y la hora de corte. Los turnos que terminan después de medianoche se asignan al día de negocio correspondiente. Se distinguen fecha de la operación, fecha del documento, fecha de captura y fecha de pago.
+- **Monedas y unidades.** Se conservan el monto y la moneda originales, el tipo de cambio aplicado y su fuente. Las cantidades de inventario se convierten a unidades homogéneas con equivalencias aprobadas.
+- **Sin duplicados.** Cada documento, mensaje o movimiento se identifica por su sistema de origen y su identificador. Si no hay identificador, se compara fecha, contraparte, monto y referencia, y la coincidencia dudosa se revisa manualmente.
+- **Correcciones trazables.** No se borra el historial: una corrección agrega un ajuste o reversión que referencia al movimiento original, con motivo y aprobación.
+- **Aprobaciones humanas.** Mover dinero, pagar, enviar mensajes externos, presentar declaraciones, cerrar periodos y corregir datos requieren la aprobación de la persona autorizada. El silencio no es aprobación.
+- **Confidencialidad.** Nómina, expedientes, datos bancarios y propinas individuales solo circulan por canales restringidos. Las credenciales se guardan en la bóveda del cliente y nunca se comparten por chat.
+- **Ahorro de consumo.** Los agentes capturan solo información nueva o modificada, agrupan reportes según la frecuencia acordada y notifican excepciones. No repiten consultas ni mensajes innecesarios.
+
+### 2.1 Contrato común de entrega entre agentes
+
+Cada entrega entre agentes incluye: identificador de la operación o proceso, sucursal, día de negocio o periodo, agente emisor y receptor, resumen del dato, referencias a las evidencias, estado y pendientes. El receptor confirma que la recibió o la devuelve indicando qué falta. Reenviar la misma entrega no crea un registro nuevo.
+
+Estados de negocio propuestos: **recibido → validado → aprobado → cerrado**. También existen **pendiente de información**, **con diferencia** y **corregido**. Un reporte puede ser preliminar si indica qué información falta.
+
+### 2.2 Ficha de configuración por cliente
+
+Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el repositorio privado del cliente:
+
+- objetivo y resultado esperado, sucursales y líneas de negocio;
+- sistemas de origen, método de acceso, frecuencia de extracción y fuente que prevalece si dos fuentes difieren;
+- personas responsables, aprobadores, límites y tolerancias;
+- equivalencia entre los canales de este documento y los chats reales del cliente;
+- reglas de cálculo, catálogos y políticas del negocio;
+- dónde se conserva la información y durante cuánto tiempo;
+- frecuencia de reportes.
+
+## 3. Canales de comunicación
+
+Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md). Los demás son **propuestas** para cubrir información que requiere acceso restringido. El cliente puede renombrarlos, combinarlos si respeta la confidencialidad, o usar otro medio equivalente a WhatsApp.
+
+| Canal | Quién participa | Qué entra | Qué sale |
+|---|---|---|---|
+| **Caja** | Cajeros, encargados de turno, administración | Aperturas, cortes, conteos de efectivo, lotes de terminal, vales, boletas de depósito, propinas declaradas | Confirmación de cierre recibido, solicitud de evidencias faltantes, diferencias por aclarar |
+| **Inventario** | Bodega, barra, cocina, encargados | Conteos, recepciones, traslados, mermas, devoluciones, alertas de faltantes | Solicitud de conteo o aclaración, confirmación de recepciones, avisos de reposición |
+| **Compras y proveedores** | Encargado de compras, administración, solicitantes | Requisiciones, cotizaciones, avisos de entrega, incidencias con proveedores | Estado de solicitudes y órdenes, entregas atrasadas, diferencias por resolver |
+| **Operaciones / Personal** | Gerencia, encargados de turno, personal según configuración | Cambios de turno, avisos de entrada y salida, incidencias del servicio | Horarios aprobados, recordatorios, cobertura pendiente |
+| **Reportes / Gerencia** | Dueños y gerencia | Preguntas y comentarios de gerencia | Reportes consolidados de ventas, costos, gastos y rentabilidad |
+| **Alertas** | Dueños, gerencia y responsables del área | Detecciones de los agentes | Avisos de procesos pendientes, diferencias o fallas de captura, sin datos confidenciales |
+| **Privado del dueño o gerencia** | Dueño o gerente autorizado y GenCeo | Prioridades, decisiones, aprobaciones y rechazos | Solicitudes de aprobación, escalaciones y resúmenes confidenciales |
+| **Finanzas y Contabilidad** (restringido, propuesto) | Administración, contador, gerencia financiera | Facturas, estados de cuenta, comprobantes de pago, respuestas del contador | Conciliaciones, cuentas por pagar, asientos propuestos, cálculos de impuestos |
+| **RRHH privado** (restringido, propuesto) | Colaborador y RRHH; gerencia solo cuando corresponda | Solicitudes de permisos y vacaciones, justificantes, consultas individuales | Respuestas, saldos, horarios individuales, boletas de pago y detalle individual de propinas |
+| **Entre agentes** (interno) | Agentes del stack | Entregas con el contrato común de la sección 2.1 | Confirmaciones, devoluciones y resultados consolidados |
+| **Proveedores y otros externos** | Proveedor o tercero autorizado | Cotizaciones, confirmaciones, facturas | Solo mensajes aprobados por una persona autorizada |
+
+Reglas de circulación:
+
+1. El agente **WhatsApp** recibe y enruta los mensajes de los chats; no interpreta el contenido de negocio ni registra operaciones. Los agentes especializados publican sus respuestas por medio de WhatsApp.
+2. Si un comprobante llega al grupo equivocado, WhatsApp lo enruta al agente responsable y, cuando sea posible, pide enviarlo por el canal correcto. No se reenvía información confidencial a un grupo más amplio.
+3. Las aprobaciones se solicitan en el canal privado del aprobador, identificando la operación exacta, el monto y la versión. Una aprobación solo es válida si proviene de una persona autorizada.
+4. Los chats son medios de comunicación y evidencia. El resultado oficial de cada proceso lo conserva el agente responsable en el sistema que el cliente haya definido.
+5. Cada excepción tiene un responsable y un seguimiento. Si no se resuelve en el plazo configurado, se escala a GenCeo.
+
+## 4. Cobertura de los 14 objetivos
+
+| # | Objetivo | Agente responsable | Agentes de apoyo | Canales principales |
+|---|---|---|---|---|
+| RN-01 | [Conciliación de turno](#rn-01-conciliación-de-turno) | Caja/POS | Bancos, Facturación, Finanzas y Contabilidad, Operaciones, WhatsApp | Caja; Finanzas y Contabilidad; privado de gerencia |
+| RN-02 | [Cajas chicas](#rn-02-cajas-chicas) | Finanzas y Contabilidad | Caja/POS, Bancos, Facturación, Compras, WhatsApp | Caja; Finanzas y Contabilidad; privado de gerencia |
+| RN-03 | [Costo de venta por línea de negocio](#rn-03-costo-de-venta-por-línea-de-negocio) | Inventario | Caja/POS, Finanzas y Contabilidad, Analítica, Proyectos | Inventario; Reportes / Gerencia |
+| RN-04 | [Trazabilidad centralizada de movimientos](#rn-04-trazabilidad-centralizada-de-movimientos) | Finanzas y Contabilidad (consolidación, propuesto) | Todos los agentes | Entre agentes; Finanzas y Contabilidad; privado de gerencia |
+| RN-05 | [Órdenes de compra con recepción, inventario y cuentas por pagar](#rn-05-órdenes-de-compra-con-recepción-inventario-y-cuentas-por-pagar) | Compras (coordinación del ciclo) | Inventario, Facturación, Finanzas y Contabilidad, Bancos, Mantenimiento, Legal y Cumplimiento | Compras y proveedores; Inventario; Finanzas y Contabilidad |
+| RN-06 | [Rotación de inventario](#rn-06-rotación-de-inventario) | Inventario | Compras, Analítica, Caja/POS | Inventario; Compras y proveedores; Reportes / Gerencia |
+| RN-07 | [Gestión de turnos y asistencia del personal](#rn-07-gestión-de-turnos-y-asistencia-del-personal) | Operaciones | RRHH, Caja/POS, Proyectos, WhatsApp | Operaciones / Personal; RRHH privado |
+| RN-08 | [Permisos, ausencias y vacaciones](#rn-08-permisos-ausencias-y-vacaciones) | RRHH | Operaciones, Legal y Cumplimiento | RRHH privado; Operaciones / Personal; privado de gerencia |
+| RN-09 | [Registro de nómina con planillas y costo de personal con provisiones](#rn-09-registro-de-nómina-con-planillas-y-costo-de-personal-con-provisiones) | RRHH (planilla) y Finanzas y Contabilidad (provisiones y costo contable) | Operaciones, Bancos, Legal y Cumplimiento, Caja/POS | RRHH privado; Finanzas y Contabilidad; privado de gerencia |
+| RN-10 | [Cuentas contables amarradas a ingresos y transacciones](#rn-10-cuentas-contables-amarradas-a-ingresos-y-transacciones) | Finanzas y Contabilidad | Todos los agentes que generan transacciones | Finanzas y Contabilidad; entre agentes |
+| RN-11 | [Contabilidad tributaria (ISR, IVA)](#rn-11-contabilidad-tributaria-isr-iva) | Finanzas y Contabilidad | Facturación, Bancos, RRHH, Legal y Cumplimiento | Finanzas y Contabilidad; privado de gerencia |
+| RN-12 | [Facturación emitida y recibida conciliada con bancos](#rn-12-facturación-emitida-y-recibida-conciliada-con-bancos) | Facturación (documentos) y Bancos (conciliación) | Caja/POS, Ventas, Finanzas y Contabilidad, Compras | Finanzas y Contabilidad; Caja; Compras y proveedores |
+| RN-13 | [Analítica de ventas, gastos y rentabilidad](#rn-13-analítica-de-ventas-gastos-y-rentabilidad) | Analítica | Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos, GenCeo | Reportes / Gerencia; privado de gerencia |
+| RN-14 | [Propinas con registro diario, división y pago](#rn-14-propinas-con-registro-diario-división-y-pago) | Caja/POS | Operaciones, RRHH, Finanzas y Contabilidad, Bancos, WhatsApp | Caja; Operaciones / Personal; RRHH privado; Finanzas y Contabilidad |
+
+No se crean agentes nuevos: **RRHH** y **Finanzas y Contabilidad** ya existen en la línea base. Este documento incorpora al alcance acordado la nómina y la contabilidad tributaria, que antes figuraban como pendientes de definir para clientes nuevos. Se propone que Finanzas y Contabilidad consolide la trazabilidad centralizada, sin cambiar quién escribe cada movimiento de origen. Si un cliente pequeño combina varios roles en un mismo asistente, debe conservar la separación de responsabilidades y permisos.
+
+## 5. Qué hace cada agente
+
+Se describen los 16 agentes existentes. Las frecuencias de captura y reporte las define cada cliente.
+
+### GenCeo (CEO Genérico)
+
+Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir las prioridades del dueño en procesos activos y entregar resultados consolidados. Todos los procesos.
+
+- **Recaudación de información:** En el onboarding entrevista al dueño y a los encargados para identificar objetivos, sucursales, líneas de negocio, sistemas, hojas de cálculo, chats y aprobadores. Verifica con cada agente que la captura funcione y revisa periódicamente el respaldo del POS. Recibe de los agentes el estado de sus procesos y las decisiones pendientes.
+- **Chats y canales:** **Privado del dueño o gerencia:** recibe prioridades, preguntas y decisiones; envía solicitudes de aprobación, escalaciones y reportes. **Alertas:** recibe fallas y pendientes vencidos; asigna seguimiento. **Entre agentes:** solicita lotes y distribuye decisiones; recibe resultados y bloqueos. No publica información confidencial en grupos operativos.
+- **Cómo alimenta los procesos:** Prioriza los 14 objetivos con el cliente, completa la ficha de configuración y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
+
+### Caja/POS
+
+Definición actual: [`caja-pos`](../baseline/agents/caja-pos/AGENT.md). **Objetivo:** Saber cuánto se vendió y cobró en cada turno, detectar diferencias y repartir correctamente las propinas. RN-01 y RN-14; alimenta RN-02, RN-03, RN-04, RN-10, RN-12 y RN-13.
+
+- **Recaudación de información:** Extrae del POS ventas por producto, línea de negocio, canal y método de pago, descuentos, cortesías, anulaciones, devoluciones, propinas y cierres. Recibe por WhatsApp fotos de cortes, conteos de efectivo, lotes de terminal y boletas de depósito. Lee hojas de cierre cuando el cliente las usa y obtiene de Operaciones la asistencia del turno.
+- **Chats y canales:** **Caja:** recibe aperturas, cierres, conteos, vales y propinas declaradas; devuelve confirmaciones y pide aclaraciones. **Alertas** y **privado de gerencia:** envía cierres faltantes y diferencias sobre el umbral. **RRHH privado:** comunica a cada colaborador su propina, si el cliente lo autoriza. **Entre agentes:** entrega lotes de tarjeta a Bancos, cierres a Finanzas y Contabilidad, y ventas a Inventario y Analítica.
+- **Cómo alimenta los procesos:** Agrupa la información por sucursal, caja, turno y día de negocio. Cruza el POS con los conteos y comprobantes, separa ventas, propinas, impuestos y otros movimientos, y calcula diferencias por medio de pago. Entrega el cierre conciliado o marca las diferencias. Al final del día consolida las propinas y aplica la regla de reparto aprobada.
+
+### Inventario
+
+Definición actual: [`inventario`](../baseline/agents/inventario/AGENT.md). **Objetivo:** Conocer existencias, consumo, costo de venta y rotación, y asegurar que lo recibido corresponda a lo comprado. RN-03 y RN-06; participa en RN-04 y RN-05.
+
+- **Recaudación de información:** Lee del sistema de inventario o ERP el kardex, existencias, costos, unidades, recetas y mínimos. Si no hay sistema, usa hojas de conteo y kardex. Recibe por WhatsApp fotos de conteos, notas de envío, mermas y traslados. Obtiene de Caja/POS las ventas por producto y de Compras las órdenes pendientes.
+- **Chats y canales:** **Inventario:** recibe conteos, recepciones, traslados y mermas; devuelve confirmaciones, diferencias y solicitudes de conteo. **Compras y proveedores:** envía necesidades de reposición. **Reportes / Gerencia:** aporta costos y rotación mediante Analítica. **Entre agentes:** entrega recepciones a Compras y Finanzas y Contabilidad, costos a Finanzas y Contabilidad y Analítica, y alertas de mínimos a Compras.
+- **Cómo alimenta los procesos:** Normaliza unidades y productos, registra cada movimiento una sola vez y calcula existencias y consumo por ubicación y línea de negocio. Compara consumo teórico según recetas con consumo real según conteos. Si falta un conteo, deja el periodo pendiente y acumula el consumo hasta el siguiente conteo válido, indicando el rango.
+
+### Compras
+
+Definición actual: [`compras`](../baseline/agents/compras/AGENT.md). **Objetivo:** Comprar insumos y servicios con autorización, al precio acordado y con seguimiento hasta su recepción. RN-05; apoya RN-02, RN-06 y RN-12.
+
+- **Recaudación de información:** Recibe alertas de reposición de Inventario y requisiciones de las áreas. Reúne cotizaciones, listas de precios, condiciones de crédito y confirmaciones de proveedores desde correo, WhatsApp, hojas de cálculo o ERP. Consulta contratos y presupuesto disponible.
+- **Chats y canales:** **Compras y proveedores:** recibe requisiciones, cotizaciones y avisos; publica estado de órdenes y atrasos. **Privado de gerencia:** envía propuestas de compra y recibe aprobaciones. **Proveedores:** envía órdenes aprobadas y recibe confirmaciones. **Inventario:** avisa entregas esperadas. **Entre agentes:** entrega órdenes a Inventario, Facturación y Finanzas y Contabilidad.
+- **Cómo alimenta los procesos:** Consolida necesidades, compara ofertas y prepara la orden con proveedor, cantidades, precios, impuestos, condiciones y destino. Tras la aprobación, la envía y da seguimiento. Vincula recepciones y facturas con la orden para que Finanzas y Contabilidad determine qué se puede pagar.
+
+### Finanzas y Contabilidad
+
+Definición actual: [`finanzas-contabilidad`](../baseline/agents/finanzas-contabilidad/AGENT.md). **Objetivo:** Controlar el dinero, las obligaciones y la contabilidad, y producir resultados financieros y tributarios confiables. RN-02, RN-04, RN-10 y RN-11; cuentas por pagar de RN-05; provisiones de RN-09.
+
+- **Recaudación de información:** Recibe cierres, movimientos bancarios, facturas, recepciones, costos de inventario, planillas y propinas de los agentes responsables. Lee el sistema contable o ERP, la aplicación financiera o las hojas del cliente, y el portal tributario cuando exista acceso autorizado. Recibe vales y comprobantes de caja chica y respuestas del contador.
+- **Chats y canales:** **Finanzas y Contabilidad:** recibe comprobantes, catálogo de cuentas y criterios del contador; envía conciliaciones, vencimientos, asientos propuestos y cálculos tributarios. **Caja:** recibe vales de caja chica y devuelve saldos o comprobantes faltantes. **Privado de gerencia:** solicita aprobación de pagos, reposiciones, ajustes, cierres y declaraciones. **Entre agentes:** recibe transacciones y devuelve clasificaciones pendientes al agente de origen.
+- **Cómo alimenta los procesos:** Clasifica cada transacción con reglas contables aprobadas, verifica que tenga soporte y evita duplicar el mismo hecho económico. Consolida el libro de movimientos, las cuentas por pagar y por cobrar, la contabilidad y los papeles de trabajo de IVA e ISR. Cierra el periodo después de resolver o documentar las diferencias y obtener aprobación.
+
+### Bancos
+
+Definición actual: [`bancos`](../baseline/agents/bancos/AGENT.md). **Objetivo:** Confirmar que el dinero cobrado y pagado realmente entró o salió de las cuentas del negocio. RN-12; apoya RN-01, RN-02, RN-05, RN-09, RN-11 y RN-14.
+
+- **Recaudación de información:** Obtiene movimientos y saldos de banca en línea de solo lectura, estados de cuenta CSV o PDF, reportes de liquidación de tarjetas y plataformas de entrega, y comprobantes de depósito o transferencia enviados por chat o correo. Solo considera las cuentas que el cliente definió como del negocio.
+- **Chats y canales:** **Finanzas y Contabilidad:** recibe estados de cuenta y explicaciones; envía conciliaciones y movimientos no identificados. **Caja:** puede recibir boletas de depósito enrutadas y devuelve confirmación de depósitos localizados, sin exponer saldos bancarios. **Privado de gerencia:** envía movimientos inusuales y solicitudes de aprobación. **Entre agentes:** recibe de Caja/POS, Facturación y Finanzas y Contabilidad los cobros y pagos esperados, y devuelve el resultado de la conciliación.
+- **Cómo alimenta los procesos:** Normaliza los movimientos bancarios, elimina duplicados entre descargas y los cruza con cierres, liquidaciones, facturas y pagos por referencia, monto, fecha y contraparte. Separa comisiones, retenciones y transferencias entre cuentas propias. Deja como pendientes los movimientos sin identificar. No realiza pagos sin aprobación explícita.
+
+### Facturación
+
+Definición actual: [`facturacion`](../baseline/agents/facturacion/AGENT.md). **Objetivo:** Tener completos y vinculados todos los documentos fiscales emitidos y recibidos. RN-12; apoya RN-02, RN-05, RN-10 y RN-11.
+
+- **Recaudación de información:** Descarga documentos tributarios electrónicos emitidos y recibidos del certificador o del portal tributario, en formato estructurado o PDF. Complementa con facturas recibidas por correo, WhatsApp o adjuntas a comprobantes. Captura notas de crédito, notas de débito, anulaciones y retenciones.
+- **Chats y canales:** **Finanzas y Contabilidad:** recibe facturas y aclaraciones del contador; envía documentos sin vincular, anulaciones y diferencias. **Caja** y **Compras y proveedores:** recibe copias de facturas y pide el documento faltante. **Entre agentes:** entrega documentos a Finanzas y Contabilidad y Bancos, y recibe referencias de ventas, compras y cobros.
+- **Cómo alimenta los procesos:** Valida identificación fiscal, autorización, fecha, estado, base, impuestos y total. Elimina duplicados por identificador fiscal y vincula cada documento con su venta, compra o gasto. Entrega la lista de documentos vigentes para conciliarlos con bancos. Solo lee y registra; no emite ni anula documentos.
+
+### Operaciones
+
+Definición actual: [`operaciones`](../baseline/agents/operaciones/AGENT.md). **Objetivo:** Cubrir cada servicio con el personal necesario y conocer la asistencia real. RN-07; apoya RN-01, RN-08, RN-09 y RN-14.
+
+- **Recaudación de información:** Lee horarios publicados en hojas, imágenes o sistema de personal; marcas de biométrico, aplicación o POS; y avisos de entrada, salida y cambios de turno por WhatsApp. Recibe de RRHH el personal activo y las ausencias aprobadas, y de Proyectos las necesidades de eventos.
+- **Chats y canales:** **Operaciones / Personal:** recibe cambios de turno, confirmaciones y avisos de asistencia; publica horarios aprobados y solicita aclaraciones. **RRHH privado:** deriva solicitudes personales o justificantes sin difundir motivos. **Privado de gerencia:** envía turnos sin cobertura y horas extra por aprobar. **Entre agentes:** entrega asistencia confirmada a RRHH y Caja/POS.
+- **Cómo alimenta los procesos:** Compara horario planificado, cambios aprobados y marcas reales. Calcula horas trabajadas, tardanzas, salidas anticipadas, faltas y horas extra. Pide al encargado confirmar las excepciones y entrega la asistencia cerrada para nómina y propinas.
+
+### Recursos Humanos (RRHH)
+
+Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Administrar al personal, sus permisos y vacaciones, y preparar planillas correctas. RN-08 y RN-09; apoya RN-07 y RN-14.
+
+- **Recaudación de información:** Lee expedientes, contratos, sistema de nómina u hojas de personal para obtener altas, bajas, puestos, salarios y condiciones. Recibe solicitudes y justificantes por chat privado. Obtiene de Operaciones la asistencia cerrada y de Finanzas y Contabilidad los pagos y provisiones.
+- **Chats y canales:** **RRHH privado:** recibe solicitudes, justificantes y consultas; responde con decisiones, saldos y boletas individuales. **Operaciones / Personal:** informa únicamente quién no estará disponible y en qué fechas, sin motivos privados. **Privado de gerencia:** solicita aprobación de permisos, vacaciones y planillas. **Finanzas y Contabilidad:** entrega la planilla aprobada solo a personas autorizadas. **Entre agentes:** entrega a Operaciones disponibilidad y a Finanzas y Contabilidad el detalle de nómina.
+- **Cómo alimenta los procesos:** Mantiene el expediente y los saldos de vacaciones. Valida solicitudes contra políticas y saldos, y tras la aprobación actualiza disponibilidad. En cada periodo de pago consolida asistencia, ausencias, novedades y descuentos autorizados, prepara la planilla y la entrega para aprobación, pago y contabilización.
+
+### Analítica
+
+Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-13; apoya RN-03 y RN-06.
+
+- **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde los sistemas donde el cliente los conserve. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
+- **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos.
+- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Entrega los reportes a GenCeo en la frecuencia acordada, agrupando días para reducir consumo.
+
+### WhatsApp / mensajería
+
+Definición actual: [`whatsapp`](../baseline/agents/whatsapp/AGENT.md). **Objetivo:** Que cada evidencia enviada por chat llegue completa al agente correcto y que las respuestas salgan por el canal adecuado. Apoya los 14 procesos.
+
+- **Recaudación de información:** Escucha únicamente los chats autorizados por el cliente. Captura texto, imágenes, documentos, audios y hojas adjuntas, junto con identificador del mensaje, remitente, chat y hora. Vigila que la conexión y los grupos sigan entregando mensajes.
+- **Chats y canales:** **Todos los chats autorizados:** recibe mensajes y los clasifica por grupo, remitente y tipo de contenido. **Entre agentes:** reenvía el contenido original al agente responsable y recibe las respuestas que debe publicar. **Alertas:** informa desconexiones o grupos que dejaron de entregar mensajes.
+- **Cómo alimenta los procesos:** Aplica las reglas de ruteo configuradas, evita reenviar dos veces el mismo mensaje y conserva la referencia a la evidencia. Los mensajes ambiguos se envían a revisión. Si la conexión se interrumpe, recupera los mensajes pendientes cuando el medio lo permite o informa qué periodo quedó sin capturar. No interpreta cierres ni registra operaciones.
+
+### Ventas
+
+Definición actual: [`ventas`](../baseline/agents/ventas/AGENT.md). **Objetivo:** Controlar ventas por canal, ventas a crédito, eventos y cobros a clientes. Apoya RN-10, RN-12 y RN-13.
+
+- **Recaudación de información:** Lee CRM, cotizaciones, contratos comerciales, órdenes de venta, reportes de plataformas de entrega y hojas de metas. Recibe pedidos y acuerdos comerciales por correo o WhatsApp.
+- **Chats y canales:** **Reportes / Gerencia:** recibe metas y aporta explicación de variaciones comerciales. **Finanzas y Contabilidad:** envía ventas a crédito, anticipos y acuerdos de cobro. **Privado de gerencia:** solicita aprobación de descuentos. **Entre agentes:** entrega a Facturación las ventas por documentar, a Bancos los cobros esperados y a Analítica metas y ventas por canal.
+- **Cómo alimenta los procesos:** Vincula cotización, orden, venta, factura y cobro. Distingue anticipos de ingresos y evita sumar como venta nueva una orden que ya fue registrada en el POS. Entrega cuentas por cobrar y metas para conciliación y análisis.
+
+### Proyectos (Eventos en bares)
+
+Definición actual: [`proyectos`](../baseline/agents/proyectos/AGENT.md). **Objetivo:** Conocer ingresos, costos y rentabilidad de cada evento o proyecto. Apoya RN-03, RN-05, RN-07 y RN-13.
+
+- **Recaudación de información:** Lee la agenda de eventos, cotizaciones aceptadas, listas de insumos y personal, y reportes de ejecución enviados por los encargados.
+- **Chats y canales:** **Operaciones / Personal:** envía necesidades de personal y recibe confirmaciones. **Compras y proveedores** e **Inventario:** envía necesidades de insumos y servicios. **Entre agentes:** entrega a Finanzas y Contabilidad y Analítica los ingresos y costos asociados a cada evento.
+- **Cómo alimenta los procesos:** Asigna un identificador a cada evento y vincula con él ventas, compras, consumo de inventario y personal. Al finalizar compara lo presupuestado con lo ejecutado y entrega el resultado a Analítica.
+
+### Marketing
+
+Definición actual: [`marketing`](../baseline/agents/marketing/AGENT.md). **Objetivo:** Relacionar campañas y promociones con ventas, descuentos y gastos. Apoya RN-05 y RN-13.
+
+- **Recaudación de información:** Lee calendarios de campañas, reportes de plataformas publicitarias y redes sociales, y propuestas de agencias. Recibe de Caja/POS o Analítica resultados agregados de ventas.
+- **Chats y canales:** **Reportes / Gerencia:** comparte calendario de promociones y resultados agregados. **Compras y proveedores:** solicita contratación de servicios de marketing. **Privado de gerencia:** solicita aprobación de campañas y publicaciones. **Entre agentes:** entrega a Analítica fechas y alcance de campañas y a Compras sus requisiciones.
+- **Cómo alimenta los procesos:** Identifica cada campaña, su periodo, presupuesto y promociones. Vincula sus gastos con las compras correspondientes y entrega el calendario a Analítica para comparar el desempeño antes, durante y después. Si actúa públicamente, no accede a información financiera o de personal.
+
+### Mantenimiento
+
+Definición actual: [`mantenimiento`](../baseline/agents/mantenimiento/AGENT.md). **Objetivo:** Controlar solicitudes, ejecución y costo de reparaciones y mantenimiento. Apoya RN-02, RN-04 y RN-05.
+
+- **Recaudación de información:** Recibe reportes de fallas por WhatsApp con fotos, y lee registros de equipos, planes de mantenimiento, cotizaciones y reportes de técnicos.
+- **Chats y canales:** **Operaciones / Personal:** recibe fallas y publica estado de reparaciones. **Compras y proveedores:** envía requisiciones de repuestos y servicios. **Entre agentes:** entrega a Compras la solicitud, a Finanzas y Contabilidad la conformidad del servicio y la evidencia para distinguir gasto de activo.
+- **Cómo alimenta los procesos:** Registra la necesidad, el equipo y la prioridad; solicita la compra o el uso de caja chica; verifica el trabajo realizado y entrega la conformidad. Esa conformidad sirve como recepción de los servicios de mantenimiento.
+
+### Legal y Cumplimiento
+
+Definición actual: [`legal-cumplimiento`](../baseline/agents/legal-cumplimiento/AGENT.md). **Objetivo:** Mantener vigentes contratos, licencias y obligaciones que condicionan los procesos. Apoya RN-05, RN-08, RN-09 y RN-11.
+
+- **Recaudación de información:** Lee contratos con proveedores, contratos del local, licencias y documentos regulatorios en el archivo autorizado del cliente. Recibe de RRHH y Finanzas y Contabilidad consultas sobre obligaciones laborales o contractuales.
+- **Chats y canales:** **Privado de gerencia:** envía vencimientos y riesgos y recibe decisiones. **Finanzas y Contabilidad:** comparte condiciones contractuales de pago. **Entre agentes:** entrega a Compras condiciones de contratos, a RRHH referencias de políticas laborales y a Finanzas y Contabilidad vencimientos relevantes.
+- **Cómo alimenta los procesos:** Extrae de cada documento vigente las condiciones, fechas y responsables. Avisa antes de vencimientos y entrega a los agentes solo la información que necesitan. Las reglas legales y tributarias se confirman con el asesor del cliente.
+
+## 6. Detalle de los 14 procesos
+
+Las fórmulas y los flujos detallados de esta sección son propuestas de implementación funcional. Cada cliente confirma sus reglas antes de activar el proceso.
+
+### RN-01. Conciliación de turno
+
+**Responsables:** Caja/POS. Apoyan Bancos, Facturación, Finanzas y Contabilidad, Operaciones y WhatsApp.
+
+**Objetivo:** Confirmar al terminar cada turno que todo lo vendido fue cobrado, entregado o justificado, y detectar faltantes o sobrantes antes de que el siguiente turno comience.
+
+**Fuentes:** POS; terminales de tarjeta; plataformas de entrega; conteo físico de efectivo; vales de salida; boletas de depósito; hojas de cierre; asistencia de Operaciones.
+
+**Chats y canales:** **Caja:** el cajero envía apertura, corte, conteo y comprobantes; Caja/POS responde con el resultado y solicita lo que falte. **Finanzas y Contabilidad:** recibe el cierre para tesorería y contabilidad. **Privado de gerencia:** recibe diferencias sobre el umbral y devuelve la resolución.
+
+**Entradas:** Fondo inicial, ventas brutas, descuentos, cortesías, anulaciones, devoluciones, impuestos, propinas, cobros por medio de pago, retiros, pagos autorizados desde caja y conteo final.
+
+**Flujo y consolidación:**
+
+1. Al abrir, Caja/POS registra el fondo inicial y el responsable del turno; verifica con Operaciones quién está asignado.
+2. Al cerrar, extrae el reporte del POS y recibe el conteo y los comprobantes. Si falta el cierre, lo solicita en Caja y escala si no llega.
+3. Calcula la venta neta: ventas brutas menos descuentos, devoluciones y anulaciones, separando impuestos y propinas según la definición acordada.
+4. Calcula el efectivo esperado: fondo inicial + cobros en efectivo + propinas recibidas en efectivo que permanecen en caja + otras entradas − retiros − pagos autorizados − propinas entregadas desde esa caja. Evita contar dos veces cualquier entrada o salida.
+5. Compara efectivo esperado contra contado y compara cada medio electrónico con sus lotes o comprobantes. Deja como conciliación posterior los depósitos y liquidaciones que llegan al banco después.
+6. Entrega el cierre a Finanzas y Contabilidad, los lotes a Bancos y las ventas a Inventario, Facturación y Analítica.
+
+**Validaciones y excepciones:**
+
+- La suma de cobros por medio de pago, más ventas a crédito identificadas, debe explicar las ventas, impuestos y propinas del turno.
+- Anulaciones, cortesías y devoluciones requieren autorización según la política del cliente.
+- Diferencia = monto contado o comprobado − monto esperado. Toda diferencia conserva explicación y responsable; no se ajusta para forzar el cuadre.
+- Si las fuentes usan tipos de cambio distintos, se muestran ambas cifras y la causa de la diferencia.
+
+**Entregables:** Cierre por turno y consolidado diario por sucursal; ventas por medio de pago; faltantes y sobrantes; depósitos y liquidaciones pendientes.
+
+**Criterio de aceptación:** Un turno de prueba con efectivo, tarjeta, propinas, una anulación y una salida de efectivo produce el cuadre esperado, y una diferencia provocada queda visible y asignada.
+
+**Configuración por cliente:** Hora de corte, umbral de diferencia, tratamiento de propinas en caja, tipos de cambio y aprobadores.
+
+### RN-02. Cajas chicas
+
+**Responsables:** Finanzas y Contabilidad. Apoyan Caja/POS, Facturación, Compras, Bancos y WhatsApp.
+
+**Objetivo:** Controlar los fondos menores para gastos urgentes, saber quién custodia cada fondo y asegurar que cada gasto tenga soporte.
+
+**Fuentes:** Vales y recibos; facturas enviadas por WhatsApp o correo; hojas de control de caja chica; arqueos físicos; comprobantes de reposición bancaria o de caja.
+
+**Chats y canales:** **Caja:** el custodio envía solicitud, vale, foto del comprobante y arqueo; Finanzas y Contabilidad devuelve saldo y documentos faltantes. **Finanzas y Contabilidad:** recibe la liquidación y la clasificación de gastos. **Privado de gerencia:** aprueba creación de fondos, gastos excepcionales y reposiciones.
+
+**Entradas:** Fondo asignado, custodio, sucursal, fecha, concepto, monto, categoría, línea de negocio o centro de costo, comprobante y autorización.
+
+**Flujo y consolidación:**
+
+1. Finanzas y Contabilidad registra la creación de cada fondo y su custodio, con aprobación.
+2. El custodio solicita o reporta el gasto. Si requiere autorización previa, se espera antes de pagar.
+3. Finanzas y Contabilidad valida el comprobante, clasifica el gasto y lo vincula con Facturación. Si el gasto es un insumo inventariable, informa a Inventario.
+4. Calcula el saldo esperado: saldo inicial + reposiciones − gastos − devoluciones ± ajustes aprobados.
+5. En cada arqueo compara el efectivo físico con el saldo esperado y registra diferencias.
+6. Cuando el custodio solicita reposición, prepara la liquidación por los gastos comprobados. Tras la aprobación y el pago, verifica la recepción del dinero por el custodio.
+
+**Validaciones y excepciones:**
+
+- Límites por gasto, categorías permitidas y prohibición de mezclar fondos de distintos custodios.
+- Un comprobante no puede reembolsarse dos veces ni registrarse además como cuenta por pagar.
+- Los gastos sin factura se marcan para revisión fiscal; no se asume que generan crédito fiscal.
+- La reposición es un traslado de dinero, no un gasto nuevo.
+
+**Entregables:** Saldo por fondo, detalle de gastos, arqueos, gastos sin soporte, reposiciones pendientes y gastos clasificados.
+
+**Criterio de aceptación:** Una secuencia de apertura, varios gastos, un arqueo con diferencia y una reposición conserva el saldo correcto y registra cada gasto una sola vez.
+
+**Configuración por cliente:** Fondos, custodios, montos máximos, categorías, frecuencia de arqueo y aprobadores.
+
+### RN-03. Costo de venta por línea de negocio
+
+**Responsables:** Inventario. Apoyan Caja/POS, Finanzas y Contabilidad, Proyectos y Analítica.
+
+**Objetivo:** Saber cuánto cuestan los insumos consumidos para generar las ventas de cada línea, por ejemplo bebidas, alimentos u otras que defina el cliente, y obtener el margen bruto de cada una.
+
+**Fuentes:** POS con productos y líneas de negocio; sistema de inventario o ERP; recetas; compras y costos; conteos físicos; traslados; mermas; cortesías y consumo de personal.
+
+**Chats y canales:** **Inventario:** recibe conteos, mermas, traslados y cambios de receta; solicita conteos faltantes. **Finanzas y Contabilidad:** recibe el costo consolidado para contabilizarlo. **Reportes / Gerencia:** recibe costo y margen por línea mediante Analítica.
+
+**Entradas:** Inventario inicial y final, compras recibidas, devoluciones a proveedor, traslados, producción, ventas por producto, recetas vigentes, costos unitarios y ajustes.
+
+**Flujo y consolidación:**
+
+1. Caja/POS entrega las ventas del periodo por producto y línea de negocio.
+2. Inventario calcula el **costo teórico**: cantidad vendida de cada producto por los ingredientes de su receta vigente, valorados con el método de costeo del cliente.
+3. Inventario calcula el **consumo real** por artículo: inventario inicial + entradas + traslados recibidos + producción recibida − traslados enviados − devoluciones a proveedor − inventario final. Si usa directamente el kardex, verifica que no duplique estos movimientos.
+4. Separa del consumo las mermas, cortesías, consumo de personal y otros usos, cuando estén identificados, y asigna los insumos compartidos entre líneas con una regla aprobada.
+5. Compara costo real y teórico, investiga variaciones y entrega el resultado a Finanzas y Contabilidad y Analítica.
+6. Si falta un conteo, marca el costo como pendiente. Cuando llega el siguiente conteo, informa el consumo acumulado del rango completo sin repartirlo artificialmente entre días, salvo que el cliente apruebe un método de estimación y se etiquete como tal.
+
+**Validaciones y excepciones:**
+
+- Productos vendidos sin receta o sin línea de negocio, unidades incompatibles y costos faltantes quedan como excepciones.
+- Las compras del periodo no son iguales al costo de venta: primero pueden aumentar el inventario.
+- El método de costeo (por ejemplo, promedio ponderado o primeras entradas, primeras salidas) es consistente y aprobado.
+- Costo de venta porcentual = costo de venta ÷ venta neta de la línea; margen bruto = venta neta − costo de venta.
+
+**Entregables:** Costo teórico y real por línea, producto y periodo; variación; mermas; margen bruto por línea.
+
+**Criterio de aceptación:** Un periodo con dos líneas, un insumo compartido, una merma y un conteo faltante muestra costos separados, explica la asignación y no presenta el periodo incompleto como definitivo.
+
+**Configuración por cliente:** Líneas de negocio, recetas, método de costeo, reglas de asignación, tratamiento de mermas y tolerancia de variación.
+
+### RN-04. Trazabilidad centralizada de movimientos
+
+**Responsables:** Finanzas y Contabilidad consolida la vista central (propuesta). Cada agente sigue siendo responsable de escribir sus propios movimientos.
+
+**Objetivo:** Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas.
+
+**Fuentes:** Cierres del POS; caja chica; kardex; órdenes de compra; recepciones; facturas; bancos; nómina; propinas; asientos contables; mensajes y comprobantes.
+
+**Chats y canales:** **Entre agentes:** cada agente publica sus movimientos y correcciones con referencias a la evidencia. **Finanzas y Contabilidad:** recibe consultas y aclaraciones. **Privado de gerencia:** permite consultar el recorrido completo. **Alertas:** recibe avisos de movimientos sin vínculo o sin soporte.
+
+**Entradas:** Identificador único, tipo de movimiento, fecha de operación, día de negocio, fecha de registro, sucursal, responsable, contraparte, monto o cantidad, moneda o unidad, origen, evidencia, aprobación, estado y vínculos con otros movimientos.
+
+**Flujo y consolidación:**
+
+1. El agente responsable registra el movimiento en el sistema definido por el cliente y asigna o conserva un identificador.
+2. Al crear el primer movimiento de una operación se genera una referencia común. Los movimientos posteriores la citan: por ejemplo, requisición → orden de compra → recepción → factura → cuenta por pagar → pago → banco → asiento.
+3. Cada agente entrega a Finanzas y Contabilidad los movimientos nuevos o corregidos. Finanzas y Contabilidad los reúne en una vista central, que puede ser un reporte, una hoja o una consulta sobre los sistemas existentes.
+4. Finanzas y Contabilidad revisa periódicamente que los totales de la vista coincidan con los registros de cada área y señala movimientos huérfanos, duplicados o sin soporte.
+5. Las correcciones se agregan como reversión o ajuste vinculado al original. La vista permite filtrar por periodo, sucursal, tipo, responsable y estado, respetando permisos.
+
+**Validaciones y excepciones:**
+
+- Todo movimiento tiene origen, responsable y evidencia, o una excepción documentada.
+- Los traslados entre cajas, bancos o bodegas muestran salida y entrada vinculadas y no se consideran ingreso ni gasto.
+- La vista central no duplica el registro oficial ni permite que otro agente sobrescriba al responsable.
+- Los datos de nómina y personales solo aparecen para usuarios autorizados.
+
+**Entregables:** Historial central de movimientos; recorrido de una operación de inicio a fin; lista de movimientos sin vínculo, sin soporte o corregidos.
+
+**Criterio de aceptación:** A partir de un pago bancario se puede llegar a la factura, la recepción, la orden de compra y la aprobación; a partir de una venta se puede llegar al cobro y al asiento. Una corrección conserva ambos registros.
+
+**Configuración por cliente:** Dónde se presenta la vista central, permisos, retención de evidencias y frecuencia de revisión.
+
+### RN-05. Órdenes de compra con recepción, inventario y cuentas por pagar
+
+**Responsables:** Compras coordina el ciclo y es responsable de las órdenes. Inventario registra recepciones de insumos; el área solicitante confirma servicios; Facturación registra documentos; Finanzas y Contabilidad registra cuentas por pagar; Bancos confirma pagos.
+
+**Objetivo:** Comprar insumos y servicios de forma controlada y pagar únicamente lo autorizado y efectivamente recibido.
+
+**Fuentes:** Alertas de inventario; requisiciones; cotizaciones; contratos; ERP o sistema de compras; notas de envío; facturas electrónicas; conformidades de servicio; estados de cuenta de proveedores; bancos.
+
+**Chats y canales:** **Compras y proveedores:** recibe requisiciones y cotizaciones; publica órdenes y atrasos. **Inventario:** recibe aviso de entregas y reporta lo recibido. **Operaciones / Personal:** recibe conformidades de servicios cuando corresponda. **Proveedores:** recibe órdenes aprobadas. **Finanzas y Contabilidad:** recibe facturas y programación de pagos. **Privado de gerencia:** aprueba compras, excepciones y pagos.
+
+**Entradas:** Solicitante, motivo, artículos o servicio, cantidades, unidades, precios, impuestos, proveedor, condiciones de pago, sucursal, línea de negocio o centro de costo, presupuesto y aprobaciones.
+
+**Flujo y consolidación:**
+
+1. **Solicitud.** Inventario genera necesidades por mínimos o rotación; las demás áreas solicitan insumos o servicios. Compras consolida las solicitudes.
+2. **Orden.** Compras compara cotizaciones, verifica proveedor y presupuesto, y prepara la orden. Tras la aprobación humana, la envía al proveedor y avisa a quien recibirá.
+3. **Recepción de insumos.** Inventario cuenta lo recibido, revisa calidad y registra recepciones totales o parciales, rechazos y devoluciones. Solo lo aceptado aumenta existencias.
+4. **Recepción de servicios.** El área solicitante (por ejemplo, Mantenimiento o Marketing) confirma que el servicio se prestó, con fecha, alcance y evidencia. Legal y Cumplimiento aporta condiciones contractuales cuando existan. Los servicios no generan movimientos de inventario.
+5. **Factura.** Facturación captura el documento recibido y lo vincula con proveedor y orden.
+6. **Cruce.** Finanzas y Contabilidad compara orden, recepción o conformidad y factura en cantidades, precios, impuestos y proveedor. Las diferencias fuera de tolerancia bloquean el pago hasta resolverse.
+7. **Cuenta por pagar.** Finanzas y Contabilidad registra la obligación con fecha de vencimiento, retenciones y clasificación contable. Si se recibió el bien o servicio y aún no llega la factura, deja la obligación pendiente de documentar.
+8. **Pago.** Finanzas y Contabilidad propone pagos; la persona autorizada aprueba; Bancos confirma el débito y Finanzas y Contabilidad actualiza el saldo. Compras cierra la orden cuando está recibida, facturada y pagada, o documenta su cancelación.
+
+**Validaciones y excepciones:**
+
+- No se envían órdenes ni se pagan obligaciones sin aprobación.
+- Recepciones parciales generan obligaciones solo por lo aceptado, salvo anticipos aprobados.
+- Facturas duplicadas, cambios de datos bancarios del proveedor y compras sin orden se escalan. Las compras urgentes siguen una ruta de excepción aprobada.
+- Anticipos, notas de crédito y pagos parciales ajustan el saldo sin perder su referencia.
+
+**Entregables:** Órdenes por estado; entregas pendientes o atrasadas; diferencias de recepción; cuentas por pagar por proveedor y antigüedad; programación de pagos; historial de precios.
+
+**Criterio de aceptación:** Una compra de insumos con recepción parcial y una compra de servicio recurrente llegan a cuentas por pagar por el monto correcto; una factura con precio distinto queda bloqueada.
+
+**Configuración por cliente:** Límites de aprobación, tolerancias, proveedores, condiciones de pago, responsables de conformidad y presupuesto.
+
+### RN-06. Rotación de inventario
+
+**Responsables:** Inventario. Apoyan Compras, Caja/POS y Analítica.
+
+**Objetivo:** Saber qué productos se consumen rápido o lento, cuánto capital está inmovilizado y cuándo reponer, para evitar faltantes y pérdidas por vencimiento.
+
+**Fuentes:** Kardex y existencias del sistema de inventario o ERP; conteos físicos; ventas del POS; recetas; compras; fechas de vencimiento; tiempos de entrega de proveedores.
+
+**Chats y canales:** **Inventario:** recibe conteos y reportes de vencimiento; publica alertas de productos por agotarse o vencer. **Compras y proveedores:** recibe sugerencias de reposición y de reducción de compras. **Reportes / Gerencia:** recibe indicadores mediante Analítica.
+
+**Entradas:** Existencias por artículo y ubicación, costos, consumo, mermas, inventario inicial y final, mínimos, máximos, tiempos de entrega y lotes o vencimientos si existen.
+
+**Flujo y consolidación:**
+
+1. Inventario consolida los movimientos del periodo y valida las existencias contra el último conteo.
+2. Calcula el inventario promedio. Como propuesta, usa el promedio de los saldos disponibles del periodo; si solo hay saldo inicial y final, usa el promedio de ambos e indica la limitación.
+3. Calcula **rotación** = costo de lo consumido en ventas ÷ inventario promedio al costo. Calcula **días de inventario** = días del periodo ÷ rotación, o existencia actual ÷ consumo diario promedio para estimar cobertura.
+4. Clasifica productos por velocidad de consumo, importancia económica, riesgo de agotamiento, vencimiento y falta de movimiento, según umbrales del cliente.
+5. Entrega a Compras una sugerencia de reposición considerando cobertura, tiempo de entrega y pedidos pendientes, y a Analítica los indicadores por línea y ubicación.
+
+**Validaciones y excepciones:**
+
+- Si el inventario promedio o el consumo es cero, el indicador correspondiente se muestra como no calculable o como producto sin movimiento.
+- Existencias negativas, conteos faltantes y cambios de unidad se señalan antes de calcular.
+- Las mermas se muestran por separado para no confundirlas con consumo por ventas.
+- Los periodos comparados deben tener duración equivalente o normalizarse.
+
+**Entregables:** Rotación y días de inventario por artículo, categoría, línea y ubicación; productos sin movimiento; riesgo de quiebre; capital inmovilizado; sugerencias de compra.
+
+**Criterio de aceptación:** Un conjunto de productos con alta rotación, baja rotación, sin consumo y con conteo faltante produce clasificaciones correctas y no genera pedidos automáticos sin aprobación.
+
+**Configuración por cliente:** Periodo de análisis, umbrales de clasificación, mínimos, máximos y tiempos de entrega.
+
+### RN-07. Gestión de turnos y asistencia del personal
+
+**Responsables:** Operaciones. Apoyan RRHH, Caja/POS, Proyectos y WhatsApp.
+
+**Objetivo:** Planificar la cobertura de cada servicio y obtener una asistencia real confiable para nómina, propinas y control operativo.
+
+**Fuentes:** Horarios en hojas, imágenes o sistema de personal; biométrico; marcaje del POS o aplicación; mensajes de WhatsApp; lista de personal activo y ausencias aprobadas de RRHH.
+
+**Chats y canales:** **Operaciones / Personal:** recibe disponibilidad, cambios y avisos de entrada y salida; publica horarios y pide confirmar diferencias. **RRHH privado:** recibe justificantes personales. **Privado de gerencia:** aprueba horas extra o cambios que lo requieran. **Entre agentes:** entrega asistencia a RRHH y Caja/POS.
+
+**Entradas:** Personal activo, puestos, sucursal, turnos requeridos, horario planificado, cambios aprobados, marcas de entrada y salida, descansos, ausencias y horas extra.
+
+**Flujo y consolidación:**
+
+1. Operaciones prepara el horario según necesidades del servicio, disponibilidad, descansos y ausencias aprobadas. Lo publica después de la aprobación del encargado.
+2. Durante el turno captura marcas. Si no hay biométrico, usa el medio definido por el cliente: mensaje, hoja o confirmación del encargado.
+3. Registra cambios de turno solo cuando los aprueba la persona autorizada, conservando el horario original.
+4. Al cierre compara lo planificado con lo real y clasifica cada caso: asistió, tardanza, salida anticipada, falta, descanso, permiso, vacaciones o turno adicional.
+5. Solicita aclaraciones y cierra la asistencia del periodo. Entrega el resultado a RRHH para nómina y a Caja/POS para propinas.
+
+**Validaciones y excepciones:**
+
+- Estar programado no equivale a haber asistido.
+- Marcas incompletas o duplicadas quedan en revisión; no se completan automáticamente.
+- Los turnos nocturnos se asignan al día de negocio correcto.
+- Una persona con vacaciones aprobadas que aparece como presente genera una contradicción que debe resolverse.
+- Las horas extra requieren aprobación según la política del cliente.
+
+**Entregables:** Horario publicado y sus versiones; asistencia diaria; horas ordinarias y extra; tardanzas y faltas; cobertura por turno.
+
+**Criterio de aceptación:** Una semana con cambio de turno, turno nocturno, marca faltante y vacaciones produce una asistencia correcta y deja pendiente la marca incompleta.
+
+**Configuración por cliente:** Medio de marcaje, tolerancias de puntualidad, reglas de horas extra, aprobadores y fecha de cierre.
+
+### RN-08. Permisos, ausencias y vacaciones
+
+**Responsables:** RRHH. Apoyan Operaciones y Legal y Cumplimiento.
+
+**Objetivo:** Gestionar solicitudes y ausencias con reglas claras, mantener saldos correctos y reflejar sus efectos en horarios, nómina y propinas.
+
+**Fuentes:** Solicitudes privadas del personal; justificantes; expedientes y contratos; políticas internas; calendario laboral; saldos históricos de vacaciones; asistencia de Operaciones.
+
+**Chats y canales:** **RRHH privado:** el colaborador envía solicitud y justificantes; RRHH responde con saldo, estado y decisión. **Privado de gerencia:** el aprobador recibe la solicitud con la información necesaria y decide. **Operaciones / Personal:** recibe solo la indisponibilidad aprobada. **Entre agentes:** RRHH informa a Operaciones y Finanzas y Contabilidad.
+
+**Entradas:** Colaborador, tipo de ausencia, fechas, duración, justificante, saldo disponible, política aplicable, si es con o sin goce de salario y aprobación.
+
+**Flujo y consolidación:**
+
+1. RRHH carga los saldos iniciales y calcula acumulaciones según la política y la legislación aplicable confirmadas por el cliente.
+2. Recibe la solicitud por canal privado y verifica saldo, anticipación, traslapes y documentos requeridos.
+3. Consulta a Operaciones el impacto en cobertura, sin compartir motivos privados, y envía la solicitud al aprobador.
+4. Comunica la decisión al colaborador. Si se aprueba, actualiza el saldo y la disponibilidad para Operaciones.
+5. Si Operaciones detecta una ausencia no reportada, RRHH solicita justificación y la clasifica como justificada o injustificada.
+6. Al cierre del periodo entrega a la planilla las ausencias con efecto en el pago. Cancelaciones o cambios revierten o ajustan el saldo con historial.
+
+**Validaciones y excepciones:**
+
+- No se descuentan saldos por solicitudes rechazadas ni se duplican descuentos por solicitudes traslapadas.
+- Los documentos médicos y motivos personales solo son visibles para RRHH y quienes estén autorizados.
+- Las solicitudes sin saldo suficiente se escalan; no se aprueban automáticamente.
+- Una ausencia aprobada no se reporta como falta injustificada.
+
+**Entregables:** Solicitudes por estado; calendario de disponibilidad; saldo de vacaciones por colaborador; ausencias justificadas e injustificadas; novedades para nómina.
+
+**Criterio de aceptación:** Una vacación aprobada reduce el saldo y bloquea la asignación de turnos; una solicitud rechazada no cambia el saldo; el grupo operativo no recibe el motivo.
+
+**Configuración por cliente:** Tipos de permiso, políticas de acumulación, calendario laboral, aprobadores y efectos en salario y propinas.
+
+### RN-09. Registro de nómina con planillas y costo de personal con provisiones
+
+**Responsables:** RRHH prepara y registra la planilla. Finanzas y Contabilidad registra provisiones, costo contable y obligaciones. Apoyan Operaciones, Bancos, Caja/POS y Legal y Cumplimiento.
+
+**Objetivo:** Pagar correctamente al personal y conocer el costo total de personal, incluidas cargas patronales y provisiones laborales.
+
+**Fuentes:** Expedientes, contratos y salarios; sistema de nómina u hojas de planilla; asistencia cerrada; permisos y vacaciones; anticipos, bonos, comisiones y descuentos autorizados; comprobantes bancarios.
+
+**Chats y canales:** **RRHH privado:** recibe consultas y novedades individuales; envía a cada colaborador su boleta. **Finanzas y Contabilidad:** recibe la planilla aprobada y los cálculos de obligaciones. **Privado de gerencia:** recibe la planilla para aprobación y el resumen de costo. **Entre agentes:** Operaciones entrega asistencia; Bancos devuelve confirmación de pagos. No se publican salarios en grupos operativos.
+
+**Entradas:** Periodo, colaboradores activos, salario base, días y horas trabajados, horas extra, bonos, comisiones, ausencias, descuentos, retenciones, cargas patronales y reglas de provisión.
+
+**Flujo y consolidación:**
+
+1. RRHH reúne al inicio del ciclo el personal vigente y sus condiciones, incluidas altas, bajas y cambios salariales.
+2. Recibe de Operaciones la asistencia cerrada y agrega permisos, vacaciones y demás novedades autorizadas.
+3. Calcula por colaborador los devengos, descuentos y retenciones, y obtiene el salario neto. Entrega una planilla preliminar para revisión.
+4. Tras la aprobación, Finanzas y Contabilidad registra la obligación y programa el pago. Bancos confirma los pagos y RRHH emite boletas individuales.
+5. Finanzas y Contabilidad calcula las provisiones laborales aplicables (por ejemplo, aguinaldo, bono anual, vacaciones e indemnización, según corresponda) y registra su uso cuando se pagan.
+6. Finanzas y Contabilidad consolida el **costo de personal**: devengos + cargas patronales + otros beneficios + provisiones del periodo, distribuido por sucursal, área o línea de negocio. El pago de una provisión ya reconocida reduce el pasivo y no se vuelve a contar como gasto.
+
+**Validaciones y excepciones:**
+
+- Las tasas, prestaciones y reglas laborales se configuran por país y se confirman con el asesor del cliente.
+- Todo descuento tiene autorización o base legal; las diferencias contra el periodo anterior se explican.
+- La suma de netos por colaborador coincide con el total pagado; los pagos rechazados quedan pendientes.
+- Las propinas se distinguen del salario y se vinculan solo si se pagan junto con la planilla.
+- Una planilla cerrada se corrige mediante un ajuste aprobado.
+
+**Entregables:** Planilla por periodo; boletas individuales; obligaciones laborales y retenciones; provisiones acumuladas y utilizadas; costo de personal por área, sucursal y periodo.
+
+**Criterio de aceptación:** Una planilla con alta, ausencia, horas extra y descuento autorizado calcula correctamente devengos y neto, genera provisiones y concilia el pago sin duplicar costos.
+
+**Configuración por cliente:** Periodicidad, reglas salariales y laborales, tasas, provisiones, centros de costo, medio de pago y aprobadores.
+
+### RN-10. Cuentas contables amarradas a ingresos y transacciones
+
+**Responsables:** Finanzas y Contabilidad. Apoyan todos los agentes que generan transacciones.
+
+**Objetivo:** Que cada ingreso, costo, gasto, cobro, pago y traslado quede asociado a las cuentas contables correctas y pueda rastrearse hasta su origen.
+
+**Fuentes:** Catálogo de cuentas del sistema contable, ERP u hoja del contador; cierres de ventas; facturas; inventario; compras; caja chica; bancos; nómina; propinas.
+
+**Chats y canales:** **Finanzas y Contabilidad:** el contador entrega catálogo y criterios; Finanzas y Contabilidad envía asientos propuestos y transacciones sin clasificar. **Entre agentes:** recibe transacciones de origen y solicita correcciones al responsable. **Privado de gerencia:** aprueba ajustes y cierre del periodo cuando corresponda.
+
+**Entradas:** Catálogo de cuentas, reglas de contabilización, transacciones validadas, documentos de soporte, línea de negocio, sucursal, centro de costo y periodo.
+
+**Flujo y consolidación:**
+
+1. Finanzas y Contabilidad obtiene el catálogo de cuentas del cliente y acuerda con su contador las reglas que relacionan cada tipo de operación con sus cuentas.
+2. Recibe las transacciones de los agentes y aplica la regla correspondiente. Por ejemplo, una venta separa ingreso por línea, impuesto por pagar y cuenta de cobro o dinero; una compra de insumos separa inventario, impuesto acreditable y cuenta por pagar.
+3. Genera asientos de partida doble en el sistema contable del cliente o como archivo de importación, según el modo de aprobación acordado.
+4. Envía a revisión las transacciones sin regla o con clasificación dudosa. Una nueva regla solo se usa después de aprobarse.
+5. Concilia los saldos contables con los auxiliares de caja, bancos, inventario, cuentas por cobrar, cuentas por pagar, nómina y propinas.
+6. Al cierre del periodo prepara ajustes, depreciaciones y provisiones, y bloquea cambios directos después del cierre aprobado.
+
+**Validaciones y excepciones:**
+
+- La suma del debe es igual a la suma del haber en cada asiento.
+- Cada asiento referencia la transacción de origen; una transacción no genera dos asientos equivalentes.
+- Propinas por entregar al personal, préstamos, aportes de socios y traslados entre cuentas propias no se clasifican como ingresos por ventas.
+- Los cambios de reglas tienen fecha de vigencia y no alteran silenciosamente periodos cerrados.
+
+**Entregables:** Transacciones vinculadas a cuentas; libro diario; mayor; balanza de comprobación; estado de resultados; transacciones pendientes de clasificar.
+
+**Criterio de aceptación:** Un conjunto de ventas, compras, gastos, traslados, nómina y propinas genera asientos cuadrados y rastreables; una transacción sin regla queda pendiente.
+
+**Configuración por cliente:** Catálogo de cuentas, reglas de contabilización, dimensiones analíticas, sistema contable, nivel de aprobación y calendario de cierre.
+
+### RN-11. Contabilidad tributaria (ISR, IVA)
+
+**Responsables:** Finanzas y Contabilidad. Apoyan Facturación, Bancos, RRHH y Legal y Cumplimiento.
+
+**Objetivo:** Preparar cálculos verificables de IVA e ISR, conocer las obligaciones y vencimientos, y conservar el soporte de cada declaración.
+
+**Fuentes:** Documentos fiscales emitidos y recibidos; notas de crédito y débito; anulaciones; retenciones; libros contables; declaraciones anteriores; portal tributario; comprobantes de pago de impuestos.
+
+**Chats y canales:** **Finanzas y Contabilidad:** el contador entrega criterios y revisa cálculos; Finanzas y Contabilidad envía libros, papeles de trabajo y documentos observados. **Privado de gerencia:** recibe el monto estimado, solicita aprobación para presentar y pagar. **Alertas:** envía recordatorios de vencimiento sin detalle confidencial.
+
+**Entradas:** Régimen fiscal, identificación fiscal, periodo, bases imponibles, operaciones exentas, impuestos, retenciones, crédito fiscal anterior, gastos deducibles y no deducibles, y calendario tributario.
+
+**Flujo y consolidación:**
+
+1. Finanzas y Contabilidad confirma con el contador del cliente el régimen, las tasas, los formularios y los vencimientos vigentes.
+2. Facturación entrega los documentos emitidos y recibidos del periodo, incluidos anulaciones y ajustes.
+3. Para **IVA**, clasifica ventas y compras, calcula débito fiscal y crédito fiscal procedente, y determina el saldo: débito fiscal − crédito fiscal − crédito anterior ± ajustes y retenciones aplicables.
+4. Para **ISR**, parte de los ingresos o del resultado contable según el régimen, aplica ajustes por ingresos no gravables, gastos no deducibles y otras partidas, y descuenta pagos anticipados y retenciones que correspondan.
+5. Concilia los papeles de trabajo con la contabilidad y señala diferencias. Entrega el cálculo preliminar al contador para revisión.
+6. Con aprobación, la persona autorizada presenta la declaración y realiza el pago. Finanzas y Contabilidad archiva la declaración, Bancos confirma el pago y se registra el asiento correspondiente.
+
+**Validaciones y excepciones:**
+
+- No se fijan tasas universales: se usan las vigentes para la jurisdicción y el régimen del cliente.
+- Documentos anulados, duplicados o no válidos no generan crédito fiscal.
+- Un gasto sin documento fiscal se separa para revisión.
+- Los cálculos del agente son papeles de trabajo; la presentación y el pago requieren aprobación humana.
+
+**Entregables:** Libros de ventas y compras; papel de trabajo de IVA; papel de trabajo de ISR; conciliación contable-fiscal; calendario de obligaciones; declaraciones y pagos archivados.
+
+**Criterio de aceptación:** Un periodo con ventas gravadas y exentas, compras, nota de crédito, anulación y retención produce cálculos reproducibles y conciliados con la contabilidad.
+
+**Configuración por cliente:** Jurisdicción, régimen, tasas con vigencia, reglas de deducibilidad, contador responsable, vencimientos y aprobadores.
+
+### RN-12. Facturación emitida y recibida conciliada con bancos
+
+**Responsables:** Facturación es responsable de los documentos y Bancos de la conciliación bancaria. Apoyan Caja/POS, Ventas, Compras y Finanzas y Contabilidad.
+
+**Objetivo:** Verificar que las facturas emitidas se cobraron y que las facturas recibidas se pagaron, y explicar las diferencias entre documentos, cobros, pagos y bancos.
+
+**Fuentes:** Certificador o portal de facturación electrónica; correo y WhatsApp con facturas; POS; CRM; banca en línea; estados de cuenta; liquidaciones de tarjetas y plataformas; cuentas por cobrar y por pagar.
+
+**Chats y canales:** **Finanzas y Contabilidad:** recibe facturas, estados de cuenta y explicaciones; publica conciliaciones y pendientes. **Caja:** recibe solicitudes de aclaración sobre ventas o depósitos. **Compras y proveedores:** recibe solicitudes de facturas faltantes a proveedores, que solo se envían al exterior con aprobación. **Privado de gerencia:** recibe diferencias relevantes y movimientos no identificados.
+
+**Entradas:** Documentos fiscales y su estado, ventas, compras, cobros, pagos, movimientos bancarios, liquidaciones, comisiones, retenciones, notas de crédito y anticipos.
+
+**Flujo y consolidación:**
+
+1. Facturación descarga diariamente o con la frecuencia acordada los documentos emitidos y recibidos, y elimina duplicados.
+2. Vincula facturas emitidas con ventas del POS o ventas a crédito, y facturas recibidas con compras, servicios o gastos.
+3. Bancos obtiene los movimientos bancarios y los reportes de liquidación.
+4. Bancos cruza documentos y movimientos: primero por referencia exacta; después por monto, fecha y contraparte dentro de tolerancias. Admite relaciones de varios documentos a un pago y de varios pagos a un documento.
+5. Para tarjetas y plataformas, concilia el monto bruto con el neto depositado, separando comisiones, retenciones y propinas.
+6. Finanzas y Contabilidad actualiza saldos por cobrar y por pagar. Los pendientes se asignan a un responsable y se vuelven a revisar en el siguiente ciclo.
+
+**Validaciones y excepciones:**
+
+- Un comprobante enviado por chat no prueba por sí solo que el dinero llegó al banco.
+- Las ventas pagadas en efectivo se concilian mediante el cierre de caja y el depósito correspondiente.
+- Facturas anuladas, anticipos y notas de crédito no se tratan como cobros o pagos ordinarios.
+- Un movimiento bancario no puede aplicarse por un monto mayor al disponible, y las coincidencias ambiguas requieren revisión.
+
+**Entregables:** Conciliación bancaria; facturas emitidas cobradas y pendientes; facturas recibidas pagadas y pendientes; ventas sin factura; movimientos bancarios sin identificar; antigüedad de saldos.
+
+**Criterio de aceptación:** Un periodo con pago agrupado, pago parcial, liquidación de tarjeta con comisión y movimiento desconocido concilia los casos válidos y deja visibles los pendientes.
+
+**Configuración por cliente:** Cuentas del negocio, frecuencia de descarga, tolerancias de monto y fecha, reglas de cruce y responsables.
+
+### RN-13. Analítica de ventas, gastos y rentabilidad
+
+**Responsables:** Analítica. Apoyan Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos y GenCeo.
+
+**Objetivo:** Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones.
+
+**Fuentes:** Cierres y ventas del POS; CRM y metas; costos de Inventario; gastos, contabilidad y provisiones de Finanzas y Contabilidad; costo de personal de RRHH; campañas; eventos; históricos disponibles.
+
+**Chats y canales:** **Entre agentes:** Analítica recibe resultados y pide correcciones; GenCeo solicita los lotes. **Reportes / Gerencia:** recibe reportes agregados y envía preguntas. **Privado de gerencia:** recibe detalle confidencial y explicaciones para decisiones.
+
+**Entradas:** Ventas netas por día, sucursal, canal, línea y producto; número de cuentas o tickets; descuentos; costo de venta; gastos por categoría; costo de personal; metas; calendario de eventos y promociones.
+
+**Flujo y consolidación:**
+
+1. Analítica recopila los datos del periodo y verifica su integridad contra los cierres y la contabilidad disponible.
+2. Homologa días de negocio, monedas, sucursales y categorías. Usa una sola fuente principal por indicador y explica diferencias con otras fuentes.
+3. Calcula ventas diarias, semanales y mensuales, ticket promedio, mezcla por línea y canal, y cumplimiento de metas.
+4. Calcula tendencias: variación absoluta y porcentual contra el día comparable, la semana anterior, el mes anterior y, si existe, el mismo periodo del año anterior. Considera días cerrados y periodos incompletos.
+5. Agrupa gastos por categoría, sucursal y centro de costo, y separa costos y gastos devengados de los pagos de efectivo.
+6. Calcula **margen bruto** = venta neta − costo de venta, y **resultado operativo** = margen bruto − gastos operativos, incluido el costo de personal. Conserva el histórico y señala si un periodo es preliminar o cerrado.
+7. Entrega el reporte a GenCeo, que lo comparte con la frecuencia acordada. Si llegan datos tardíos, emite una versión corregida indicando el cambio.
+
+**Validaciones y excepciones:**
+
+- Los datos faltantes se muestran como pendientes, nunca como cero.
+- No se calculan variaciones porcentuales cuando la base de comparación es cero; se indica que no aplica.
+- Los gastos no se duplican entre caja chica, facturas, bancos y contabilidad.
+- Las explicaciones de causas se distinguen de los hechos y se presentan como hipótesis si no hay evidencia.
+- La frecuencia de envío es configurable; los datos diarios pueden acumularse y enviarse en lotes para ahorrar consumo.
+
+**Entregables:** Reporte de ventas diarias, semanales y mensuales; tendencias; gastos por categoría; rentabilidad histórica por periodo, sucursal y línea de negocio; alertas de variaciones relevantes.
+
+**Criterio de aceptación:** Un mes con datos completos y un día incompleto produce los tres niveles de reporte, marca el día incompleto y reproduce los mismos totales desde las fuentes.
+
+**Configuración por cliente:** Indicadores, metas, categorías, inicio de semana, frecuencia de entrega, umbrales de variación y destinatarios.
+
+### RN-14. Propinas con registro diario, división y pago
+
+**Responsables:** Caja/POS registra y divide las propinas. Finanzas y Contabilidad controla la obligación y el pago. Apoyan Operaciones, RRHH, Bancos y WhatsApp.
+
+**Objetivo:** Registrar todas las propinas, dividirlas según la política aprobada y demostrar cuánto recibió cada persona y cuándo.
+
+**Fuentes:** POS; lotes de tarjeta; declaraciones de propinas en efectivo; hojas de propinas; horarios y asistencia de Operaciones; política de reparto; comprobantes de pago.
+
+**Chats y canales:** **Caja:** recibe propinas declaradas y confirma el total diario. **Operaciones / Personal:** aporta horarios y asistencia mediante Operaciones. **RRHH privado:** cada colaborador recibe su detalle y puede presentar reclamos. **Finanzas y Contabilidad:** recibe la distribución aprobada y los comprobantes de pago. **Privado de gerencia:** aprueba la política, excepciones y pagos.
+
+**Entradas:** Día de negocio, sucursal, propinas por medio de pago, deducciones permitidas, personal elegible, asistencia confirmada, roles, horas o puntos si aplican, y versión de la política.
+
+**Flujo y consolidación:**
+
+1. Caja/POS registra diariamente las propinas en efectivo, tarjeta y otros medios, separadas de las ventas.
+2. Concilia las propinas con el cierre de turno y, cuando corresponda, con las liquidaciones de tarjeta.
+3. Obtiene de Operaciones la asistencia confirmada y de RRHH la información necesaria sobre roles y ausencias.
+4. Aplica la política vigente del cliente: grupos participantes, porcentajes, reparto igualitario o por horas o puntos, y tratamiento de fondos sin participantes. El redondeo se ajusta con una regla explícita para que la suma distribuida sea exacta.
+5. Envía la distribución a aprobación. Finanzas y Contabilidad registra el monto por pagar y prepara el pago, independiente o junto con la nómina.
+6. Tras el pago aprobado, Bancos o el responsable de efectivo aporta el comprobante. Finanzas y Contabilidad marca cada monto como pagado y Caja/POS recibe la confirmación. Los reclamos generan revisión y, si procede, un ajuste vinculado.
+
+**Validaciones y excepciones:**
+
+- La suma de lo distribuido, lo retenido por regla aprobada y lo pendiente debe igualar el total de propinas registradas.
+- La asistencia programada no sustituye a la asistencia real.
+- Toda inclusión o exclusión manual requiere motivo y aprobación.
+- No se paga dos veces la misma distribución; los pagos parciales conservan saldo pendiente.
+- El detalle individual solo se comparte con la persona y los responsables autorizados.
+
+**Entregables:** Registro diario de propinas por medio; distribución por persona y grupo; diferencias y reclamos; propinas pendientes de pago; historial de pagos.
+
+**Criterio de aceptación:** Un día con propinas en efectivo y tarjeta, personal con distintos roles, una ausencia y un reclamo produce una distribución reproducible, y el pago final coincide con lo aprobado.
+
+**Configuración por cliente:** Política de reparto, elegibilidad, deducciones, redondeo, periodicidad de pago, medio de pago y aprobadores.
+
+## 7. Secuencia de información entre procesos
+
+1. **Personal:** RRHH mantiene el personal y las ausencias (RN-08); Operaciones publica turnos y confirma asistencia (RN-07).
+2. **Operación diaria:** Caja/POS concilia turnos (RN-01) y registra propinas (RN-14). Inventario registra consumo (RN-03). Finanzas y Contabilidad controla cajas chicas (RN-02).
+3. **Abastecimiento:** la rotación y los mínimos generan necesidades (RN-06); Compras inicia el ciclo hasta cuentas por pagar (RN-05).
+4. **Documentos y dinero:** Facturación y Bancos concilian documentos, cobros y pagos (RN-12).
+5. **Cierre periódico:** RRHH prepara la nómina y Finanzas y Contabilidad calcula provisiones (RN-09), contabiliza (RN-10) y prepara impuestos (RN-11).
+6. **Control transversal:** todos los movimientos alimentan la trazabilidad centralizada (RN-04), y los resultados alimentan la analítica (RN-13).
+
+## 8. Puesta en marcha con un cliente
+
+1. GenCeo presenta los 14 objetivos y acuerda con el dueño cuáles activar y en qué orden.
+2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2.
+3. Asigna los chats reales a los canales definidos y confirma participantes y aprobadores.
+4. Cada agente realiza una captura de prueba y el cliente compara el resultado con sus propios controles.
+5. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
+6. Si después se cambia el sistema o la base de datos del cliente, se actualiza la captura y se repite la validación, conservando el objetivo y los resultados esperados.
+
+## 9. Decisiones pendientes por cliente
+
+- PENDIENTE: sistemas de origen, métodos de acceso y fuente principal para cada tipo de información.
+- PENDIENTE: chats reales, participantes y si el dueño se comunica solo con GenCeo o también con cada agente.
+- PENDIENTE: aprobadores, límites, tolerancias y frecuencias de captura y reporte.
+- PENDIENTE: confirmar los canales restringidos propuestos de Finanzas y Contabilidad y RRHH privado.
+- PENDIENTE: confirmar a Finanzas y Contabilidad como consolidador de la trazabilidad centralizada.
+- PENDIENTE: políticas de costeo, compras, asistencia, vacaciones, nómina, propinas y reglas contables y tributarias.
+- PENDIENTE: cantidad de información histórica que se incorporará al iniciar.
+
+## 10. Relación con la documentación existente
+
+- Definiciones de agentes: [`baseline/ceo/AGENT.md`](../baseline/ceo/AGENT.md) y `baseline/agents/<agente>/AGENT.md`.
+- Interacciones existentes: [`baseline/interactions/matrix.md`](../baseline/interactions/matrix.md) y [`baseline/interactions/handoffs.md`](../baseline/interactions/handoffs.md).
+- Implementación de referencia opcional: [`baseline/schema/README.md`](../baseline/schema/README.md).
+- Las definiciones operativas de cada agente deberán alinearse gradualmente con este documento. Mientras exista una diferencia de enfoque, este documento establece la prioridad de los objetivos de negocio; no cambia por sí solo los permisos ni la propiedad de los datos.

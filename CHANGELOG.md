@@ -2,6 +2,10 @@
 
 Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `platform.process_catalog` usan `core.semver` (`v0.2.0`).
 
+## Sin publicar
+
+- Documento [`docs/REQUERIMIENTOS_NEGOCIO.md`](docs/REQUERIMIENTOS_NEGOCIO.md): requerimientos de negocio para los 14 procesos acordados, centrados en objetivos, recaudación de información, canales y flujos. El esquema ERP se conserva como implementación de referencia opcional. Instrucción del dueño del 26/12/2026.
+
 ## v0.3.0 — 8 de diciembre de 2026
 
 **Separación del stack en dos repositorios.** Hasta v0.2.0 existía un solo repo (local, sin remoto) con la línea base y la carpeta del primer cliente. Desde v0.3.0:

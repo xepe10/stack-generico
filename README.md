@@ -9,6 +9,12 @@ Línea base **genérica** y versionada del stack de agentes para bares y restaur
 - **Base:** Requerimientos v1.9 (se cita por sección: 4.k, 4.l, Anexo A; el documento completo está en el repo privado del operador, no aquí), Guía de despliegue del CEO v0.1, esquema ERP erp_01 a erp_21.
 - **Regla de oro:** nada se inventa. Cada skill y proceso cita su fuente; lo que no tiene respaldo dice `PENDIENTE:` o «propuesta».
 
+## Enfoque por objetivos de negocio
+
+El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 14 procesos: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
+
+Este enfoque es independiente del sistema donde cada cliente guarde su información. El esquema ERP de `baseline/schema/` se conserva como implementación de referencia opcional.
+
 ## Qué es y qué no es
 
 | Este repo (`stack-generico`) | El repo de cada cliente (`stack-<cliente>`) |
@@ -30,7 +36,7 @@ baseline/
   schema/         README.md  migrations/  tests/
 clients/
   _template/      client.yaml  stack.lock.yaml.template  skills/  processes/  seeds/  tools/  ci/
-docs/             decisiones-abiertas.md  reglas-skills.md  diagramas/
+docs/             REQUERIMIENTOS_NEGOCIO.md  decisiones-abiertas.md  reglas-skills.md  diagramas/
 tools/            check_generico.py  gen_index.py  secretscan.py
 .github/          workflows/ci.yml  CODEOWNERS
 ```
@@ -78,7 +84,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 
 1. **Repo del cliente.** Crear un repositorio privado `stack-<slug>` (por ejemplo `stack-acme`) y copiar `clients/_template/` como `clients/<slug>/`. Copiar también `clients/_template/stack.lock.yaml.template` → `stack.lock.yaml`, `SKILLS_INDEX.txt` de este repo, `clients/_template/tools/check_client_repo.py` → `tools/` y `clients/_template/ci/ci.yml` → `.github/workflows/ci.yml`.
 2. **Fijar la versión.** En `stack.lock.yaml`: `generic_repo`, `generic_version` (por ejemplo `v0.3.0`), `client_slug`, `release_channel` (`stable`; `canary` solo para clientes de prueba que el operador designe).
-3. **Despliegue y onboarding.** GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
+3. **Despliegue y onboarding.** Se parte de los objetivos acordados en [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) para identificar fuentes, canales y resultados del cliente. GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
 4. **Por cada dato recibido.** `baseline/ceo/processes/validacion-por-dato.md`: validar → mapear a la tabla de su agente dueño → activar al agente.
 5. **Skills propios del cliente.** `baseline/ceo/skills/generar-skills-cliente.md` rellena `client.yaml`, instancia `skills/_skill-template.md` como `<slug>-<sistema>-<tarea>.md` con `extends:` y los registra en `platform.process_catalog` (`scope = tenant`) o `platform.tenant_process_pins`. El seed del tenant se arma desde `clients/_template/seeds/tenant.sql.template`.
 6. **Validar antes de abrir el PR.** `python3 tools/check_client_repo.py` en el repo del cliente: no puede tocar `baseline/` y los `extends:` deben existir en `SKILLS_INDEX.txt`.
@@ -101,6 +107,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 | MEM | Memoria del CEO (visión, Opción A, decisiones del 7/12 y 8/12). |
 | PERFIL-<bot> / CONV-<bot> | Perfiles y conversaciones de los bots del cliente de referencia; el detalle está en el repo de ese cliente. |
 | ESQ | Esquema ERP: migraciones erp_01 a erp_21 (`baseline/schema/`). |
+| Instrucción del dueño del 26/12/2026 | Enfoque por objetivos de negocio y los 14 procesos de [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md). |
 | Instrucción del dueño del 8/12/2026 | Pedido de separar skills genéricos y de cliente, definir los flujos entre agentes y la plantilla del CEO. |
 
 ## Lo que este repo no tiene
