@@ -17,6 +17,8 @@ Al instanciar un cliente, el proveedor del stack le **aprovisiona una base de da
 
 Cada cliente tiene su propia cuenta de Grok Bot y su propio número de WhatsApp, que agrega a los grupos necesarios. La plataforma opera un **Evolution API central** con una instancia por cliente y número; la cuenta de cada cliente accede únicamente a su propia instancia. Ver [arquitectura de instanciación por cliente](docs/REQUERIMIENTOS_NEGOCIO.md#11-arquitectura-de-instanciación-por-cliente).
 
+La información se entrega por **dos vías**: chats, para consultas rápidas, alertas y resúmenes, y un **tablero web por cliente**, para reportería gráfica conectada únicamente a la base de datos de ese cliente. Cada proceso distingue su objetivo de negocio, sus indicadores (KPIs) y su forma de entrega.
+
 ## Qué es y qué no es
 
 | Este repo (`stack-generico`) | El repo de cada cliente (`stack-<cliente>`) |
@@ -86,7 +88,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 
 1. **Repo del cliente.** Crear un repositorio privado `stack-<slug>` (por ejemplo `stack-acme`) y copiar `clients/_template/` como `clients/<slug>/`. Copiar también `clients/_template/stack.lock.yaml.template` → `stack.lock.yaml`, `SKILLS_INDEX.txt` de este repo, `clients/_template/tools/check_client_repo.py` → `tools/` y `clients/_template/ci/ci.yml` → `.github/workflows/ci.yml`.
 2. **Fijar la versión.** En `stack.lock.yaml`: `generic_repo`, `generic_version` (por ejemplo `v0.3.0`), `client_slug`, `release_channel` (`stable`; `canary` solo para clientes de prueba que el operador designe).
-3. **Despliegue y onboarding.** Se parte de los objetivos acordados en [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) para identificar fuentes, canales y resultados del cliente. Se aprovisiona la base de datos dedicada del cliente, se configuran la conexión y los accesos de sus agentes, y se conecta su cuenta exclusivamente a la instancia de su número en el Evolution API central. GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
+3. **Despliegue y onboarding.** Se parte de los objetivos acordados en [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) para identificar fuentes, canales y resultados del cliente. Se aprovisiona la base de datos dedicada del cliente, se configuran la conexión y los accesos de sus agentes, y se conecta su cuenta exclusivamente a la instancia de su número en el Evolution API central. También se habilita el tablero web del cliente con acceso por usuario y rol. GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
 4. **Por cada dato recibido.** `baseline/ceo/processes/validacion-por-dato.md`: validar → mapear a la tabla de su agente dueño → activar al agente.
 5. **Skills propios del cliente.** `baseline/ceo/skills/generar-skills-cliente.md` rellena `client.yaml`, instancia `skills/_skill-template.md` como `<slug>-<sistema>-<tarea>.md` con `extends:` y los registra en `platform.process_catalog` (`scope = tenant`) o `platform.tenant_process_pins`. El seed del tenant se arma desde `clients/_template/seeds/tenant.sql.template`.
 6. **Validar antes de abrir el PR.** `python3 tools/check_client_repo.py` en el repo del cliente: no puede tocar `baseline/` y los `extends:` deben existir en `SKILLS_INDEX.txt`.

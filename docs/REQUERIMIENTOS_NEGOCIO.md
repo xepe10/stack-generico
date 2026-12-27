@@ -13,8 +13,8 @@ Para cada objetivo se responde, en este orden:
 
 1. ¿Qué resultado necesita el negocio?
 2. ¿De qué sistemas y personas del cliente se obtiene la información, y qué hace cada agente para recaudarla?
-3. ¿En qué chats y canales entra, circula y sale esa información?
-4. ¿Cómo se valida, cruza y consolida para producir el resultado?
+3. ¿En qué chats y canales entra, circula y sale esa información, y qué se entrega por chat y qué se consulta en el tablero web del cliente?
+4. ¿Cómo se valida, cruza y consolida para producir el resultado, y con qué indicadores (KPIs) se mide?
 5. ¿Cómo se comprueba que el resultado es correcto y quién lo aprueba?
 
 Para dar servicio a cada cliente, **el proveedor del stack aprovisiona una base de datos dedicada al cliente** como parte de su instanciación. En esa base, los agentes guardan la información consolidada, las evidencias vinculadas y los resultados de los procesos. Además, se conectan a los sistemas operativos que el cliente ya tenga, como POS, ERP o sistema de inventario, bancos, facturación electrónica, hojas de cálculo y sistema contable.
@@ -30,6 +30,7 @@ Cada cliente tiene su **propia cuenta de Grok Bot**, donde se despliegan todos s
 | **Cuenta de Grok Bot** | Una cuenta por cliente, con los agentes del stack desplegados en ella. | Los agentes de esa cuenta trabajan únicamente con la información de ese cliente. |
 | **Base de datos dedicada** | El proveedor del stack crea la base de datos propia del cliente y configura la conexión y los permisos de acceso de sus agentes. | Cada cliente tiene su base separada. Dentro de ella, cada agente escribe solo la información de la que es responsable. |
 | **WhatsApp mediante Evolution API** | El proveedor opera un **Evolution API genérico y central**, compartido a nivel de plataforma por todos los clientes. Cada cliente tiene su **propio número de WhatsApp**, vinculado a una instancia exclusiva de ese cliente y número en el Evolution API central. | La cuenta de Grok Bot del cliente se conecta únicamente a la instancia de su propio número, con credenciales y acceso limitados a esa instancia. |
+| **Portal / tablero web de reportería** | El proveedor habilita para cada instancia de cliente una página web con inicio de sesión, donde el cliente consulta sus resultados mediante reportería gráfica. | Se conecta en modo de solo lectura únicamente a la base de datos dedicada de ese cliente. El acceso se controla por usuario y rol. |
 | **Sistemas externos del cliente** | Se configuran las conexiones necesarias con POS, bancos, facturación electrónica, inventario, hojas de cálculo y demás fuentes. | Las credenciales de cada cliente se guardan en su bóveda y no se comparten con otros clientes. |
 
 **WhatsApp centralizado con aislamiento por cliente:**
@@ -40,6 +41,41 @@ Cada cliente tiene su **propia cuenta de Grok Bot**, donde se despliegan todos s
 4. El cliente y sus agentes no reciben credenciales administrativas del Evolution API central. No tienen visibilidad ni acceso a las instancias, números, grupos, mensajes o archivos de otros clientes.
 5. Los eventos, webhooks y archivos adjuntos de cada instancia se entregan únicamente a la cuenta del cliente correspondiente. Si llega un evento que no corresponde a esa instancia, se rechaza y se registra la incidencia sin exponer su contenido.
 6. Antes de activar al cliente se verifica el aislamiento: la conexión propia funciona y no permite consultar ni operar instancias de otros clientes. El mecanismo concreto para emitir y restringir las credenciales por instancia queda **PENDIENTE** de definir por el operador de la plataforma, y debe cumplir este requisito.
+
+### 1.2 Entrega de información por dos vías
+
+La información se entrega obligatoriamente por **ambas vías**, que son complementarias:
+
+| Aspecto | Chats | Portal / tablero web del cliente |
+|---|---|---|
+| **Uso** | Conversación con los agentes, envío de comprobantes, consultas rápidas, alertas, solicitudes de aprobación y resúmenes diarios o periódicos. | Consulta cuando el cliente quiera de resultados actuales e históricos, con reportería gráfica y acceso al detalle. |
+| **Contenido** | Mensajes breves: cifras principales, excepciones, pendientes y acciones requeridas. Puede incluir un enlace al tablero. | Gráficas, tablas, comparaciones históricas y detalle de los 14 procesos. |
+| **Acceso** | Número de WhatsApp del cliente, mediante su instancia exclusiva de Evolution API, respetando los canales de la sección 3. | Usuarios autorizados del cliente, con inicio de sesión y permisos por rol. |
+
+Ambas vías usan los mismos datos y las mismas definiciones de indicadores, guardados en la base de datos dedicada del cliente. Si un dato se corrige, ambas reflejan la corrección; cada reporte indica su fecha de actualización.
+
+**Requisitos del portal / tablero web:**
+
+- El proveedor lo aprovisiona como parte de la instanciación del cliente. Aunque la plataforma aloje los portales en una infraestructura común, cada cliente tiene su propio espacio y su conexión exclusiva a su base de datos dedicada.
+- El servidor del portal determina el cliente a partir de la sesión autenticada. Cambiar un enlace, un identificador o un filtro no permite consultar datos de otro cliente. Las credenciales de la base de datos nunca se exponen en el navegador.
+- Es de consulta: no modifica los registros operativos. Las correcciones se solicitan al agente responsable.
+- Permite filtrar, según la vista, por fecha, día, semana, mes, sucursal y línea de negocio, y pasar de una gráfica al detalle y sus evidencias cuando el usuario tenga permiso.
+- Muestra la fecha y hora de última actualización y distingue datos preliminares, cerrados, pendientes y con diferencias. Un dato faltante no se muestra como cero.
+- Restringe por rol la información confidencial, especialmente nómina individual, expedientes, propinas por persona e impuestos. Las exportaciones y los archivos descargados respetan los mismos permisos.
+- Los enlaces enviados por chat requieren iniciar sesión; no dan acceso público a los datos.
+- Consultar el tablero lee datos ya preparados y no requiere ejecutar agentes en cada visita, para ahorrar consumo.
+
+La tecnología y el alojamiento del portal quedan **PENDIENTES** de definir. Los gráficos concretos propuestos en este documento son configurables por cliente.
+
+### 1.3 Separación entre objetivos, indicadores y entrega
+
+Cada proceso distingue tres elementos:
+
+1. **Objetivo del negocio:** el resultado que el cliente necesita lograr.
+2. **Indicadores / métricas clave (KPIs):** las medidas que produce el proceso para saber si se cumple ese objetivo. Las metas y umbrales de cada indicador los define el cliente.
+3. **Forma de entrega:** qué información se envía o responde por chat y qué información se consulta en el tablero web.
+
+La sección 4.1 resume estos tres elementos para los 14 procesos, y cada proceso de la sección 6 los detalla por separado.
 
 Este documento describe lo que el stack **debe lograr**; no afirma que todos los procesos ya estén implementados. Los 14 objetivos fueron acordados. El detalle de flujos, fórmulas, frecuencias y canales nuevos que no estaba definido en la línea base se marca en conjunto como **propuesta**, configurable y sujeta a confirmación con cada cliente. Las asignaciones de agentes conservan las responsabilidades existentes; las ampliaciones se indican expresamente.
 
@@ -74,7 +110,9 @@ Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el reposi
 - conexión de los agentes a la base de datos dedicada del cliente y sus permisos (sin registrar credenciales);
 - reglas de cálculo, catálogos y políticas del negocio;
 - qué información se conserva en la base de datos dedicada del cliente, dónde se guardan los archivos adjuntos y durante cuánto tiempo;
-- frecuencia de reportes.
+- frecuencia de reportes y destinatarios de los mensajes por chat;
+- indicadores, metas y umbrales de cada proceso;
+- usuarios del tablero web, sus roles, vistas permitidas y gráficos prioritarios.
 
 ## 3. Canales de comunicación
 
@@ -91,6 +129,7 @@ Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md
 | **Privado del dueño o gerencia** | Dueño o gerente autorizado y GenCeo | Prioridades, decisiones, aprobaciones y rechazos | Solicitudes de aprobación, escalaciones y resúmenes confidenciales |
 | **Finanzas y Contabilidad** (restringido, propuesto) | Administración, contador, gerencia financiera | Facturas, estados de cuenta, comprobantes de pago, respuestas del contador | Conciliaciones, cuentas por pagar, asientos propuestos, cálculos de impuestos |
 | **RRHH privado** (restringido, propuesto) | Colaborador y RRHH; gerencia solo cuando corresponda | Solicitudes de permisos y vacaciones, justificantes, consultas individuales | Respuestas, saldos, horarios individuales, boletas de pago y detalle individual de propinas |
+| **Portal / tablero web** | Usuarios autorizados del cliente | Consultas y filtros de lectura | Gráficas, indicadores, históricos y detalle según permisos |
 | **Entre agentes** (interno) | Agentes del stack | Entregas con el contrato común de la sección 2.1 | Confirmaciones, devoluciones y resultados consolidados |
 | **Proveedores y otros externos** | Proveedor o tercero autorizado | Cotizaciones, confirmaciones, facturas | Solo mensajes aprobados por una persona autorizada |
 
@@ -123,6 +162,27 @@ Reglas de circulación:
 
 No se crean agentes nuevos: **RRHH** y **Finanzas y Contabilidad** ya existen en la línea base. Este documento incorpora al alcance acordado la nómina y la contabilidad tributaria, que antes figuraban como pendientes de definir para clientes nuevos. Se propone que Finanzas y Contabilidad consolide la trazabilidad centralizada, sin cambiar quién escribe cada movimiento de origen. Si un cliente pequeño combina varios roles en un mismo asistente, debe conservar la separación de responsabilidades y permisos.
 
+### 4.1 Objetivos, indicadores y forma de entrega por proceso
+
+Los indicadores y las vistas gráficas siguientes son una **propuesta inicial** configurable. Las metas y los umbrales se acuerdan con cada cliente.
+
+| Proceso | 1. Objetivo del negocio | 2. Indicadores / KPIs | 3a. Entrega por chat | 3b. Entrega en el tablero web |
+|---|---|---|---|---|
+| RN-01 Conciliación de turno | Confirmar al terminar cada turno que todo lo vendido fue cobrado, entregado o justificado, y detectar faltantes o sobrantes antes de que el siguiente turno comience. | Faltantes y sobrantes por turno (monto contado − monto esperado); porcentaje de turnos conciliados sin diferencia; turnos sin cierre; depósitos pendientes. | En **Caja**, confirmación del cierre y solicitud de comprobantes faltantes. En **Alertas** o privado de gerencia, diferencias sobre el umbral y cierres faltantes. | Ventas por medio de pago, evolución de faltantes y sobrantes por turno, caja y sucursal, y detalle de cada cierre. |
+| RN-02 Cajas chicas | Controlar los fondos menores para gastos urgentes, saber quién custodia cada fondo y asegurar que cada gasto tenga soporte. | Saldo disponible por fondo; diferencia de arqueo; porcentaje de gastos con comprobante; monto y cantidad de gastos sin soporte; reposiciones pendientes. | En **Caja**, saldo bajo y comprobantes faltantes. En privado de gerencia, aprobación de reposiciones y gastos excepcionales. | Saldos por fondo, gastos por categoría en el tiempo, historial de arqueos y detalle de vales y reposiciones. |
+| RN-03 Costo de venta por línea de negocio | Saber cuánto cuestan los insumos consumidos para generar las ventas de cada línea, por ejemplo bebidas, alimentos u otras que defina el cliente, y obtener el margen bruto de cada una. | Costo de venta teórico y real por línea; costo de venta como porcentaje de la venta neta; margen bruto por línea; variación entre costo real y teórico; mermas. | En **Inventario**, conteos faltantes y variaciones que requieren aclaración. En **Reportes / Gerencia**, resumen periódico del costo y margen por línea. | Gráficas comparativas de costo teórico y real, margen por línea y producto, evolución del costo y distribución de mermas. |
+| RN-04 Trazabilidad centralizada de movimientos | Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas. | Porcentaje de movimientos con soporte y vínculo completo; cantidad de movimientos huérfanos, duplicados o sin soporte; correcciones del periodo. | En **Alertas**, movimientos sin soporte o sin vínculo que requieren acción. En privado de gerencia, respuesta breve a consultas sobre un movimiento. | Historial central filtrable y recorrido completo de cada operación, desde su origen hasta el pago y el asiento contable, según permisos. |
+| RN-05 Compras y cuentas por pagar | Comprar insumos y servicios de forma controlada y pagar únicamente lo autorizado y efectivamente recibido. | Órdenes pendientes y atrasadas; porcentaje de entregas a tiempo y completas; diferencias entre orden, recepción y factura; cuentas por pagar vencidas y por vencer; variación de precios de compra. | En **Compras y proveedores**, estado de órdenes y atrasos. En **Finanzas y Contabilidad**, vencimientos y diferencias. En privado de gerencia, aprobación de compras y pagos. | Órdenes por estado, compras por proveedor e insumo o servicio, evolución de precios y antigüedad de cuentas por pagar. |
+| RN-06 Rotación de inventario | Saber qué productos se consumen rápido o lento, cuánto capital está inmovilizado y cuándo reponer, para evitar faltantes y pérdidas por vencimiento. | Rotación de inventario; días de inventario o cobertura; valor del inventario; cantidad de productos agotados, bajo mínimo, sin movimiento o próximos a vencer. | En **Inventario** y **Compras y proveedores**, alertas de agotamiento, vencimiento y sugerencias de reposición. | Gráficas de rotación y cobertura por artículo, categoría y ubicación, capital inmovilizado y listas de productos sin movimiento. |
+| RN-07 Turnos y asistencia | Planificar la cobertura de cada servicio y obtener una asistencia real confiable para nómina, propinas y control operativo. | Porcentaje de asistencia; tardanzas; faltas; horas ordinarias y extra; turnos sin cobertura; marcas incompletas. | En **Operaciones / Personal**, horarios y aclaraciones de asistencia. En privado de gerencia, turnos sin cobertura y horas extra por aprobar. | Asistencia por día, turno y área, evolución de tardanzas, faltas y horas extra, y comparación entre horario planificado y real. |
+| RN-08 Permisos, ausencias y vacaciones | Gestionar solicitudes y ausencias con reglas claras, mantener saldos correctos y reflejar sus efectos en horarios, nómina y propinas. | Solicitudes pendientes; días de ausencia justificada e injustificada; saldo de vacaciones; tiempo de respuesta a solicitudes. | En **RRHH privado**, estado de la solicitud y saldo individual. En privado de gerencia, solicitudes por aprobar. En **Operaciones / Personal**, solo indisponibilidad. | Calendario de disponibilidad y tendencias de ausencias; saldos y detalle individual únicamente para usuarios autorizados. |
+| RN-09 Nómina y costo de personal | Pagar correctamente al personal y conocer el costo total de personal, incluidas cargas patronales y provisiones laborales. | Costo total de personal; costo de personal como porcentaje de la venta neta; nómina bruta y neta; horas extra pagadas; provisiones acumuladas y utilizadas; pagos pendientes. | En privado de gerencia, resumen y aprobación de la planilla. En **RRHH privado**, boleta individual de cada colaborador. | Vista restringida con evolución del costo de personal por área y sucursal, composición de salarios, cargas y provisiones, y estado de cada planilla. |
+| RN-10 Cuentas contables | Que cada ingreso, costo, gasto, cobro, pago y traslado quede asociado a las cuentas contables correctas y pueda rastrearse hasta su origen. | Porcentaje de transacciones contabilizadas; cantidad y monto de transacciones sin clasificar; asientos descuadrados; diferencias entre contabilidad y auxiliares. | En **Finanzas y Contabilidad**, transacciones por clasificar y diferencias. En privado de gerencia, aprobación de ajustes y cierre. | Estado de resultados gráfico, ingresos y gastos por cuenta y línea de negocio, y detalle desde cada cuenta hasta sus transacciones. |
+| RN-11 Contabilidad tributaria | Preparar cálculos verificables de IVA e ISR, conocer las obligaciones y vencimientos, y conservar el soporte de cada declaración. | IVA débito, IVA crédito e IVA por pagar o a favor; ISR estimado; diferencias entre contabilidad y documentos fiscales; obligaciones pendientes o vencidas. | En **Finanzas y Contabilidad**, cálculos para revisión y documentos observados. En privado de gerencia, aprobación de declaraciones y pagos. Recordatorios de vencimiento. | Vista restringida con evolución mensual de IVA e ISR, comparación entre impuestos calculados y pagados, y calendario de obligaciones. |
+| RN-12 Facturación conciliada con bancos | Verificar que las facturas emitidas se cobraron y que las facturas recibidas se pagaron, y explicar las diferencias entre documentos, cobros, pagos y bancos. | Porcentaje de facturas emitidas cobradas y de facturas recibidas pagadas; cuentas por cobrar y por pagar vencidas; ventas sin factura; cantidad y monto de movimientos bancarios sin conciliar. | En **Finanzas y Contabilidad**, movimientos sin identificar y facturas faltantes. En privado de gerencia, diferencias relevantes. | Estado de conciliación bancaria, facturas emitidas y recibidas por estado, antigüedad de cuentas por cobrar y por pagar, y comisiones de tarjetas. |
+| RN-13 Analítica de ventas y rentabilidad | Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones. | Venta neta diaria, semanal y mensual; ticket promedio; variación contra periodos anteriores; cumplimiento de metas; gastos por categoría; margen bruto; resultado operativo y margen operativo. | En **Reportes / Gerencia**, resúmenes diarios o periódicos y respuestas rápidas. En privado de gerencia, rentabilidad detallada. Alertas de variaciones relevantes. | Tablero principal con ventas diarias, semanales y mensuales, tendencias, comparación con metas, gastos por categoría e histórico de rentabilidad por periodo, sucursal y línea. |
+| RN-14 Propinas | Registrar todas las propinas, dividirlas según la política aprobada y demostrar cuánto recibió cada persona y cuándo. | Propinas registradas por día y medio de pago; propinas distribuidas, pagadas y pendientes; diferencia entre propinas registradas y distribuidas; reclamos abiertos. | En **Caja**, confirmación del total diario y diferencias. En **RRHH privado**, detalle individual. En privado de gerencia, aprobación de distribución y pago. | Evolución de propinas por día y medio de pago, estado de distribución y pagos, y detalle por persona solo para usuarios autorizados. |
+
 ## 5. Qué hace cada agente
 
 Se describen los 16 agentes existentes. Las frecuencias de captura y reporte las define cada cliente.
@@ -133,7 +193,7 @@ Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir l
 
 - **Recaudación de información:** En el onboarding entrevista al dueño y a los encargados para identificar objetivos, sucursales, líneas de negocio, sistemas, hojas de cálculo, chats y aprobadores. Verifica con cada agente que la captura funcione y revisa periódicamente el respaldo del POS. Recibe de los agentes el estado de sus procesos y las decisiones pendientes.
 - **Chats y canales:** **Privado del dueño o gerencia:** recibe prioridades, preguntas y decisiones; envía solicitudes de aprobación, escalaciones y reportes. **Alertas:** recibe fallas y pendientes vencidos; asigna seguimiento. **Entre agentes:** solicita lotes y distribuye decisiones; recibe resultados y bloqueos. No publica información confidencial en grupos operativos.
-- **Cómo alimenta los procesos:** Prioriza los 14 objetivos con el cliente, completa la ficha de configuración y coordina el aprovisionamiento de la base de datos dedicada y de la conexión exclusiva a la instancia de WhatsApp del cliente. Verifica los accesos y el aislamiento, y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
+- **Cómo alimenta los procesos:** Prioriza los 14 objetivos con el cliente, completa la ficha de configuración y coordina el aprovisionamiento de la base de datos dedicada, de la conexión exclusiva a la instancia de WhatsApp del cliente y del tablero web del cliente. Verifica los accesos y el aislamiento, y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño por chat, con enlace al tablero web cuando corresponda. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
 
 ### Caja/POS
 
@@ -204,8 +264,8 @@ Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Ad
 Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-13; apoya RN-03 y RN-06.
 
 - **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde la base de datos dedicada del cliente y, cuando haga falta, desde sus sistemas de origen. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
-- **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos.
-- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Entrega los reportes a GenCeo en la frecuencia acordada, agrupando días para reducir consumo.
+- **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos. **Portal / tablero web:** pone a disposición los indicadores y series que muestran las gráficas, respetando los permisos de cada usuario.
+- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Prepara los indicadores de los 14 procesos con las definiciones acordadas y deja disponibles para el tablero las series y los resultados de consulta, sin modificar datos operativos. Entrega los reportes por chat a GenCeo en la frecuencia acordada, agrupando días para reducir consumo, y responde consultas rápidas con las mismas cifras que muestra el tablero. Si detecta diferencias entre ambas vías, las señala y las corrige con el agente responsable.
 
 ### WhatsApp / mensajería
 
@@ -263,7 +323,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Caja/POS. Apoyan Bancos, Facturación, Finanzas y Contabilidad, Operaciones y WhatsApp.
 
-**Objetivo:** Confirmar al terminar cada turno que todo lo vendido fue cobrado, entregado o justificado, y detectar faltantes o sobrantes antes de que el siguiente turno comience.
+**1. Objetivo del negocio:** Confirmar al terminar cada turno que todo lo vendido fue cobrado, entregado o justificado, y detectar faltantes o sobrantes antes de que el siguiente turno comience.
 
 **Fuentes:** POS; terminales de tarjeta; plataformas de entrega; conteo físico de efectivo; vales de salida; boletas de depósito; hojas de cierre; asistencia de Operaciones.
 
@@ -287,6 +347,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Diferencia = monto contado o comprobado − monto esperado. Toda diferencia conserva explicación y responsable; no se ajusta para forzar el cuadre.
 - Si las fuentes usan tipos de cambio distintos, se muestran ambas cifras y la causa de la diferencia.
 
+**2. Indicadores / KPIs:** Faltantes y sobrantes por turno (monto contado − monto esperado); porcentaje de turnos conciliados sin diferencia; turnos sin cierre; depósitos pendientes.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Caja**, confirmación del cierre y solicitud de comprobantes faltantes. En **Alertas** o privado de gerencia, diferencias sobre el umbral y cierres faltantes.
+- **En el tablero web:** Ventas por medio de pago, evolución de faltantes y sobrantes por turno, caja y sucursal, y detalle de cada cierre.
+
 **Entregables:** Cierre por turno y consolidado diario por sucursal; ventas por medio de pago; faltantes y sobrantes; depósitos y liquidaciones pendientes.
 
 **Criterio de aceptación:** Un turno de prueba con efectivo, tarjeta, propinas, una anulación y una salida de efectivo produce el cuadre esperado, y una diferencia provocada queda visible y asignada.
@@ -297,7 +364,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Finanzas y Contabilidad. Apoyan Caja/POS, Facturación, Compras, Bancos y WhatsApp.
 
-**Objetivo:** Controlar los fondos menores para gastos urgentes, saber quién custodia cada fondo y asegurar que cada gasto tenga soporte.
+**1. Objetivo del negocio:** Controlar los fondos menores para gastos urgentes, saber quién custodia cada fondo y asegurar que cada gasto tenga soporte.
 
 **Fuentes:** Vales y recibos; facturas enviadas por WhatsApp o correo; hojas de control de caja chica; arqueos físicos; comprobantes de reposición bancaria o de caja.
 
@@ -321,6 +388,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Los gastos sin factura se marcan para revisión fiscal; no se asume que generan crédito fiscal.
 - La reposición es un traslado de dinero, no un gasto nuevo.
 
+**2. Indicadores / KPIs:** Saldo disponible por fondo; diferencia de arqueo; porcentaje de gastos con comprobante; monto y cantidad de gastos sin soporte; reposiciones pendientes.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Caja**, saldo bajo y comprobantes faltantes. En privado de gerencia, aprobación de reposiciones y gastos excepcionales.
+- **En el tablero web:** Saldos por fondo, gastos por categoría en el tiempo, historial de arqueos y detalle de vales y reposiciones.
+
 **Entregables:** Saldo por fondo, detalle de gastos, arqueos, gastos sin soporte, reposiciones pendientes y gastos clasificados.
 
 **Criterio de aceptación:** Una secuencia de apertura, varios gastos, un arqueo con diferencia y una reposición conserva el saldo correcto y registra cada gasto una sola vez.
@@ -331,7 +405,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Inventario. Apoyan Caja/POS, Finanzas y Contabilidad, Proyectos y Analítica.
 
-**Objetivo:** Saber cuánto cuestan los insumos consumidos para generar las ventas de cada línea, por ejemplo bebidas, alimentos u otras que defina el cliente, y obtener el margen bruto de cada una.
+**1. Objetivo del negocio:** Saber cuánto cuestan los insumos consumidos para generar las ventas de cada línea, por ejemplo bebidas, alimentos u otras que defina el cliente, y obtener el margen bruto de cada una.
 
 **Fuentes:** POS con productos y líneas de negocio; sistema de inventario o ERP; recetas; compras y costos; conteos físicos; traslados; mermas; cortesías y consumo de personal.
 
@@ -355,6 +429,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - El método de costeo (por ejemplo, promedio ponderado o primeras entradas, primeras salidas) es consistente y aprobado.
 - Costo de venta porcentual = costo de venta ÷ venta neta de la línea; margen bruto = venta neta − costo de venta.
 
+**2. Indicadores / KPIs:** Costo de venta teórico y real por línea; costo de venta como porcentaje de la venta neta; margen bruto por línea; variación entre costo real y teórico; mermas.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Inventario**, conteos faltantes y variaciones que requieren aclaración. En **Reportes / Gerencia**, resumen periódico del costo y margen por línea.
+- **En el tablero web:** Gráficas comparativas de costo teórico y real, margen por línea y producto, evolución del costo y distribución de mermas.
+
 **Entregables:** Costo teórico y real por línea, producto y periodo; variación; mermas; margen bruto por línea.
 
 **Criterio de aceptación:** Un periodo con dos líneas, un insumo compartido, una merma y un conteo faltante muestra costos separados, explica la asignación y no presenta el periodo incompleto como definitivo.
@@ -365,7 +446,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Finanzas y Contabilidad consolida la vista central (propuesta). Cada agente sigue siendo responsable de escribir sus propios movimientos.
 
-**Objetivo:** Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas.
+**1. Objetivo del negocio:** Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas.
 
 **Fuentes:** Cierres del POS; caja chica; kardex; órdenes de compra; recepciones; facturas; bancos; nómina; propinas; asientos contables; mensajes y comprobantes.
 
@@ -388,6 +469,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - La vista central no duplica el registro oficial ni permite que otro agente sobrescriba al responsable.
 - Los datos de nómina y personales solo aparecen para usuarios autorizados.
 
+**2. Indicadores / KPIs:** Porcentaje de movimientos con soporte y vínculo completo; cantidad de movimientos huérfanos, duplicados o sin soporte; correcciones del periodo.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Alertas**, movimientos sin soporte o sin vínculo que requieren acción. En privado de gerencia, respuesta breve a consultas sobre un movimiento.
+- **En el tablero web:** Historial central filtrable y recorrido completo de cada operación, desde su origen hasta el pago y el asiento contable, según permisos.
+
 **Entregables:** Historial central de movimientos; recorrido de una operación de inicio a fin; lista de movimientos sin vínculo, sin soporte o corregidos.
 
 **Criterio de aceptación:** A partir de un pago bancario se puede llegar a la factura, la recepción, la orden de compra y la aprobación; a partir de una venta se puede llegar al cobro y al asiento. Una corrección conserva ambos registros.
@@ -398,7 +486,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Compras coordina el ciclo y es responsable de las órdenes. Inventario registra recepciones de insumos; el área solicitante confirma servicios; Facturación registra documentos; Finanzas y Contabilidad registra cuentas por pagar; Bancos confirma pagos.
 
-**Objetivo:** Comprar insumos y servicios de forma controlada y pagar únicamente lo autorizado y efectivamente recibido.
+**1. Objetivo del negocio:** Comprar insumos y servicios de forma controlada y pagar únicamente lo autorizado y efectivamente recibido.
 
 **Fuentes:** Alertas de inventario; requisiciones; cotizaciones; contratos; ERP o sistema de compras; notas de envío; facturas electrónicas; conformidades de servicio; estados de cuenta de proveedores; bancos.
 
@@ -424,6 +512,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Facturas duplicadas, cambios de datos bancarios del proveedor y compras sin orden se escalan. Las compras urgentes siguen una ruta de excepción aprobada.
 - Anticipos, notas de crédito y pagos parciales ajustan el saldo sin perder su referencia.
 
+**2. Indicadores / KPIs:** Órdenes pendientes y atrasadas; porcentaje de entregas a tiempo y completas; diferencias entre orden, recepción y factura; cuentas por pagar vencidas y por vencer; variación de precios de compra.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Compras y proveedores**, estado de órdenes y atrasos. En **Finanzas y Contabilidad**, vencimientos y diferencias. En privado de gerencia, aprobación de compras y pagos.
+- **En el tablero web:** Órdenes por estado, compras por proveedor e insumo o servicio, evolución de precios y antigüedad de cuentas por pagar.
+
 **Entregables:** Órdenes por estado; entregas pendientes o atrasadas; diferencias de recepción; cuentas por pagar por proveedor y antigüedad; programación de pagos; historial de precios.
 
 **Criterio de aceptación:** Una compra de insumos con recepción parcial y una compra de servicio recurrente llegan a cuentas por pagar por el monto correcto; una factura con precio distinto queda bloqueada.
@@ -434,7 +529,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Inventario. Apoyan Compras, Caja/POS y Analítica.
 
-**Objetivo:** Saber qué productos se consumen rápido o lento, cuánto capital está inmovilizado y cuándo reponer, para evitar faltantes y pérdidas por vencimiento.
+**1. Objetivo del negocio:** Saber qué productos se consumen rápido o lento, cuánto capital está inmovilizado y cuándo reponer, para evitar faltantes y pérdidas por vencimiento.
 
 **Fuentes:** Kardex y existencias del sistema de inventario o ERP; conteos físicos; ventas del POS; recetas; compras; fechas de vencimiento; tiempos de entrega de proveedores.
 
@@ -457,6 +552,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Las mermas se muestran por separado para no confundirlas con consumo por ventas.
 - Los periodos comparados deben tener duración equivalente o normalizarse.
 
+**2. Indicadores / KPIs:** Rotación de inventario; días de inventario o cobertura; valor del inventario; cantidad de productos agotados, bajo mínimo, sin movimiento o próximos a vencer.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Inventario** y **Compras y proveedores**, alertas de agotamiento, vencimiento y sugerencias de reposición.
+- **En el tablero web:** Gráficas de rotación y cobertura por artículo, categoría y ubicación, capital inmovilizado y listas de productos sin movimiento.
+
 **Entregables:** Rotación y días de inventario por artículo, categoría, línea y ubicación; productos sin movimiento; riesgo de quiebre; capital inmovilizado; sugerencias de compra.
 
 **Criterio de aceptación:** Un conjunto de productos con alta rotación, baja rotación, sin consumo y con conteo faltante produce clasificaciones correctas y no genera pedidos automáticos sin aprobación.
@@ -467,7 +569,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Operaciones. Apoyan RRHH, Caja/POS, Proyectos y WhatsApp.
 
-**Objetivo:** Planificar la cobertura de cada servicio y obtener una asistencia real confiable para nómina, propinas y control operativo.
+**1. Objetivo del negocio:** Planificar la cobertura de cada servicio y obtener una asistencia real confiable para nómina, propinas y control operativo.
 
 **Fuentes:** Horarios en hojas, imágenes o sistema de personal; biométrico; marcaje del POS o aplicación; mensajes de WhatsApp; lista de personal activo y ausencias aprobadas de RRHH.
 
@@ -491,6 +593,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Una persona con vacaciones aprobadas que aparece como presente genera una contradicción que debe resolverse.
 - Las horas extra requieren aprobación según la política del cliente.
 
+**2. Indicadores / KPIs:** Porcentaje de asistencia; tardanzas; faltas; horas ordinarias y extra; turnos sin cobertura; marcas incompletas.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Operaciones / Personal**, horarios y aclaraciones de asistencia. En privado de gerencia, turnos sin cobertura y horas extra por aprobar.
+- **En el tablero web:** Asistencia por día, turno y área, evolución de tardanzas, faltas y horas extra, y comparación entre horario planificado y real.
+
 **Entregables:** Horario publicado y sus versiones; asistencia diaria; horas ordinarias y extra; tardanzas y faltas; cobertura por turno.
 
 **Criterio de aceptación:** Una semana con cambio de turno, turno nocturno, marca faltante y vacaciones produce una asistencia correcta y deja pendiente la marca incompleta.
@@ -501,7 +610,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** RRHH. Apoyan Operaciones y Legal y Cumplimiento.
 
-**Objetivo:** Gestionar solicitudes y ausencias con reglas claras, mantener saldos correctos y reflejar sus efectos en horarios, nómina y propinas.
+**1. Objetivo del negocio:** Gestionar solicitudes y ausencias con reglas claras, mantener saldos correctos y reflejar sus efectos en horarios, nómina y propinas.
 
 **Fuentes:** Solicitudes privadas del personal; justificantes; expedientes y contratos; políticas internas; calendario laboral; saldos históricos de vacaciones; asistencia de Operaciones.
 
@@ -525,6 +634,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Las solicitudes sin saldo suficiente se escalan; no se aprueban automáticamente.
 - Una ausencia aprobada no se reporta como falta injustificada.
 
+**2. Indicadores / KPIs:** Solicitudes pendientes; días de ausencia justificada e injustificada; saldo de vacaciones; tiempo de respuesta a solicitudes.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **RRHH privado**, estado de la solicitud y saldo individual. En privado de gerencia, solicitudes por aprobar. En **Operaciones / Personal**, solo indisponibilidad.
+- **En el tablero web:** Calendario de disponibilidad y tendencias de ausencias; saldos y detalle individual únicamente para usuarios autorizados.
+
 **Entregables:** Solicitudes por estado; calendario de disponibilidad; saldo de vacaciones por colaborador; ausencias justificadas e injustificadas; novedades para nómina.
 
 **Criterio de aceptación:** Una vacación aprobada reduce el saldo y bloquea la asignación de turnos; una solicitud rechazada no cambia el saldo; el grupo operativo no recibe el motivo.
@@ -535,7 +651,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** RRHH prepara y registra la planilla. Finanzas y Contabilidad registra provisiones, costo contable y obligaciones. Apoyan Operaciones, Bancos, Caja/POS y Legal y Cumplimiento.
 
-**Objetivo:** Pagar correctamente al personal y conocer el costo total de personal, incluidas cargas patronales y provisiones laborales.
+**1. Objetivo del negocio:** Pagar correctamente al personal y conocer el costo total de personal, incluidas cargas patronales y provisiones laborales.
 
 **Fuentes:** Expedientes, contratos y salarios; sistema de nómina u hojas de planilla; asistencia cerrada; permisos y vacaciones; anticipos, bonos, comisiones y descuentos autorizados; comprobantes bancarios.
 
@@ -560,6 +676,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Las propinas se distinguen del salario y se vinculan solo si se pagan junto con la planilla.
 - Una planilla cerrada se corrige mediante un ajuste aprobado.
 
+**2. Indicadores / KPIs:** Costo total de personal; costo de personal como porcentaje de la venta neta; nómina bruta y neta; horas extra pagadas; provisiones acumuladas y utilizadas; pagos pendientes.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En privado de gerencia, resumen y aprobación de la planilla. En **RRHH privado**, boleta individual de cada colaborador.
+- **En el tablero web:** Vista restringida con evolución del costo de personal por área y sucursal, composición de salarios, cargas y provisiones, y estado de cada planilla.
+
 **Entregables:** Planilla por periodo; boletas individuales; obligaciones laborales y retenciones; provisiones acumuladas y utilizadas; costo de personal por área, sucursal y periodo.
 
 **Criterio de aceptación:** Una planilla con alta, ausencia, horas extra y descuento autorizado calcula correctamente devengos y neto, genera provisiones y concilia el pago sin duplicar costos.
@@ -570,7 +693,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Finanzas y Contabilidad. Apoyan todos los agentes que generan transacciones.
 
-**Objetivo:** Que cada ingreso, costo, gasto, cobro, pago y traslado quede asociado a las cuentas contables correctas y pueda rastrearse hasta su origen.
+**1. Objetivo del negocio:** Que cada ingreso, costo, gasto, cobro, pago y traslado quede asociado a las cuentas contables correctas y pueda rastrearse hasta su origen.
 
 **Fuentes:** Catálogo de cuentas del sistema contable, ERP u hoja del contador; cierres de ventas; facturas; inventario; compras; caja chica; bancos; nómina; propinas.
 
@@ -594,6 +717,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Propinas por entregar al personal, préstamos, aportes de socios y traslados entre cuentas propias no se clasifican como ingresos por ventas.
 - Los cambios de reglas tienen fecha de vigencia y no alteran silenciosamente periodos cerrados.
 
+**2. Indicadores / KPIs:** Porcentaje de transacciones contabilizadas; cantidad y monto de transacciones sin clasificar; asientos descuadrados; diferencias entre contabilidad y auxiliares.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Finanzas y Contabilidad**, transacciones por clasificar y diferencias. En privado de gerencia, aprobación de ajustes y cierre.
+- **En el tablero web:** Estado de resultados gráfico, ingresos y gastos por cuenta y línea de negocio, y detalle desde cada cuenta hasta sus transacciones.
+
 **Entregables:** Transacciones vinculadas a cuentas; libro diario; mayor; balanza de comprobación; estado de resultados; transacciones pendientes de clasificar.
 
 **Criterio de aceptación:** Un conjunto de ventas, compras, gastos, traslados, nómina y propinas genera asientos cuadrados y rastreables; una transacción sin regla queda pendiente.
@@ -604,7 +734,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Finanzas y Contabilidad. Apoyan Facturación, Bancos, RRHH y Legal y Cumplimiento.
 
-**Objetivo:** Preparar cálculos verificables de IVA e ISR, conocer las obligaciones y vencimientos, y conservar el soporte de cada declaración.
+**1. Objetivo del negocio:** Preparar cálculos verificables de IVA e ISR, conocer las obligaciones y vencimientos, y conservar el soporte de cada declaración.
 
 **Fuentes:** Documentos fiscales emitidos y recibidos; notas de crédito y débito; anulaciones; retenciones; libros contables; declaraciones anteriores; portal tributario; comprobantes de pago de impuestos.
 
@@ -628,6 +758,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Un gasto sin documento fiscal se separa para revisión.
 - Los cálculos del agente son papeles de trabajo; la presentación y el pago requieren aprobación humana.
 
+**2. Indicadores / KPIs:** IVA débito, IVA crédito e IVA por pagar o a favor; ISR estimado; diferencias entre contabilidad y documentos fiscales; obligaciones pendientes o vencidas.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Finanzas y Contabilidad**, cálculos para revisión y documentos observados. En privado de gerencia, aprobación de declaraciones y pagos. Recordatorios de vencimiento.
+- **En el tablero web:** Vista restringida con evolución mensual de IVA e ISR, comparación entre impuestos calculados y pagados, y calendario de obligaciones.
+
 **Entregables:** Libros de ventas y compras; papel de trabajo de IVA; papel de trabajo de ISR; conciliación contable-fiscal; calendario de obligaciones; declaraciones y pagos archivados.
 
 **Criterio de aceptación:** Un periodo con ventas gravadas y exentas, compras, nota de crédito, anulación y retención produce cálculos reproducibles y conciliados con la contabilidad.
@@ -638,7 +775,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Facturación es responsable de los documentos y Bancos de la conciliación bancaria. Apoyan Caja/POS, Ventas, Compras y Finanzas y Contabilidad.
 
-**Objetivo:** Verificar que las facturas emitidas se cobraron y que las facturas recibidas se pagaron, y explicar las diferencias entre documentos, cobros, pagos y bancos.
+**1. Objetivo del negocio:** Verificar que las facturas emitidas se cobraron y que las facturas recibidas se pagaron, y explicar las diferencias entre documentos, cobros, pagos y bancos.
 
 **Fuentes:** Certificador o portal de facturación electrónica; correo y WhatsApp con facturas; POS; CRM; banca en línea; estados de cuenta; liquidaciones de tarjetas y plataformas; cuentas por cobrar y por pagar.
 
@@ -662,6 +799,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Facturas anuladas, anticipos y notas de crédito no se tratan como cobros o pagos ordinarios.
 - Un movimiento bancario no puede aplicarse por un monto mayor al disponible, y las coincidencias ambiguas requieren revisión.
 
+**2. Indicadores / KPIs:** Porcentaje de facturas emitidas cobradas y de facturas recibidas pagadas; cuentas por cobrar y por pagar vencidas; ventas sin factura; cantidad y monto de movimientos bancarios sin conciliar.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Finanzas y Contabilidad**, movimientos sin identificar y facturas faltantes. En privado de gerencia, diferencias relevantes.
+- **En el tablero web:** Estado de conciliación bancaria, facturas emitidas y recibidas por estado, antigüedad de cuentas por cobrar y por pagar, y comisiones de tarjetas.
+
 **Entregables:** Conciliación bancaria; facturas emitidas cobradas y pendientes; facturas recibidas pagadas y pendientes; ventas sin factura; movimientos bancarios sin identificar; antigüedad de saldos.
 
 **Criterio de aceptación:** Un periodo con pago agrupado, pago parcial, liquidación de tarjeta con comisión y movimiento desconocido concilia los casos válidos y deja visibles los pendientes.
@@ -672,11 +816,11 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Analítica. Apoyan Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos y GenCeo.
 
-**Objetivo:** Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones.
+**1. Objetivo del negocio:** Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones.
 
 **Fuentes:** Cierres y ventas del POS; CRM y metas; costos de Inventario; gastos, contabilidad y provisiones de Finanzas y Contabilidad; costo de personal de RRHH; campañas; eventos; históricos disponibles.
 
-**Chats y canales:** **Entre agentes:** Analítica recibe resultados y pide correcciones; GenCeo solicita los lotes. **Reportes / Gerencia:** recibe reportes agregados y envía preguntas. **Privado de gerencia:** recibe detalle confidencial y explicaciones para decisiones.
+**Chats y canales:** **Entre agentes:** Analítica recibe resultados y pide correcciones; GenCeo solicita los lotes. **Reportes / Gerencia:** recibe reportes agregados y envía preguntas. **Privado de gerencia:** recibe detalle confidencial y explicaciones para decisiones. **Portal / tablero web:** muestra las gráficas y el histórico.
 
 **Entradas:** Ventas netas por día, sucursal, canal, línea y producto; número de cuentas o tickets; descuentos; costo de venta; gastos por categoría; costo de personal; metas; calendario de eventos y promociones.
 
@@ -688,7 +832,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 4. Calcula tendencias: variación absoluta y porcentual contra el día comparable, la semana anterior, el mes anterior y, si existe, el mismo periodo del año anterior. Considera días cerrados y periodos incompletos.
 5. Agrupa gastos por categoría, sucursal y centro de costo, y separa costos y gastos devengados de los pagos de efectivo.
 6. Calcula **margen bruto** = venta neta − costo de venta, y **resultado operativo** = margen bruto − gastos operativos, incluido el costo de personal. Conserva el histórico y señala si un periodo es preliminar o cerrado.
-7. Entrega el reporte a GenCeo, que lo comparte con la frecuencia acordada. Si llegan datos tardíos, emite una versión corregida indicando el cambio.
+7. Deja los resultados disponibles en el tablero web del cliente y entrega el resumen a GenCeo, que lo comparte por chat con la frecuencia acordada. Si llegan datos tardíos, actualiza ambas vías y emite una versión corregida indicando el cambio.
 
 **Validaciones y excepciones:**
 
@@ -698,9 +842,16 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - Las explicaciones de causas se distinguen de los hechos y se presentan como hipótesis si no hay evidencia.
 - La frecuencia de envío es configurable; los datos diarios pueden acumularse y enviarse en lotes para ahorrar consumo.
 
-**Entregables:** Reporte de ventas diarias, semanales y mensuales; tendencias; gastos por categoría; rentabilidad histórica por periodo, sucursal y línea de negocio; alertas de variaciones relevantes.
+**2. Indicadores / KPIs:** Venta neta diaria, semanal y mensual; ticket promedio; variación contra periodos anteriores; cumplimiento de metas; gastos por categoría; margen bruto; resultado operativo y margen operativo.
 
-**Criterio de aceptación:** Un mes con datos completos y un día incompleto produce los tres niveles de reporte, marca el día incompleto y reproduce los mismos totales desde las fuentes.
+**3. Forma de entrega:**
+
+- **Por chat:** En **Reportes / Gerencia**, resúmenes diarios o periódicos y respuestas rápidas. En privado de gerencia, rentabilidad detallada. Alertas de variaciones relevantes.
+- **En el tablero web:** Tablero principal con ventas diarias, semanales y mensuales, tendencias, comparación con metas, gastos por categoría e histórico de rentabilidad por periodo, sucursal y línea.
+
+**Entregables:** Reporte de ventas diarias, semanales y mensuales; tendencias; gastos por categoría; rentabilidad histórica por periodo, sucursal y línea de negocio; alertas de variaciones relevantes. Se entregan como resúmenes y alertas por chat y como reportería gráfica en el tablero web.
+
+**Criterio de aceptación:** Un mes con datos completos y un día incompleto produce los tres niveles de reporte, marca el día incompleto y reproduce los mismos totales desde las fuentes, tanto en el chat como en el tablero web. Un usuario de otro cliente no puede acceder a esos datos.
 
 **Configuración por cliente:** Indicadores, metas, categorías, inicio de semana, frecuencia de entrega, umbrales de variación y destinatarios.
 
@@ -708,7 +859,7 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Responsables:** Caja/POS registra y divide las propinas. Finanzas y Contabilidad controla la obligación y el pago. Apoyan Operaciones, RRHH, Bancos y WhatsApp.
 
-**Objetivo:** Registrar todas las propinas, dividirlas según la política aprobada y demostrar cuánto recibió cada persona y cuándo.
+**1. Objetivo del negocio:** Registrar todas las propinas, dividirlas según la política aprobada y demostrar cuánto recibió cada persona y cuándo.
 
 **Fuentes:** POS; lotes de tarjeta; declaraciones de propinas en efectivo; hojas de propinas; horarios y asistencia de Operaciones; política de reparto; comprobantes de pago.
 
@@ -733,6 +884,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - No se paga dos veces la misma distribución; los pagos parciales conservan saldo pendiente.
 - El detalle individual solo se comparte con la persona y los responsables autorizados.
 
+**2. Indicadores / KPIs:** Propinas registradas por día y medio de pago; propinas distribuidas, pagadas y pendientes; diferencia entre propinas registradas y distribuidas; reclamos abiertos.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Caja**, confirmación del total diario y diferencias. En **RRHH privado**, detalle individual. En privado de gerencia, aprobación de distribución y pago.
+- **En el tablero web:** Evolución de propinas por día y medio de pago, estado de distribución y pagos, y detalle por persona solo para usuarios autorizados.
+
 **Entregables:** Registro diario de propinas por medio; distribución por persona y grupo; diferencias y reclamos; propinas pendientes de pago; historial de pagos.
 
 **Criterio de aceptación:** Un día con propinas en efectivo y tarjeta, personal con distintos roles, una ausencia y un reclamo produce una distribución reproducible, y el pago final coincide con lo aprobado.
@@ -747,18 +905,20 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 4. **Documentos y dinero:** Facturación y Bancos concilian documentos, cobros y pagos (RN-12).
 5. **Cierre periódico:** RRHH prepara la nómina y Finanzas y Contabilidad calcula provisiones (RN-09), contabiliza (RN-10) y prepara impuestos (RN-11).
 6. **Control transversal:** todos los movimientos alimentan la trazabilidad centralizada (RN-04), y los resultados alimentan la analítica (RN-13).
+7. **Entrega al cliente:** los resultados e indicadores se comunican por chat y quedan disponibles para consulta gráfica en el tablero web del cliente.
 
 ## 8. Puesta en marcha con un cliente
 
-1. GenCeo presenta los 14 objetivos y acuerda con el dueño cuáles activar y en qué orden.
+1. GenCeo presenta los 14 objetivos y acuerda con el dueño cuáles activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
 2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2.
 3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** y configura la conexión y los permisos de acceso de cada agente, guardando las credenciales en la bóveda.
 4. El proveedor crea en el **Evolution API central** la instancia exclusiva para el número de WhatsApp del cliente, vincula el número y configura la cuenta del cliente para que acceda únicamente a esa instancia.
 5. El cliente agrega su número a los grupos de WhatsApp necesarios. GenCeo asigna esos chats a los canales definidos y confirma participantes y aprobadores.
-6. Se conectan los sistemas externos del cliente y se verifica que la base de datos, la instancia de WhatsApp y las credenciales estén aisladas de otros clientes.
-7. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles.
-8. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
-9. Si después cambia un sistema externo del cliente o se adapta su base de datos, se actualiza la captura y se repite la validación, conservando el objetivo y los resultados esperados.
+6. El proveedor habilita el **portal / tablero web** del cliente, lo conecta en modo de solo lectura a su base de datos dedicada y crea los usuarios con sus roles. Se configuran los indicadores, metas y vistas acordados.
+7. Se conectan los sistemas externos del cliente y se verifica que la base de datos, la instancia de WhatsApp, el tablero web y las credenciales estén aislados de otros clientes.
+8. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles. Se prueba la entrega por ambas vías: el mensaje llega al chat correcto, el tablero muestra las gráficas y ambas vías presentan las mismas cifras. También se verifica que cada rol vea solo la información permitida.
+9. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
+10. Si después cambia un sistema externo del cliente o se adapta su base de datos, se actualiza la captura y se repite la validación en ambas vías, conservando el objetivo y los resultados esperados.
 
 ## 9. Decisiones pendientes por cliente
 
@@ -769,6 +929,8 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 - PENDIENTE: confirmar a Finanzas y Contabilidad como consolidador de la trazabilidad centralizada.
 - PENDIENTE: políticas de costeo, compras, asistencia, vacaciones, nómina, propinas y reglas contables y tributarias.
 - PENDIENTE: cantidad de información histórica que se incorporará al iniciar.
+- PENDIENTE: tecnología y alojamiento del tablero web, usuarios y roles, vistas prioritarias y frecuencia de actualización.
+- PENDIENTE: metas y umbrales de los indicadores de cada proceso.
 
 ## 10. Relación con la documentación existente
 

@@ -4,6 +4,7 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Entrega dual de información por chat y tablero web de reportería gráfica por cliente. Cada uno de los 14 procesos separa objetivo de negocio, indicadores (KPIs) y forma de entrega. Instrucción del dueño del 26/12/2026.
 - Arquitectura de instanciación: base de datos dedicada aprovisionada por el proveedor para cada cliente y Evolution API central con una instancia aislada por cliente y número de WhatsApp. Instrucción del dueño del 26/12/2026.
 - Documento [`docs/REQUERIMIENTOS_NEGOCIO.md`](docs/REQUERIMIENTOS_NEGOCIO.md): requerimientos de negocio para los 14 procesos acordados, centrados en objetivos, recaudación de información, canales y flujos. El esquema ERP sirve como punto de partida adaptable. Instrucción del dueño del 26/12/2026.
 
