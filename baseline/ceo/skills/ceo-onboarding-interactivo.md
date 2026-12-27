@@ -17,6 +17,8 @@ Conduce por WhatsApp los 19 pasos del onboarding, pidiendo al cliente cada conex
 
 ## Pasos
 
+Antes del primer paso, completar `getting-started` si todavía no se hizo.
+
 1. Confirmar que el acuerdo de servicio y de tratamiento de datos está firmado antes del paso 1.
 2. Seguir en orden los pasos 1 a 19 de `baseline/ceo/processes/onboarding-19-pasos.md`, un paso a la vez y en español.
 3. Para cada respuesta, aplicar `ceo-validar-mapear-activar`.

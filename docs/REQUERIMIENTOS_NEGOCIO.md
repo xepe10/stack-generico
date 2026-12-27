@@ -105,7 +105,7 @@ Estados de negocio propuestos: **recibido → validado → aprobado → cerrado*
 
 ### 2.2 Ficha de configuración por cliente
 
-Antes de activar un proceso, Barmin CEO acuerda con el cliente y guarda en el repositorio privado del cliente:
+Antes de activar un proceso, Barmin CEO acuerda con el cliente y guarda en la cuenta de Grok Bot del cliente:
 
 - objetivo y resultado esperado, sucursales y líneas de negocio;
 - sistemas de origen, método de acceso, frecuencia de extracción y fuente que prevalece si dos fuentes difieren;
@@ -1171,9 +1171,11 @@ Esta capacidad transversal asigna indicadores de todos los procesos operativos a
 
 ## 8. Puesta en marcha con un cliente
 
+Barmin CEO obtiene automáticamente la línea base pública clonando `https://github.com/xepe10/stack-generico.git` por HTTPS, o actualizando la copia existente con `git pull --ff-only`. No se pide conectar GitHub ni crear un fork o repositorio por cliente. Las personalizaciones y los skills del cliente se guardan en su propia cuenta de Grok Bot y se respaldan en su Supabase, sin modificar `stack-generico`.
+
 1. Barmin CEO presenta los 16 procesos operativos y las 2 capacidades transversales, y acuerda con el dueño qué activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
 2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2. En este levantamiento identifica los roles existentes en el negocio y sugiere los indicadores correspondientes a cada rol (CT-02); el cliente aprueba los indicadores y elige el canal de entrega de cada uno.
-3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** y configura la conexión y los permisos de acceso de cada agente, guardando las credenciales en la bóveda.
+3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** en Supabase. Barmin CEO la conecta mediante el **skill de servidor de Supabase**, sin el conector MCP de Supabase: pide `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` y las guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. Cada agente escribe solo en su dominio.
 4. El proveedor crea en el **Evolution API central** la instancia exclusiva para el número de WhatsApp del cliente, vincula el número y configura la cuenta del cliente para que acceda únicamente a esa instancia.
 5. El cliente agrega su número a los grupos de WhatsApp necesarios. Barmin CEO asigna esos chats a los canales definidos y confirma participantes y aprobadores.
 6. El proveedor habilita el **portal / tablero web** del cliente, lo conecta en modo de solo lectura a su base de datos dedicada y crea los usuarios con sus roles. Se configuran los indicadores, metas y vistas acordados.

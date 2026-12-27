@@ -16,6 +16,8 @@ Tenant dado de alta y canal de WhatsApp disponible.
 
 ## Pasos
 
+Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting-started.md): obtiene automáticamente la línea base pública por HTTPS, sin conectar GitHub, y conecta Supabase mediante el skill de servidor de Supabase.
+
 1. Seguir los pasos de la tabla de abajo, en orden.
 2. Cada respuesta pasa por `validacion-por-dato.md`.
 3. Al cerrar cada fase, resumen al dueño.
@@ -48,8 +50,8 @@ Tenant dado de alta y canal de WhatsApp disponible.
 | Elemento | Detalle |
 |---|---|
 | Qué pregunta el CEO | «Buen día, soy el asistente que va a configurar su sistema. Primero: ¿ya tiene una base de datos propia (por ejemplo Supabase) que quiera usar, o prefiere que la administremos nosotros?» |
-| Formato que acepta | Respuesta libre. Si el cliente trae su propia base, los datos de acceso se registran solo en la bóveda. |
-| Si no lo tiene | Caso normal: se usa la base administrada por nosotros, compartida o dedicada según la decisión 18 **[por definir]** (sección 1.3). Si una base aportada por el cliente se acepta, y con qué proveedor, es **[por definir]** (decisión 1). |
+| Formato que acepta | Respuesta libre. Si las variables todavía no están guardadas, pedir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` mediante el formulario seguro de la bóveda y guardarlas como `env_secret`. Usar el skill de servidor de Supabase, no el conector MCP de Supabase. Nunca pedir estos valores por WhatsApp ni mostrarlos en chats o logs. |
+| Si no lo tiene | Caso normal: se usa la base dedicada de Supabase del cliente, administrada por el proveedor. |
 | Agente que desbloquea | Ninguno todavía; habilita el alta del tenant y todo lo demás. |
 
 #### Paso 2. Datos fiscales: razón social, NIT y régimen

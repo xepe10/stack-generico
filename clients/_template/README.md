@@ -1,6 +1,6 @@
 # Barmin — Plantilla de cliente
 
-Se copia al repo privado del cliente (`stack-<slug>`) como `clients/<slug>/`, con el skill `baseline/ceo/skills/generar-skills-cliente.md` de Barmin CEO.
+Se copia a una carpeta separada de la **cuenta de Grok Bot del cliente**, por ejemplo `barmin-cliente/clients/<slug>/`, con el skill `baseline/ceo/skills/generar-skills-cliente.md` de Barmin CEO. No se crea un fork ni un repositorio para el cliente. Las personalizaciones y los skills se respaldan en un bucket privado del Supabase del cliente, sin credenciales. La línea base pública `stack-generico` es de solo lectura.
 
 | Archivo | Para qué |
 |---|---|
@@ -12,11 +12,10 @@ Se copia al repo privado del cliente (`stack-<slug>`) como `clients/<slug>/`, co
 | `seeds/tenant.sql.template` | Patrón de alta del tenant (dato, no migración). |
 | `CHANGELOG.md` | Historial del cliente. |
 
-Archivos que van a la **raíz del repo del cliente** (no dentro de `clients/<slug>/`):
+Archivos adicionales que se guardan en la carpeta del cliente:
 
 | Archivo | Para qué |
 |---|---|
 | `stack.lock.yaml.template` → `stack.lock.yaml` | Fija la versión de `stack-generico` que usa el cliente. |
-| `tools/check_client_repo.py`, `tools/secretscan.py` | Reglas de CI: el repo del cliente no puede modificar `baseline/` y no puede traer secretos. |
-| `ci/ci.yml` → `.github/workflows/ci.yml` | Corre las dos herramientas en cada PR. |
-| `SKILLS_INDEX.txt` (de la raíz de `stack-generico`) | Lista de skills genéricos de la versión fijada, para validar `extends:`. |
+
+`tools/check_client_repo.py`, `tools/secretscan.py` y `ci/ci.yml` de esta plantilla se conservan solo como referencia del modelo anterior de repositorios por cliente; no son necesarios para instalar un cliente nuevo. Para revisar secretos se usa `tools/secretscan.py` de la copia de `stack-generico`, y los `extends:` se validan contra su `SKILLS_INDEX.txt`.

@@ -17,8 +17,8 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 
 ## Pasos
 
-1. Preparar la cuenta dedicada de Grok Bot del cliente desde las plantillas exportables (Opción A), con bóveda y conectores propios [GUIA 1.2].
-2. Fuente de datos según la decisión 18: alta en la base compartida o base dedicada con erp_01 a erp_21 y prueba de humo [GUIA 1.3].
+1. Preparar la cuenta dedicada de Grok Bot del cliente desde las plantillas exportables (Opción A), con bóveda propia [GUIA 1.2]. Barmin CEO sigue `getting-started`: obtiene automáticamente la línea base pública por HTTPS y conecta Supabase mediante el skill de servidor de Supabase con las cuatro variables guardadas en la bóveda.
+2. Fuente de datos: base dedicada de Supabase del cliente con erp_01 a erp_21 y prueba de humo [GUIA 1.3].
 3. Alta del tenant (`onboarding`) y módulos (RF-36) [GUIA 1.4].
 4. Seeds de Guatemala en orden: tasas, ejercicio, conceptos de planilla, tipos de ausencia, reglas del CRM [GUIA 1.5].
 5. Aprovisionar cada agente en `platform.tenant_agents`, sin rutinas activas hasta su criterio de «listo» (RF-37) [GUIA 1.6].
@@ -31,7 +31,7 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 ## Salidas
 
 - Tenant en `active`
-- `clients/<slug>/` en el repo del cliente (`stack-<slug>`) con su `client.yaml` y `stack.lock.yaml` que fija la versión del genérico
+- `barmin-cliente/clients/<slug>/` en la cuenta de Grok Bot del cliente, con su `client.yaml` y `stack.lock.yaml` que fija la versión de la línea base, y su respaldo en el Supabase del cliente
 - Agentes activos con rutinas
 
 ## Tablas

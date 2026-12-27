@@ -1,5 +1,5 @@
 # stack.lock.yaml — fija la versión de Barmin que usa este cliente.
-# Se copia a la raíz del repo del cliente (stack-<slug>). Lo valida tools/check_client_repo.py.
+# Se guarda en la carpeta del cliente, dentro de su cuenta de Grok Bot.
 generic_repo: xepe10/stack-generico
 generic_version: v0.3.0                 # tag de stack-generico; debe coincidir con la cabecera de SKILLS_INDEX.txt
 client_slug: <slug>                     # ^[a-z0-9][a-z0-9-]{1,62}$

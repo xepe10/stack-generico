@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reglas de CI del repo stack-generico.
 
-1. clients/ solo puede contener _template/ (cada cliente vive en su propio repo).
+1. clients/ solo puede contener _template/ (cada cliente vive en su propia cuenta de Grok Bot).
 2. Los skills de baseline/ tienen scope: baseline y no nombran sistemas ni datos de un cliente
    (variable de entorno NOMBRES_CLIENTE, separada por comas) fuera de su sección «Fuentes».
 3. La lista NOMBRES_CLIENTE también se busca en todo el repo (fuga de datos de un cliente), salvo identificadores
@@ -33,7 +33,7 @@ def main():
     nombres = [n.strip() for n in os.environ.get('NOMBRES_CLIENTE', '').split(',') if n.strip()]
     for d in os.listdir(os.path.join(RAIZ, 'clients')):
         if d != '_template' and os.path.isdir(os.path.join(RAIZ, 'clients', d)):
-            errores.append(f'clients/{d}: los clientes viven en su propio repo; aquí solo va _template')
+            errores.append(f'clients/{d}: los clientes viven en su propia cuenta de Grok Bot; aquí solo va _template')
     for p in glob.glob(f'{RAIZ}/baseline/**/skills/*.md', recursive=True):
         d, t = fm(p); rel = os.path.relpath(p, RAIZ)
         if d.get('scope') != 'baseline': errores.append(f'{rel}: scope debe ser baseline')

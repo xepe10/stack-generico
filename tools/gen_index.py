@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera SKILLS_INDEX.txt: lista de skills genéricos (nombre de archivo sin .md) con la versión del repo.
-Los repos de cliente copian este archivo junto con stack.lock.yaml para validar `extends:` sin acceso a este repo.
+Sirve para validar los `extends:` de los skills de cada cliente contra la versión de la línea base.
 Uso: python3 tools/gen_index.py > SKILLS_INDEX.txt
 """
 import os, glob

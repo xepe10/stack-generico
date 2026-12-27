@@ -1,7 +1,12 @@
 # Barmin — Decisiones abiertas y pendientes (línea base)
 
 - **Versión:** v0.3.0
-- **Alcance:** solo lo genérico (`baseline/` y `clients/_template/`). Las contradicciones y pendientes de un cliente concreto viven en el repo de ese cliente (`docs/decisiones-abiertas.md` allí).
+- **Alcance:** solo lo genérico (`baseline/` y `clients/_template/`). Las contradicciones y pendientes de un cliente concreto viven en la cuenta de Grok Bot de ese cliente (`docs/decisiones-abiertas.md` allí).
+
+## Decisiones vigentes de instalación y personalización (26/12/2026)
+
+- **Línea base y personalizaciones:** **Resuelto.** Por ahora Barmin funciona **sin forks por cliente**. `xepe10/stack-generico` es la línea base pública de solo lectura, que Barmin CEO obtiene automáticamente por HTTPS sin conectar GitHub. Las personalizaciones y los skills de cada cliente se guardan en su propia cuenta de Grok Bot y se respaldan en el Supabase de ese cliente.
+- **Conexión a Supabase:** **Resuelto.** Se usa el skill de servidor de Supabase, sin el conector MCP de Supabase, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda del cliente.
 
 ## Pendientes más importantes
 

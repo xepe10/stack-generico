@@ -71,5 +71,5 @@ Además, de las conversaciones de los bots (CONV-Caja, CONV-Bancos): Caja → Ba
 
 ## Pendientes
 
-- PENDIENTE: Forma de registrar los procesos de interacción por cliente (RF-39): en el repo del cliente se propone `clients/<cliente>/client.yaml` → `interacciones`.
+- PENDIENTE: Forma de registrar los procesos de interacción por cliente (RF-39): en la cuenta de Grok Bot del cliente se propone `clients/<cliente>/client.yaml` → `interacciones`.
 - PENDIENTE: Interlocución del cliente con los agentes (decisión 17).

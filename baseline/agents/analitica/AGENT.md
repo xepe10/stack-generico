@@ -152,7 +152,7 @@ Además, las tablas marcadas «Todos los agentes» en el Anexo A (clientes, mét
 
 Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`.
 
-- Vistas de `analytics` por la API/MCP [GUIA 1.6.14].
+- Vistas de `analytics`, solo lectura, mediante el skill de servidor de Supabase y las variables de la bóveda del cliente [instrucción del dueño del 26/12/2026].
 - Dashboard — PENDIENTE (decisión 6) [GUIA 1.6.14].
 
 ## Rutinas

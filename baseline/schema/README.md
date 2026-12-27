@@ -6,7 +6,7 @@
 | Carpeta | Qué tiene |
 |---|---|
 | `migrations/` | erp_01 a erp_21, en orden. Ver `SUPABASE_README.md` para las adaptaciones a Supabase. |
-| (seeds) | Los seeds de alta de cada cliente viven en el repo del cliente (`clients/<slug>/seeds/`). Patrón de alta: `clients/_template/seeds/tenant.sql.template` (GUIA 1.4). |
+| (seeds) | Los seeds de alta de cada cliente viven en la cuenta de Grok Bot del cliente (`clients/<slug>/seeds/`). Patrón de alta: `clients/_template/seeds/tenant.sql.template` (GUIA 1.4). |
 | `tests/` | `smoke_test.sql` (283 pruebas OK con 01 a 21 según el README). |
 
 ## Tablas del registro de versiones por cliente

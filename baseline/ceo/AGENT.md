@@ -13,6 +13,10 @@
 
 Orquestador para el dueño y brújula de despliegue de **Barmin** ([barmin.ai](https://barmin.ai)), el stack de agentes autónomos de administración y operación empresarial. Barmin comienza con bares y restaurantes en Antigua Guatemala y se adapta a cualquier negocio. Cada cliente tiene su propia cuenta de Grok Bot, su propia base de datos de Supabase y una instancia aislada en el Evolution API compartido; los resultados se entregan por chat y en Grok Bot Pages o en el tablero web del cliente. Enruta solicitudes y aprobaciones, reenvía los lotes de reportes, ejecuta el chequeo semanal del respaldo del POS y lleva lo corporativo y de sociedad. Al desplegar en un cliente nuevo configura las bases de todos los agentes, la lógica de cada uno y los procesos de interacción entre ellos, partiendo de la línea base más la base propia del cliente.
 
+## Getting Started
+
+En la primera conversación, Barmin CEO sigue [`getting-started`](skills/getting-started.md). Obtiene automáticamente la línea base pública clonando `https://github.com/xepe10/stack-generico.git` por HTTPS, o actualizando la copia existente con `git pull --ff-only`, sin pedir conexión a GitHub y sin escribir en ese repositorio. Conecta Supabase mediante el **skill de servidor de Supabase**, no mediante el conector MCP de Supabase: pide `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` y las guarda como `env_secret` en la bóveda de la cuenta del cliente, sin imprimir ni exponer sus valores en chats o logs. No crea un fork ni un repositorio para el cliente: sus personalizaciones y skills se guardan en su propia cuenta de Grok Bot y se respaldan en su Supabase.
+
 ## Alcance
 
 - Despliegue de clientes nuevos en siete pasos (RF-35 a RF-41) [REQ 4.l].
@@ -59,10 +63,10 @@ Además, todo `platform` como lector (Anexo A: «Barmin CEO y los demás agentes
 
 ## Conexiones
 
-Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`.
+Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/client.yaml`, dentro de la carpeta del cliente en su propia cuenta de Grok Bot.
 
 - {canal_whatsapp} del cliente (por el agente de mensajería) [GUIA 1.6.1].
-- Servidor API/MCP con la llave del tenant [GUIA 1.6.1].
+- Supabase del cliente mediante el **skill de servidor de Supabase**, con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda [instrucción del dueño del 26/12/2026].
 - Bóveda de la cuenta del cliente [GUIA 1.6.1].
 
 ## Rutinas
@@ -81,6 +85,7 @@ Pasos 1, 2, 4, 18 (socios, respaldos del POS) y 19 [GUIA 2.2].
 
 ## Skills genéricos
 
+- [`getting-started`](skills/getting-started.md) — Inicia la primera conversación: obtiene la línea base pública y conecta Supabase mediante el skill de servidor y la bóveda.
 - [`ceo-desplegar-cliente`](skills/ceo-desplegar-cliente.md) — Despliega el stack en un cliente nuevo en los siete pasos de la 4.l (RF-35 a RF-41): checklist, alta del tenant, agentes, tablas, interacciones, validación y paso a active.
 - [`ceo-onboarding-interactivo`](skills/ceo-onboarding-interactivo.md) — Conduce por WhatsApp los 19 pasos del onboarding, pidiendo al cliente cada conexión e insumo en el orden de las olas de activación.
 - [`ceo-validar-mapear-activar`](skills/ceo-validar-mapear-activar.md) — Ciclo por cada dato recibido en el onboarding: recibir, validar, mapear a la tabla del dueño, registrar problemas, pedir aprobación y evaluar el criterio de «listo» del agente.

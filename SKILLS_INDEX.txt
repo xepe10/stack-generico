@@ -22,6 +22,7 @@ finanzas-cierre-periodo
 finanzas-cuentas-por-pagar
 finanzas-tesoreria
 generar-skills-cliente
+getting-started
 inventario-alertas-minimos
 inventario-calidad-maestros
 inventario-consumo-diario

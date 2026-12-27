@@ -17,7 +17,7 @@ Promueve una versión de proceso del catálogo central de canary (el cliente de 
 
 ## Pasos
 
-1. Editar y probar el cambio en el repositorio con datos de ejemplo (PR a `baseline/`).
+1. Solo el responsable de la línea base, desde su propia cuenta, edita y prueba el cambio en el repositorio con datos de ejemplo (PR a `baseline/`). En la cuenta de un cliente, Barmin CEO no escribe en `stack-generico`: obtiene las versiones publicadas por HTTPS público.
 2. Promover a `canary`: actualizar `platform.process_releases` (channel `canary`) y verificar en la operación real del cliente de referencia.
 3. Promover a `stable` cuando se valide; todos los clientes del canal lo toman en su siguiente ejecución.
 4. Si algo falla, revertir apuntando el canal a `previous_version`.

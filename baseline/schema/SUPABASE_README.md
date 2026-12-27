@@ -12,5 +12,5 @@ Probado en postgres:17 local: 154 tablas / 27 vistas / 289 políticas, 283 prueb
 - `migrations/erp_20_revoke_rls_auto_enable.sql`: REVOKE EXECUTE de PUBLIC/anon/authenticated sobre `public.rls_auto_enable()` (condicional: solo si existe).
 - `migrations/erp_21_fk_indexes.sql`: 322 índices `<tabla>_<cols>_fkidx` que cubren las FK marcadas (uno quedó truncado a 63 caracteres: `..._fkid`).
 - Estas 3 no se generan con `build_supabase.py` (son archivos manuales añadidos después de 01..18).
-- Los seeds de alta de cada cliente viven en su repo (`clients/<slug>/seeds/`); patrón en `clients/_template/seeds/tenant.sql.template`.
+- Los seeds de alta de cada cliente viven en su cuenta de Grok Bot (`clients/<slug>/seeds/`); patrón en `clients/_template/seeds/tenant.sql.template`.
 Prueba local postgres:17 con 01..21 + tests/smoke_test.sql: 283 OK.
