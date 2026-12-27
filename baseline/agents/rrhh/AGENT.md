@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `planilla`
 - **Ola de activación:** 2 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -83,11 +83,13 @@ Paso 10 [GUIA 2.2].
 ## Skills genéricos
 
 - [`rrhh-expediente`](skills/rrhh-expediente.md) — Carga y mantiene el expediente del personal con datos mínimos.
-- [`rrhh-planilla`](skills/rrhh-planilla.md) — Prepara la planilla y pide aprobación para pagarla.
+- [`rrhh-planilla`](skills/rrhh-planilla.md) — Prepara la planilla mensual/quincenal de Guatemala (horas extra, IGSS, IRTRA, INTECAP, ISR asalariados y boletas) y pide aprobación.
+- [`rrhh-prestaciones-igss-y-liquidacion`](skills/rrhh-prestaciones-igss-y-liquidacion.md) — Calcula Bono 14, aguinaldo, vacaciones, liquidación/indemnización, trámites IGSS/MINTRAB e ISR anual de asalariados.
 
 ## Procesos
 
-- [`preparacion-de-planilla`](processes/preparacion-de-planilla.md) — Preparación de planilla
+- [`preparacion-de-planilla`](processes/preparacion-de-planilla.md) — Preparación de planilla mensual, IGSS e ISR asalariados
+- [`prestaciones-y-liquidacion-laboral`](processes/prestaciones-y-liquidacion-laboral.md) — Prestaciones laborales, IGSS, MINTRAB y liquidación
 
 ## Interacciones
 

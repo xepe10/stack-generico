@@ -17,9 +17,12 @@ ceo-validar-mapear-activar
 compras-orden-de-compra
 compras-propuesta-pedido
 compras-proveedores
+facturacion-conciliacion-fel-y-let
 facturacion-ingesta-dte
 finanzas-cierre-periodo
 finanzas-cuentas-por-pagar
+finanzas-impuestos-gt
+finanzas-libros-y-estados-financieros
 finanzas-tesoreria
 generar-skills-cliente
 getting-started
@@ -30,6 +33,7 @@ inventario-conteo-diario
 inventario-recepcion-compra
 legal-alertas-vencimiento
 legal-registro-documentos
+legal-tramites-guatemala
 mantenimiento-registro-equipos
 marketing-publicacion-con-aprobacion
 operaciones-apertura-cierre-servicio
@@ -37,6 +41,7 @@ operaciones-turnos-asistencia
 proyectos-ejecucion-evento
 rrhh-expediente
 rrhh-planilla
+rrhh-prestaciones-igss-y-liquidacion
 ventas-cotizacion-orden
 ventas-embudo-crm
 whatsapp-monitoreo-vinculacion

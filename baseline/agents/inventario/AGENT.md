@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `inventario`
 - **Ola de activación:** 3 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -80,6 +80,10 @@ Pasos 14 y 15 [GUIA 2.2].
 
 - [`consumo-diario`](processes/consumo-diario.md) — Consumo diario al costo
 - [`recepcion-de-pedido`](processes/recepcion-de-pedido.md) — Recepción de pedido y carga a inventario
+
+## Referencias contables y de valuación (Guatemala)
+
+- Valuación de inventario mediante Kardex a costo promedio ponderado (Kit Contable GT Plantilla 54) para alimentar el Libro de Inventarios (Plantilla 32) y, en negocios con transformación/cocina/producción, el Estado de Costo de Producción conforme NIIF PYMES Sección 13 (Plantilla 76).
 
 ## Interacciones
 

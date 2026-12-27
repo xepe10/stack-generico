@@ -1,0 +1,8 @@
+modulo,columnas_obligatorias,reglas_clave
+Libro de Compras (Regimen General),Fecha|Tipo DTE|Serie|No. DTE / Autorizacion|NIT emisor|Nombre emisor|Bien/Servicio|Afecto (Gravado/Exento)|Total con IVA|Valor gravado|Valor exento|IVA,Separar bienes y servicios; excluir anulados; IDP en combustibles no genera IVA
+Libro de Ventas (Regimen General),Fecha|Tipo DTE|Serie|No. DTE / Autorizacion|NIT cliente (o CF)|Nombre cliente|Tipo (Bien/Servicio/Exportacion/Exenta)|Total con IVA|Valor gravado|Valor exento|IVA,Anulados en Q0.00; solicitar NIT cuando el cliente lo pida
+Libro Pequeno Contribuyente,Fecha|Tipo (Compra/Venta)|Tipo DTE|Serie|No. DTE|NIT|Nombre|Monto total|Acumulado anual|% del limite Q500285,Tasa 5% sobre ingresos brutos; alertar al 80% del limite anual
+Cargador Visor IVA SAT (DTE),Tipo (Recibido/Emitido)|Fecha emision|Tipo DTE|Serie|Numero / Autorizacion|NIT contraparte|Nombre|Estado (Vigente/Anulado)|Gran total|Base sin IVA|IVA,Los documentos con Estado=Anulado no se suman al libro
+Conciliacion FEL vs Libro,No. DTE|Fecha|NIT|Monto FEL|Esta en libro (Si/No)|Monto en libro|Diferencia,Detectar facturas en FEL ausentes en libro y posibles anulaciones o errores de monto
+Formato carga SAT LET / IECV,No.|Fecha emision|Tipo DTE|Serie|Numero DTE|NIT|Nombre|Bien/Servicio|Base gravada|Exento|IVA|Total,Verificar encabezados con plantilla oficial vigente de la SAT (Art. 57 D Decreto 27-92)
+Facturas Especiales (FESP),Fecha|Serie|No. DTE|Nombre vendedor|DPI / CUI|Descripcion|Precio total|Base sin IVA|IVA retenido (12%)|ISR retenido (5%)|Neto a pagar,Enterar retenciones de IVA e ISR a la SAT

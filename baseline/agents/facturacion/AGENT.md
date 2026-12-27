@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `facturacion`
 - **Ola de activación:** 3 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -54,10 +54,12 @@ Pasos 2 y 13 [GUIA 2.2].
 ## Skills genéricos
 
 - [`facturacion-ingesta-dte`](skills/facturacion-ingesta-dte.md) — Ingesta diaria de DTE emitidos y recibidos desde el {certificador_fel}, sin duplicados y vinculados.
+- [`facturacion-conciliacion-fel-y-let`](skills/facturacion-conciliacion-fel-y-let.md) — Concilia DTE del Visor IVA SAT contra Libros de Compras/Ventas y prepara carga LET / IECV.
 
 ## Procesos
 
 - [`ingesta-diaria-dte`](processes/ingesta-diaria-dte.md) — Ingesta diaria de DTE
+- [`conciliacion-fel-y-libro-electronico`](processes/conciliacion-fel-y-libro-electronico.md) — Conciliación FEL y Libro Electrónico (LET / IECV)
 
 ## Interacciones
 

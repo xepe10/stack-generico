@@ -1,7 +1,7 @@
 # Cierre de turno
 
 - **Agente dueño:** Caja/POS (`caja-pos`)
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 - **Alcance:** línea base (genérico)
 - **Skills que usa:** `caja-cierre-turno`
 
@@ -19,7 +19,7 @@ Llega la evidencia del cierre (foto, archivo o exportación del {pos}).
 
 1. Extraer totales.
 2. Registrar cierre y pagos.
-3. Cuadrar y comparar con el umbral.
+3. Cuadrar por medio de pago (efectivo, tarjeta por terminal/lote, transferencias, otros) según `baseline/templates/guatemala/formato-conciliacion-bancaria-y-caja-chica.md` (Plantilla 69) y comparar la diferencia contra el umbral. Si hubo gastos pagados con fondo de caja chica, enviar los vales/FEL a `finanzas-contabilidad` para su liquidación (Plantilla 58).
 4. Comparar con el sistema del {pos}.
 5. Entregar venta a Analítica.
 6. Pedir LIQ de cada lote a Bancos.
@@ -58,3 +58,4 @@ Llega la evidencia del cierre (foto, archivo o exportación del {pos}).
 - REQ RF-03 a RF-05, 4.k
 - PERFIL-Caja
 - CONV-Caja
+- Kit Contable Guatemala 2026 (Plantillas 58 y 69)

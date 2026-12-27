@@ -403,3 +403,19 @@
 - PENDIENTE: Si el reporte diario al grupo entra en la línea base (hoy el cliente de referencia tiene lotes dos veces por semana).
 - PENDIENTE: Quién dispara el lote (CEO en las conversaciones; Analítica según la memoria).
 - PENDIENTE: Fórmulas de costo de insumos y % de licor.
+
+
+### Integración guía administrativa y contable de Guatemala (Kit Contable GT 2026)
+
+- **Brechas de esquema (sin migración todavía; propuestas para futuras migraciones):**
+  - `acct.tax_filings` / tablas auxiliares: ampliar soporte nativo para formularios específicos de Guatemala más allá de IVA (ISO `SAT-1608` y saldos de acreditamiento ISO↔ISR, `SAT-1311`, `SAT-1361`, `SAT-1411`, `SAT-1331` retenciones ISR proveedores/empleados/no residentes, `SAT-1321` rentas de capital, Facturas Especiales `FESP`, `IUSI`, Timbres Fiscales y Circulación de Vehículos).
+  - `acct.statutory_rates`: confirmar carga inicial de parámetros editables 2026–2027 (incluyendo transición de Decreto 13-2026 para deducción personal de ISR asalariados a partir del 01/01/2027 y salario mínimo CE1/CE2).
+  - Esquema `hr`: tablas dedicadas para planilla electrónica IGSS por afiliado, control de prestaciones anuales (Bono 14, aguinaldo, liquidaciones/finiquitos) y Libro de Salarios MINTRAB (obligatorio con ≥10 trabajadores).
+  - Esquema `fin`: tablas dedicadas para Libro de Actas de asamblea y Registro/Movimientos de Accionistas (hoy `fin.partners` cubre socios y aportes básicos).
+  - Esquema `legal`: sigue pendiente la migración de `legal.documents` y `legal.document_renewals` (ya listada arriba).
+- **Ítems `[por confirmar]` marcados en las fuentes (requieren verificación anual en portales oficiales o decisión del dueño):**
+  - Umbral (Q2,500) y porcentaje por defecto (15%) de retención de IVA según categoría de agente de retención (Decreto 20-2006).
+  - Tasa anual vigente de interés resarcitorio de la SAT (referencia editable 13%) para estimación de atrasos.
+  - Porcentajes máximos de depreciación fiscal del Art. 28 Decreto 10-2012 (confirmar contra texto vigente en `portal.sat.gob.gt`).
+  - Periodicidad exacta de entero de RetenIVA (quincenal vs. mensual según tipo de agente), tasa ISR en FESP según caso, fecha límite anual del Informe del Empleador MINTRAB y entrega de constancia de liquidación anual de ISR asalariados.
+  - **Guía 01 (Comerciante Individual y Patente de Comercio):** el archivo fuente en Drive solo contiene el resumen (621 caracteres); falta el paso a paso extendido si se desea detallar más allá del resumen.

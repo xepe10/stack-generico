@@ -4,6 +4,8 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Integración completa del conocimiento administrativo, contable, fiscal y laboral de Guatemala (Kit Contable GT 2026: 11 guías Word y 92 plantillas Excel + sistema contable integrado) en la línea base de agentes: nuevo calendario fiscal y laboral (`baseline/processes/calendario-fiscal-gt.md`), 9 plantillas genéricas en Markdown/CSV (`baseline/templates/guatemala/`), nuevos procesos y skills en `finanzas-contabilidad`, `facturacion`, `rrhh` y `legal-cumplimiento`, y enriquecimiento en `ceo`, `bancos`, `caja-pos`, `inventario`, `ventas` y `analitica`. Brechas de esquema y puntos `[por confirmar]` registrados en `docs/decisiones-abiertas.md`. Instrucción del dueño del 27/12/2026.
+
 - Getting Started agrega un inventario proactivo de sistemas y accesos y continúa con los 19 pasos del onboarding. Barmin CEO crea con `CreateAgent` el bot real de cada área sobre la marcha (RF-37 resuelto) y puede retomar un onboarding iniciado con una versión anterior sin reiniciarlo. Instrucción del dueño del 27/12/2026.
 
 - Para conectar WhatsApp se piden únicamente `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE_NAME` y `EVOLUTION_INSTANCE_TOKEN`, guardadas como `env_secret` en la bóveda del cliente. Los agentes del cliente solo usan su propia instancia y nunca reciben la clave global de Evolution API. Instrucción del dueño del 26/12/2026.

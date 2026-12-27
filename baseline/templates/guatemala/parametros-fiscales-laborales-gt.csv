@@ -1,0 +1,53 @@
+categoria,concepto,valor,unidad,base_legal,vigencia,nota
+IVA,Tasa general IVA,0.12,porcentaje,Decreto 27-92 Art. 10,Vigente 2026,
+IVA,Pequeño contribuyente sobre ingresos,0.05,porcentaje,Decreto 27-92 Art. 47,Vigente 2026,
+IVA,Límite anual Pequeño Contribuyente,500285,GTQ,Decreto 27-92 Art. 46 (ref. vigente 2026),Vigente 2026,Alertar al alcanzar 80% del límite
+IVA,Monto mínimo de factura para retención IVA,2500,GTQ,Decreto 20-2006,Vigente 2026,[por confirmar] Verificar umbral vigente por tipo de agente
+IVA,Porcentaje retención IVA por defecto (contribuyente especial),0.15,porcentaje,Decreto 20-2006,Vigente 2026,[por confirmar] Varía por tipo de agente de retención
+IVA,Factura Especial (FESP) — retención IVA,0.12,porcentaje,Decreto 27-92 Art. 52,Vigente 2026,Retención total del IVA sobre base sin IVA
+IVA,Factura Especial (FESP) — retención ISR,0.05,porcentaje,Decreto 10-2012,Vigente 2026,[por confirmar] Verificar tasa aplicable según caso
+IVA,Combustibles generan crédito fiscal IVA,Editable (Sí/No),bandera,Decreto 27-92,Editable,Verificar exenciones temporales vigentes; el IDP nunca genera IVA
+ISR,Régimen sobre Utilidades — tasa,0.25,porcentaje,Decreto 10-2012 Art. 36,Vigente 2026,Declaración anual SAT-1411 (31 marzo) y trimestral SAT-1361
+ISR,Utilidades — renta estimada para pago trimestral,0.08,porcentaje,Decreto 10-2012 Art. 38,Vigente 2026,Opción alternativa al cierre contable parcial
+ISR,Opcional Simplificado — tramo 1 hasta (mensual),30000,GTQ,Decreto 10-2012 Art. 44,Vigente 2026,Declaración mensual SAT-1311
+ISR,Opcional Simplificado — tasa tramo 1,0.05,porcentaje,Decreto 10-2012 Art. 44,Vigente 2026,
+ISR,Opcional Simplificado — tasa sobre excedente,0.07,porcentaje,Decreto 10-2012 Art. 44,Vigente 2026,
+ISR,Retención ISR a proveedores — umbral base sin IVA,2500,GTQ,Decreto 10-2012,Vigente 2026,Parámetro editable; entero en SAT-1331
+ISR,Rentas de capital — tasa general,0.10,porcentaje,Decreto 10-2012 Art. 92,Vigente 2026,SAT-1321; arrendamiento inmuebles deduce 30%
+ISR,Dividendos — tasa,0.05,porcentaje,Decreto 10-2012 Art. 93,Vigente 2026,
+ISR,Asalariados — tramo 1 hasta (anual),300000,GTQ,Decreto 10-2012 Art. 73,Vigente 2026,
+ISR,Asalariados — tasa tramo 1,0.05,porcentaje,Decreto 10-2012 Art. 73,Vigente 2026,
+ISR,Asalariados — importe fijo segundo tramo,15000,GTQ,Decreto 10-2012 Art. 73,Vigente 2026,Más 7% sobre excedente de Q300,000
+ISR,Asalariados — tasa sobre excedente,0.07,porcentaje,Decreto 10-2012 Art. 73,Vigente 2026,
+ISR,Asalariados — deducción gastos personales,48000,GTQ,Decreto 10-2012 Art. 72,Vigente 2026,Desde 01/01/2027: 12 salarios mínimos no agrícolas (Decreto 13-2026)
+ISR,Asalariados — deducción extraordinaria,3024,GTQ,Decreto 13-2026,Solo 2026,Poner 0 a partir de 2027
+ISR,Asalariados — crédito máximo planilla IVA,12000,GTQ,Decreto 10-2012 Art. 72,Vigente 2026,Se aplica en la liquidación anual
+ISO,Tasa ISO anual,0.01,porcentaje,Decreto 73-2008 Art. 8,Vigente 2026,1% anual / 4 trimestral (SAT-1608); si activo neto > 4x ingresos se usan ingresos
+Otros impuestos,IUSI vivienda / residencial / uso mixto,0,porcentaje,Decreto 15-98 Art. 11 (ref. Decreto 18-2026),Vigente 2026,
+Otros impuestos,IUSI comercial hasta Q500,000,0.003,tasa_millar,Decreto 15-98 Art. 11 (ref. Decreto 18-2026),Vigente 2026,3 por millar
+Otros impuestos,IUSI comercial Q500,001 a Q1,000,000,0.006,tasa_millar,Decreto 15-98 Art. 11 (ref. Decreto 18-2026),Vigente 2026,6 por millar
+Otros impuestos,IUSI comercial más de Q1,000,000,0.009,tasa_millar,Decreto 15-98 Art. 11 (ref. Decreto 18-2026),Vigente 2026,9 por millar
+Otros impuestos,Impuesto de Timbres Fiscales,0.03,porcentaje,Decreto 37-92 Art. 5,Vigente 2026,Sobre contratos y documentos afectos
+Sanciones SAT,Mora diaria por pago tardío,0.000667,porcentaje_diario,Código Tributario Art. 92,Vigente 2026,Estimación; SAT liquida monto exacto
+Sanciones SAT,Tasa anual interés resarcitorio (referencia),0.13,porcentaje_anual,Código Tributario,Editable,[por confirmar] Actualizar con tasa vigente publicada por SAT
+Sanciones SAT,Multa por presentación extemporánea (por día),50,GTQ,Código Tributario,Vigente 2026,Máximo Q1,000 por declaración
+Laboral,IGSS cuota laboral,0.0483,porcentaje,Ley Orgánica IGSS Decreto 295,Vigente 2026,Sobre salario ordinario/devengado sin bonificación incentivo
+Laboral,IGSS cuota patronal,0.1067,porcentaje,Ley Orgánica IGSS Decreto 295,Vigente 2026,Sobre salario devengado sin bonificación incentivo
+Laboral,IRTRA (patronal),0.01,porcentaje,Decreto 1528,Vigente 2026,Costo patronal
+Laboral,INTECAP (patronal),0.01,porcentaje,Decreto 17-72,Vigente 2026,Costo patronal
+Laboral,Bonificación incentivo mensual,250,GTQ,Decretos 78-89 y 37-2001,Vigente 2026,No afecta IGSS; sí afecta ISR
+Laboral,Salario mínimo no agrícola CE1 (mensual sin bonificación),4002.28,GTQ,Acuerdo Gubernativo 2026,Desde 01/01/2026,Departamento de Guatemala (CE1); verificar CE2 fuera de Guatemala
+Laboral,Días de vacaciones hábiles por año,15,días_hábiles,Código de Trabajo Art. 130,Vigente 2026,
+Laboral,Recargo mínimo hora extraordinaria,0.50,porcentaje,Código de Trabajo,Vigente 2026,Jornadas: diurna 8h, mixta 7h, nocturna 6h
+Laboral,Provisión mensual Bono 14,0.083333,fracción,Decreto 42-92,Vigente 2026,1 salario al año (1/12)
+Laboral,Provisión mensual Aguinaldo,0.083333,fracción,Decreto 76-78,Vigente 2026,1 salario al año (1/12)
+Laboral,Provisión mensual Vacaciones,0.0417,fracción,Código de Trabajo,Vigente 2026,15 días / 360
+Laboral,Provisión mensual Indemnización,0.083333,fracción,Código de Trabajo Art. 82,Vigente 2026,1 salario por año trabajado (1/12)
+Contabilidad,Reserva legal (% de utilidad neta),0.05,porcentaje,Código de Comercio Art. 36,Vigente 2026,Obligatoria en sociedades mercantiles
+Contabilidad,Estimación cuentas incobrables (límite fiscal),0.03,porcentaje,Decreto 10-2012 Art. 21,Vigente 2026,Sobre saldos de cuentas por cobrar
+Depreciación,Edificios y construcciones (máx. anual),0.05,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,[por confirmar] Verificar texto vigente Art. 28 en portal.sat.gob.gt
+Depreciación,Maquinaria vehículos mobiliario y equipo (máx. anual),0.20,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,[por confirmar] Verificar texto vigente Art. 28 en portal.sat.gob.gt
+Depreciación,Equipo de computación (máx. anual),0.333333,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,[por confirmar] Verificar texto vigente Art. 28 en portal.sat.gob.gt
+Depreciación,Herramientas porcelana y cristalería (máx. anual),0.25,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,[por confirmar] Verificar texto vigente Art. 28 en portal.sat.gob.gt
+Depreciación,Árboles y plantaciones (máx. anual),0.15,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,[por confirmar] Verificar texto vigente Art. 28 en portal.sat.gob.gt
+Depreciación,Terrenos,0,porcentaje,Decreto 10-2012 Art. 28,Vigente 2026,No se deprecian

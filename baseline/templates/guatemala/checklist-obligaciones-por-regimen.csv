@@ -1,0 +1,27 @@
+obligacion,frecuencia,formulario_entidad,condicion_aplicacion,agente_dueno
+Declaración mensual de IVA – Régimen General,Mensual,SAT-2237,Régimen IVA = General,finanzas-contabilidad
+Declaración mensual de IVA – Pequeño Contribuyente,Mensual,SAT-2046,Régimen IVA = Pequeño Contribuyente,finanzas-contabilidad
+Libro de compras y ventas habilitado,Permanente,SAT,Todos los contribuyentes,facturacion / finanzas-contabilidad
+Emisión de facturas electrónicas (FEL),Permanente,SAT / Certificador,Todos los contribuyentes,facturacion
+ISR mensual – Opcional Simplificado,Mensual,SAT-1311,Régimen ISR = Opcional Simplificado,finanzas-contabilidad
+ISR trimestral – Sobre Utilidades,Trimestral,SAT-1361,Régimen ISR = Utilidades,finanzas-contabilidad
+Impuesto de Solidaridad (ISO),Trimestral,SAT-1608,Régimen ISR = Utilidades (sujeto a ISO),finanzas-contabilidad
+Declaración anual de ISR,Anual (31 de marzo),SAT-1411,Régimen ISR = Utilidades (y declaración informativa Opcional Simplificado),finanzas-contabilidad
+Estados financieros auditados,Anual,SAT / CPA,Si aplica por nivel de ingresos o categoría de contribuyente,finanzas-contabilidad
+Retenciones de ISR a empleados y proveedores,Mensual,SAT-1331,Si tiene empleados afectos o paga a proveedores en Opcional Simplificado,finanzas-contabilidad
+Constancias de retención de ISR,Por pago,SAT,Si practica retenciones de ISR,finanzas-contabilidad
+Retenciones de IVA (RetenIVA),Mensual / quincenal,SAT,Si es Agente de Retención del IVA,finanzas-contabilidad
+Retenciones de ISR a no residentes,Por pago,SAT-1331,Si paga a beneficiarios no residentes,finanzas-contabilidad
+ISR sobre rentas de capital,Por renta,SAT-1321,Si percibe rentas de capital (alquileres/intereses/dividendos),finanzas-contabilidad
+Planilla y cuotas del IGSS IRTRA e INTECAP,Mensual,IGSS,Si tiene trabajadores inscritos (patrono),rrhh / finanzas-contabilidad
+Informe del empleador al Ministerio de Trabajo,Anual,MINTRAB,Si tiene trabajadores,rrhh
+Libro de salarios autorizado,Permanente,MINTRAB,Si tiene 10 o más trabajadores,rrhh
+Pago de Bono 14,Anual (15 de julio),Laboral,Si tiene trabajadores,rrhh / finanzas-contabilidad
+Pago de aguinaldo,Anual (15 dic / 31 ene),Laboral,Si tiene trabajadores,rrhh / finanzas-contabilidad
+Proyección y liquidación de ISR de asalariados,Anual,SAT,Si tiene trabajadores en relación de dependencia,rrhh / finanzas-contabilidad
+IUSI,Trimestral,Municipalidad,Si posee inmuebles comerciales,finanzas-contabilidad
+Impuesto de circulación de vehículos,Anual (enero – julio),SAT,Si posee vehículos registrados,finanzas-contabilidad / legal-cumplimiento
+Libros contables autorizados (Diario Mayor Inventarios EEFF),Permanente,Registro Mercantil / SAT,Comerciantes obligados a llevar contabilidad completa,finanzas-contabilidad
+Actualización de datos en el RTU,Anual / cuando cambien,SAT,Personas jurídicas (mes de constitución) y cualquier cambio de datos,legal-cumplimiento
+Licencia sanitaria y registro sanitario de alimentos,Cada 5 años,MSPAS / DRCA,Negocios que fabrican almacenan o venden alimentos/bebidas,legal-cumplimiento
+Patente de comercio y licencia municipal,Anual / renovación,Registro Mercantil / Municipalidad,Establecimientos abiertos al público,legal-cumplimiento

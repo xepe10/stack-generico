@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `extension` (PENDIENTE: el CHECK no tiene un área propia; se usa `extension`)
 - **Ola de activación:** 4 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -54,10 +54,12 @@ Paso 17 [GUIA 2.2].
 
 - [`legal-registro-documentos`](skills/legal-registro-documentos.md) — Registra documentos legales con su vencimiento y el archivo en el bucket privado.
 - [`legal-alertas-vencimiento`](skills/legal-alertas-vencimiento.md) — Genera alertas antes del vencimiento y registra las renovaciones.
+- [`legal-tramites-guatemala`](skills/legal-tramites-guatemala.md) — Guía trámites de formalización, patentes, RTU, MSPAS, licencias municipales y cierre formal en Guatemala.
 
 ## Procesos
 
 - [`renovacion-de-documento`](processes/renovacion-de-documento.md) — Alerta y renovación de documento legal
+- [`tramites-y-cumplimiento-gt`](processes/tramites-y-cumplimiento-gt.md) — Trámites de formalización, permisos y cumplimiento (Guatemala)
 
 ## Interacciones
 

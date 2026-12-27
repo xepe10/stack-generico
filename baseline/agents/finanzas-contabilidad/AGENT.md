@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `contabilidad`
 - **Ola de activación:** 1 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -76,7 +76,7 @@ Los nombres entre llaves son parámetros que se llenan en `clients/<cliente>/cli
 
 - Cierre de periodo (`acct.close_period`, aprobación `close_period`) [GUIA 1.6.6].
 - Depreciación mensual (`acct.generate_depreciation`) y provisiones laborales (`acct.generate_labor_provisions`) [GUIA 1.6.6].
-- Preparación de la declaración de IVA (`acct.prepare_vat_filing`; presentar requiere `file_tax_return`) [GUIA 1.6.6].
+- Preparación y conciliación de declaraciones SAT/Municipales de Guatemala (IVA SAT-2237/SAT-2046, ISR SAT-1311/1361/1411/1331/1321, ISO SAT-1608, IUSI, Timbres, Circulación) según `baseline/processes/calendario-fiscal-gt.md`; presentar requiere `file_tax_return` [GUIA 1.6.6; Kit Contable GT 2026].
 
 ## Criterio de «listo»
 
@@ -90,11 +90,15 @@ Pasos 2, 8, 9 y 18 ({app_finanzas} u otra app) [GUIA 2.2].
 
 - [`finanzas-cuentas-por-pagar`](skills/finanzas-cuentas-por-pagar.md) — Registra la cuenta por pagar de una compra o gasto ligada a su DTE recibido y gestiona su pago con aprobación.
 - [`finanzas-cierre-periodo`](skills/finanzas-cierre-periodo.md) — Cierre de periodo contable con depreciación, provisiones laborales y preparación de IVA.
-- [`finanzas-tesoreria`](skills/finanzas-tesoreria.md) — Lleva el libro de caja y las cuentas de dinero (tesorería).
+- [`finanzas-tesoreria`](skills/finanzas-tesoreria.md) — Lleva el libro de caja, cuentas de dinero, caja chica, préstamos, presupuesto y flujo proyectado.
+- [`finanzas-impuestos-gt`](skills/finanzas-impuestos-gt.md) — Prepara, concilia y controla declaraciones e impuestos de Guatemala (IVA, ISR, ISO, retenciones, FESP, IUSI, timbres y circulación).
+- [`finanzas-libros-y-estados-financieros`](skills/finanzas-libros-y-estados-financieros.md) — Mantiene el catálogo NIIF PYMES, libros legales, depreciaciones Art. 28 y estados financieros.
 
 ## Procesos
 
-- [`cuenta-por-pagar`](processes/cuenta-por-pagar.md) — Cuenta por pagar desde compra y DTE recibido
+- [`cuenta-por-pagar`](processes/cuenta-por-pagar.md) — Cuenta por pagar
+- [`declaraciones-y-obligaciones-fiscales-gt`](processes/declaraciones-y-obligaciones-fiscales-gt.md) — Declaraciones y obligaciones fiscales de Guatemala
+- [`estados-financieros-y-libros-contables`](processes/estados-financieros-y-libros-contables.md) — Libros contables y estados financieros (NIIF PYMES) desde compra y DTE recibido
 - [`cierre-de-periodo`](processes/cierre-de-periodo.md) — Cierre de periodo mensual
 
 ## Interacciones

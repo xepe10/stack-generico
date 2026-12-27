@@ -6,7 +6,7 @@
 - **`agent_kind` en `platform.tenant_agents`:** `module`
 - **Área en `platform.process_catalog`:** `analitica`
 - **Ola de activación:** 5 [GUIA 1.7]
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 
 ## Definición
 
@@ -175,6 +175,10 @@ Pasos 7 y 19 [GUIA 2.2].
 ## Procesos
 
 - [`lote-de-cifras`](processes/lote-de-cifras.md) — Respuesta al lote de cifras
+
+## Indicadores y reportes gerenciales de referencia (Guatemala)
+
+- A partir de las vistas contables y operativas (solo lectura), puede calcular y explicar en lenguaje sencillo: razones financieras de liquidez, endeudamiento y rentabilidad (Plantilla 40), punto de equilibrio y sensibilidad (Plantilla 41), presupuesto maestro vs. real (Plantillas 42 y 82), costeo y precio de venta (Plantilla 68) y evaluación de proyectos VAN/TIR (Plantilla 80).
 
 ## Interacciones
 

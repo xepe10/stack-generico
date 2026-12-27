@@ -1,0 +1,5 @@
+seccion,columnas_obligatorias,reglas_clave
+Datos de la Sociedad,Denominacion o razon social|NIT|Tipo de sociedad (SA / SRL)|Capital autorizado|Valor nominal por accion|Capital suscrito y pagado|Numero de socios,Codigo de Comercio Decreto 2-70; reserva legal 5% de utilidad neta (Art. 36)
+Registro de Accionistas / Socios,Accionista o Socio|DPI / NIT|Nacionalidad|Fecha de ingreso|Acciones o aportes|Valor del capital|% participacion,La suma de % participacion debe ser exactamente 100%
+Movimientos de Acciones / Aportes,Fecha|Tipo (Emision / Cesion / Aumento / Reduccion)|Cedente|Adquirente|Cantidad acciones o aportes|Valor|No. acta / escritura,Mantener trazabilidad historica; cambios de capital requieren escritura y registro mercantil
+Libro de Actas de Asamblea,No. acta|Fecha|Tipo de asamblea (Ordinaria / Extraordinaria)|Quorum (%)|Acuerdos principales|Firmas / Protocolizacion,Conservar actas firmadas y autorizadas conforme Codigo de Comercio

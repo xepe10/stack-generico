@@ -1,7 +1,7 @@
 # Conciliación bancaria diaria
 
 - **Agente dueño:** Bancos (soporte de Finanzas y Contabilidad) (`bancos`)
-- **Versión:** v0.2.0
+- **Versión:** v0.3.0
 - **Alcance:** línea base (genérico)
 - **Skills que usa:** `bancos-conciliacion-diaria`
 
@@ -20,7 +20,7 @@ Rutina diaria del cliente (en un cliente de referencia, cada noche).
 2. Registrar nuevos sin duplicar, categorizados.
 3. Dejar pendientes los no identificados y preguntar.
 4. Comparar saldos por cuenta.
-5. Registrar la conciliación.
+5. Aplicar la estructura de conciliación formal (`baseline/templates/guatemala/formato-conciliacion-bancaria-y-caja-chica.md`, Plantilla 57): Saldo según banco (+) depósitos en tránsito (−) cheques en circulación = Saldo ajustado banco; Saldo libros (+) notas de crédito (−) cargos/comisiones bancarias no registrados = Saldo ajustado libros (diferencia Q0.00). Registrar partidas conciliatorias y pasar comisiones/cargos a `finanzas-contabilidad`.
 6. Reportar al dueño.
 
 ## Salidas
@@ -55,3 +55,4 @@ Rutina diaria del cliente (en un cliente de referencia, cada noche).
 - REQ RF-06, RF-07
 - PERFIL-Bancos
 - CONV-Bancos
+- Kit Contable Guatemala 2026 (Plantilla 57)

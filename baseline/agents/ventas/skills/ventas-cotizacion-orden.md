@@ -3,7 +3,7 @@ name: ventas-cotizacion-orden
 description: "De cotización a orden de venta, calendario de cobros y registro de cobros."
 scope: baseline
 agent: ventas
-version: v0.2.0
+version: v0.3.0
 process_key: extension.ventas_cotizacion
 catalog_area: extension
 sources:
@@ -19,7 +19,7 @@ De cotización a orden de venta, calendario de cobros y registro de cobros.
 
 1. Crear la cotización (`crm.quotes`, `crm.quote_lines`; versiones con `crm.new_quote_version`). Un descuento pide aprobación `crm_quote_discount`.
 2. Al aceptarse, crear la orden de venta (`crm.create_sales_order`) y su calendario de cobros (`crm.build_payment_schedule`).
-3. Registrar cada cobro (`crm.record_customer_payment`) y contabilizarlo (`crm.post_customer_payment`).
+3. Registrar cada cobro (`crm.record_customer_payment`), contabilizarlo (`crm.post_customer_payment`) y dar seguimiento a la antigüedad de saldos de cuentas por cobrar (Plantillas 55 y 70 del Kit Contable GT), coordinando cobros vencidos con `finanzas-contabilidad`.
 
 ## Pendientes
 
