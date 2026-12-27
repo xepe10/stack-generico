@@ -11,7 +11,7 @@ Línea base **genérica** y versionada del stack de agentes para bares y restaur
 
 ## Enfoque por objetivos de negocio
 
-El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 14 procesos: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
+El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 15 procesos operativos y una capacidad transversal de trazabilidad centralizada: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
 
 Al instanciar un cliente, el proveedor del stack le **aprovisiona una base de datos dedicada** y configura la conexión y el acceso de sus agentes, además de las conexiones con los sistemas externos del cliente. El modelo de esa base se guía por los objetivos de negocio; el esquema ERP de `baseline/schema/` sirve como punto de partida adaptable.
 
@@ -111,7 +111,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 | MEM | Memoria del CEO (visión, Opción A, decisiones del 7/12 y 8/12). |
 | PERFIL-<bot> / CONV-<bot> | Perfiles y conversaciones de los bots del cliente de referencia; el detalle está en el repo de ese cliente. |
 | ESQ | Esquema ERP: migraciones erp_01 a erp_21 (`baseline/schema/`). |
-| Instrucción del dueño del 26/12/2026 | Enfoque por objetivos de negocio, aprovisionamiento de base de datos dedicada, Evolution API central aislado por cliente y los 14 procesos de [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md). |
+| Instrucción del dueño del 26/12/2026 | Enfoque por objetivos de negocio, aprovisionamiento de base de datos dedicada, Evolution API central aislado por cliente y los procesos de [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md). |
 | Instrucción del dueño del 8/12/2026 | Pedido de separar skills genéricos y de cliente, definir los flujos entre agentes y la plantilla del CEO. |
 
 ## Lo que este repo no tiene

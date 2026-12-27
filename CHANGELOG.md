@@ -4,6 +4,7 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Reestructuración de los requerimientos de negocio en **15 procesos operativos y 1 capacidad transversal**: se separan Compras y recepción (RN-04) y Cuentas por pagar (RN-05), así como Conciliación bancaria y tesorería (RN-12) y Control de facturación y cuentas por cobrar (RN-13); la trazabilidad centralizada pasa a ser CT-01. La equivalencia con la numeración anterior está en la sección 4.2 del documento. Instrucción del dueño del 26/12/2026.
 - Entrega dual de información por chat y tablero web de reportería gráfica por cliente. Cada uno de los 14 procesos separa objetivo de negocio, indicadores (KPIs) y forma de entrega. Instrucción del dueño del 26/12/2026.
 - Arquitectura de instanciación: base de datos dedicada aprovisionada por el proveedor para cada cliente y Evolution API central con una instancia aislada por cliente y número de WhatsApp. Instrucción del dueño del 26/12/2026.
 - Documento [`docs/REQUERIMIENTOS_NEGOCIO.md`](docs/REQUERIMIENTOS_NEGOCIO.md): requerimientos de negocio para los 14 procesos acordados, centrados en objetivos, recaudación de información, canales y flujos. El esquema ERP sirve como punto de partida adaptable. Instrucción del dueño del 26/12/2026.
