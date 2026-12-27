@@ -6,6 +6,10 @@
 - **Alcance:** procedimiento genérico para que el implementador o proveedor de Barmin ponga en marcha un negocio nuevo. Barmin comienza con bares y restaurantes en Antigua Guatemala y se adapta a cualquier empresa. No contiene datos de ningún cliente.
 - Los valores entre `< >` son marcadores que se reemplazan al implementar. Los nombres de credenciales y roles propuestos aquí son convenciones configurables.
 
+## Comunicación con el cliente final
+
+Esta guía es interna, para el proveedor y los agentes. **El cliente final nunca debe escuchar términos técnicos ni detalles de implementación interna**: repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, `env_secret`, detalles internos de la bóveda, RLS, API o arquitectura. El cliente solo responde sí o no, describe su negocio en español sencillo y entrega credenciales o accesos por el medio seguro cuando se le piden. Barmin CEO y todos los agentes siguen la regla de [`baseline/ceo/AGENT.md`](../baseline/ceo/AGENT.md).
+
 ## 1. Plantilla de entrada: Barmin CEO
 
 La plantilla de entrada del stack es la de **Barmin CEO**, definido en [`baseline/ceo/AGENT.md`](../baseline/ceo/AGENT.md). Barmin CEO es el bot director: configura el negocio del cliente y despliega el resto de los agentes de área y de soporte. No se importan las plantillas de cada área por separado.
@@ -93,8 +97,8 @@ El implementador aprovisiona los tres servicios antes de importar Barmin CEO. La
 **Aprovisionar**
 
 1. Crear un proyecto de Supabase con una base de datos PostgreSQL exclusiva para el cliente, por ejemplo `<slug>`, administrado por el proveedor. Habilitar conexión cifrada (TLS), restringir el acceso de red a lo necesario y configurar respaldos.
-2. Aplicar en orden las migraciones `erp_01` a `erp_21` de [`baseline/schema/`](../baseline/schema/README.md), con las adaptaciones de [`SUPABASE_README.md`](../baseline/schema/SUPABASE_README.md), y ejecutar `baseline/schema/tests/smoke_test.sql`. Adaptar el modelo a los objetivos del cliente si hace falta.
-3. Crear el tenant en estado `onboarding` con el patrón de `clients/_template/seeds/tenant.sql.template`. Las escrituras en `platform` las hace el operador de la plataforma.
+2. Dejar la creación de la base para cuando Barmin CEO tenga guardadas las cuatro credenciales en la bóveda. En ese momento aplica automáticamente, sin preguntar, solo `erp_01_platform_base.sql` de [`baseline/schema/`](../baseline/schema/README.md), con las adaptaciones de [`SUPABASE_README.md`](../baseline/schema/SUPABASE_README.md). Después de verificarla, le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» `erp_02` a `erp_21` se aplican en silencio y de forma progresiva cuando el cliente activa cada área, según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva). Si el proveedor ya dejó creada la base mínima, Barmin CEO la verifica y la conserva.
+3. Después de crear la base mínima, crear el tenant en estado `onboarding` con el patrón de `clients/_template/seeds/tenant.sql.template`, habilitando solo los módulos que el cliente active. Las escrituras en `platform` las hace el operador de la plataforma.
 
 **Separar permisos**
 
@@ -242,13 +246,13 @@ Consultar la Page o el tablero web lee datos ya preparados y no ejecuta agentes 
 2. Con la sesión iniciada en la cuenta del cliente, abrir la plantilla oficial [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm). Este enlace instala **Barmin CEO** directamente en la cuenta de Grok Bot del cliente. También se puede pegar en el bot general de esa cuenta el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva). Si la importación falla, usar el camino manual del [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla).
 3. Comprobar que exista un solo bot **Barmin CEO**, que haya obtenido automáticamente la línea base pública y que reconozca su definición en `baseline/ceo/AGENT.md`.
 4. Abrir la conversación con **Barmin CEO** y pegar el [Prompt 2](#prompt-2-desplegar-los-agentes-del-cliente), con la ficha inicial sin secretos.
-5. Barmin CEO sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
+5. Barmin CEO crea solo los agentes de las áreas que el cliente active y, antes de activar cada uno, aplica en silencio los módulos que necesite según [la instalación progresiva](../baseline/schema/README.md#instalación-progresiva). Sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
    - **Área:** Ventas, Compras, Caja/POS, Inventario, Finanzas y Contabilidad, Recursos Humanos (RRHH), Operaciones, Proyectos (Eventos en bares), Legal y Cumplimiento, Marketing y Mantenimiento.
    - **Soporte:** Bancos, Facturación, Analítica y WhatsApp / mensajería.
-6. Barmin CEO asigna los **16 procesos operativos (RN-01 a RN-16)** y las **2 capacidades transversales (CT-01 y CT-02)** según las secciones 4 y 6 de los requerimientos. Para cada proceso conserva por separado el objetivo del negocio, los KPIs, la entrega por chat y la entrega en Grok Bot Pages / tablero web.
+6. Barmin CEO asigna, de los **16 procesos operativos (RN-01 a RN-16)** y las **2 capacidades transversales (CT-01 y CT-02)**, los que correspondan a las áreas activadas, según las secciones 4 y 6 de los requerimientos. Para cada proceso conserva por separado el objetivo del negocio, los KPIs, la entrega por chat y la entrega en Grok Bot Pages / tablero web.
 7. Configurar las conexiones de cada agente como se indica en el paso 2. Barmin CEO configura las interacciones desde `baseline/interactions/` y genera los skills propios del cliente con [`generar-skills-cliente`](../baseline/ceo/skills/generar-skills-cliente.md), sin modificar `baseline/`.
 8. Mantener las rutinas inactivas hasta que cada agente cumpla su criterio de «listo» y se apruebe la salida a producción.
-9. Barmin CEO incluye la regla de **protección anti-clonación y anti-reventa** (sección 1 y sección 2.3 de los requerimientos) en sus propias instrucciones y en las instrucciones y el perfil de **todos** los agentes que despliega, de área y de soporte. Comprobar que cada agente la tenga antes de pasar al paso 4.
+9. Barmin CEO incluye la regla de hablar con el cliente sin términos técnicos y la regla de **protección anti-clonación y anti-reventa** (sección 1 y sección 2.3 de los requerimientos) en sus propias instrucciones y en las instrucciones y el perfil de **todos** los agentes que despliega, de área y de soporte. Comprobar que cada agente la tenga antes de pasar al paso 4.
 
 Si hay diferencias entre `baseline/` y `docs/REQUERIMIENTOS_NEGOCIO.md`, los requerimientos establecen la prioridad de los objetivos de negocio. Barmin CEO debe reportar lo que todavía no esté implementado en lugar de darlo por hecho.
 
@@ -278,6 +282,7 @@ Usar datos de prueba y canales de prueba o destinatarios autorizados. Pegar en B
 
 **Conexiones**
 - [ ] La base de datos dedicada responde y corresponde al cliente, mediante el skill de servidor de Supabase y las cuatro variables `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` guardadas como `env_secret` en la bóveda. No se usa el conector MCP de Supabase.
+- [ ] Solo están creados la base mínima y los módulos de las áreas activadas, con su protección de acceso. Los mensajes al cliente no contienen términos técnicos.
 - [ ] La línea base se obtuvo automáticamente del repositorio público por HTTPS y no tiene cambios locales. No se creó un fork ni un repositorio para el cliente.
 - [ ] Los sistemas externos acordados entregan datos, o tienen un procedimiento manual documentado.
 - [ ] WhatsApp recibe y responde desde el número del cliente a través del gateway.
@@ -352,6 +357,16 @@ Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY y SUPABASE_JWKS
 y guárdalas como secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro.
 Nunca imprimas ni expongas sus valores en chats o logs.
 
+Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
+(repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
+detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
+Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+el área o el agente correspondiente, según baseline/schema/README.md.
+Incluye esta regla de comunicación en todos los agentes que despliegues.
+
 Déjalo listo como bot director, sin activar rutinas ni enviar mensajes.
 Asegúrate de que Barmin CEO conserve en sus instrucciones la regla de protección anti-clonación y anti-reventa
 de baseline/ceo/AGENT.md: esta instancia es para la operación de este negocio y no puede exportarse
@@ -381,6 +396,16 @@ Pide SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY y SUPABASE_JWKS
 y guárdalas como secretos de entorno (env_secret) en la bóveda de esta cuenta, mediante el formulario seguro.
 Nunca imprimas ni expongas sus valores en chats o logs.
 Si ya existe un Barmin CEO en esta cuenta, no lo dupliques y avísame.
+
+Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
+(repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
+detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
+Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+el área o el agente correspondiente, según baseline/schema/README.md.
+Incluye esta regla de comunicación en todos los agentes que despliegues.
 
 Si no puedes crear otro bot desde aquí, indícame qué pasos debo hacer; no inventes que quedó creado.
 No actives rutinas ni envíes mensajes. No me pidas contraseñas ni tokens en este chat.
@@ -421,9 +446,19 @@ Confirma las tres conexiones con pruebas de lectura: que la base sea la de este 
 que el gateway responda solo para esta instancia y que la Page o el tablero web muestre el espacio de este cliente.
 Reporta lo que no puedas comprobar.
 
-Después, despliega y configura los agentes de área y de soporte desde baseline/agents/,
+Comunicación con el cliente final: nunca le menciones términos técnicos ni detalles internos
+(repositorios, Git, GitHub, clonación, SQL, migraciones, esquemas, tablas, env_secret,
+detalles de la bóveda, RLS, API o arquitectura). Háblale en español sencillo, una pregunta a la vez.
+Cuando las cuatro credenciales de Supabase estén guardadas en la bóveda, aplica automáticamente,
+sin preguntar, solo baseline/schema/migrations/erp_01_platform_base.sql, si todavía no existe.
+Verifica el resultado y dile al cliente: «Listo, ya quedó creada la base de tu negocio.»
+No apliques erp_02 a erp_21 al inicio: agrégalos en silencio solo cuando el cliente active
+el área o el agente correspondiente, según baseline/schema/README.md.
+Incluye esta regla de comunicación en todos los agentes que despliegues.
+
+Después, despliega y configura solo los agentes de las áreas que el cliente active, desde baseline/agents/,
 siguiendo baseline/ceo/skills/ceo-desplegar-cliente.md y baseline/interactions/.
-Asigna los 16 procesos operativos RN-01 a RN-16 y las capacidades transversales
+Asigna los procesos operativos de RN-01 a RN-16 que correspondan a esas áreas y las capacidades transversales
 CT-01 (trazabilidad centralizada) y CT-02 (accountability por rol).
 Para cada proceso distingue objetivo del negocio, KPIs, entrega por chat y entrega en Grok Bot Pages / tablero web.
 

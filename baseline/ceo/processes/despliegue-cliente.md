@@ -18,10 +18,10 @@ Contrato de servicio y de tratamiento de datos firmado con un cliente nuevo.
 ## Pasos
 
 1. Preparar la cuenta dedicada de Grok Bot del cliente desde las plantillas exportables (Opción A), con bóveda propia [GUIA 1.2]. Barmin CEO sigue `getting-started`: obtiene automáticamente la línea base pública por HTTPS y conecta Supabase mediante el skill de servidor de Supabase con las cuatro variables guardadas en la bóveda.
-2. Fuente de datos: base dedicada de Supabase del cliente con erp_01 a erp_21 y prueba de humo [GUIA 1.3].
+2. Fuente de datos: base dedicada de Supabase del cliente. Al guardar las credenciales, Barmin CEO crea automáticamente solo `erp_01_platform_base.sql` y verifica el resultado. Los módulos `erp_02` a `erp_21` se agregan en silencio cuando el cliente activa cada área, según [la instalación progresiva](../../schema/README.md#instalación-progresiva).
 3. Alta del tenant (`onboarding`) y módulos (RF-36) [GUIA 1.4].
 4. Seeds de Guatemala en orden: tasas, ejercicio, conceptos de planilla, tipos de ausencia, reglas del CRM [GUIA 1.5].
-5. Aprovisionar cada agente en `platform.tenant_agents`, sin rutinas activas hasta su criterio de «listo» (RF-37) [GUIA 1.6].
+5. Aprovisionar en `platform.tenant_agents` cada agente que el cliente active, después de aplicar en silencio los módulos que necesite, sin rutinas activas hasta su criterio de «listo» (RF-37) [GUIA 1.6].
 6. Onboarding interactivo de 19 pasos (`onboarding-19-pasos.md`).
 7. Asignar tablas por agente y registrar la matriz del cliente (RF-38).
 8. Configurar interacciones desde `baseline/interactions/` (RF-39).

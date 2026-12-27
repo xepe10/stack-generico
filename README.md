@@ -20,7 +20,10 @@ Barmin CEO sigue el skill [`getting-started`](baseline/ceo/skills/getting-starte
 
 1. Obtiene automáticamente la línea base pública con `git clone https://github.com/xepe10/stack-generico.git`, o con `git pull --ff-only` si ya la tiene. No se pide conectar GitHub ni crear un repositorio para el cliente.
 2. Conecta Supabase mediante el **skill de servidor de Supabase**, sin el conector MCP de Supabase. Pide al usuario `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` y las guarda como secretos de entorno (`env_secret`) en la bóveda de la cuenta del cliente. Sus valores nunca se imprimen ni se exponen en chats o logs.
-3. Guarda las personalizaciones y los skills del cliente en su propia cuenta de Grok Bot y los respalda en su Supabase, sin modificar `stack-generico`.
+3. En cuanto esas credenciales están guardadas, crea automáticamente, sin preguntar, solo la base mínima de `erp_01_platform_base.sql` y le dice al cliente: «Listo, ya quedó creada la base de tu negocio.» Los demás módulos se agregan en silencio cuando el cliente activa cada área ([instalación progresiva](baseline/schema/README.md#instalación-progresiva)).
+4. Guarda las personalizaciones y los skills del cliente en su propia cuenta de Grok Bot y los respalda en su Supabase, sin modificar `stack-generico`.
+
+**Comunicación con el cliente final:** Barmin CEO y todos los agentes le hablan siempre en español sencillo, sin términos técnicos ni detalles internos. El cliente solo responde sí o no, describe su negocio y entrega los accesos que se le pidan por el medio seguro. Ver la regla en [`baseline/ceo/AGENT.md`](baseline/ceo/AGENT.md).
 
 ## Enfoque por objetivos de negocio
 

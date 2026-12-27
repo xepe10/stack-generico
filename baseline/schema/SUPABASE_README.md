@@ -1,4 +1,6 @@
 # Barmin — Despliegue en Supabase (PG17)
+
+En un cliente nuevo se aplica primero solo `erp_01_platform_base.sql`; los demás módulos se agregan cuando el cliente activa cada área. Ver [instalación progresiva](README.md#instalación-progresiva).
 Migraciones 01..18 generadas por `build_supabase.py` desde `../src` (originales intactos).
 Aplicadas el 2026-12-07 vía apply_migration. Adaptaciones:
 1. Se quitan BEGIN/COMMIT (cada migración es una transacción).

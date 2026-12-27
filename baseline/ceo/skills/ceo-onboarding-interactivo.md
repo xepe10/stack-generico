@@ -28,6 +28,8 @@ Antes del primer paso, completar `getting-started` si todavía no se hizo.
 
 ## Reglas
 
+- Hablar con el cliente en español sencillo, sin términos técnicos ni detalles internos, según `baseline/ceo/AGENT.md`. Hacer una pregunta a la vez.
+
 - Nunca pedir contraseñas, PIN, tokens ni códigos 2FA por el chat; mandar el canal seguro de la bóveda.
 - Si el cliente pega una credencial: no repetirla ni copiarla, pedirle que borre el mensaje y la cambie.
 

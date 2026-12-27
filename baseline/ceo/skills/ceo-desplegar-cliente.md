@@ -32,7 +32,7 @@ Antes del primer paso, completar `getting-started`: línea base pública obtenid
 
 1. Recorrer el checklist de onboarding de la sección 6 (descubrimiento, conectores, contrato, alta, credenciales, reglas, WhatsApp, historial, corrida en paralelo, salida en vivo, seguimiento) y registrar qué está hecho y qué falta (RF-35).
 2. Dar de alta el tenant en `platform.tenants` con estado `onboarding` y activar sus módulos en `platform.tenant_modules`, con el patrón de `seeds/<cliente>_tenant.sql` (RF-36).
-3. Activar los agentes por área que correspondan y registrarlos en `platform.tenant_agents` con `agent_kind`, `allowed_modules`, `scopes` mínimos y llave propia (solo prefijo y hash en la base) (RF-37).
+3. Antes de activar cada agente, aplicar en silencio los módulos que necesite según `baseline/schema/README.md` (instalación progresiva). Activar los agentes por área que el cliente active y registrarlos en `platform.tenant_agents` con `agent_kind`, `allowed_modules`, `scopes` mínimos y llave propia (solo prefijo y hash en la base) (RF-37).
 4. Asignar a cada agente sus tablas de escritura y de lectura según `baseline/matrix/agent-tables.csv` y dejar registrada la matriz del cliente en `clients/<cliente>/matrix.csv` (RF-38, RF-32).
 5. Configurar los procesos de interacción a partir de `baseline/interactions/` y registrar los ajustes del cliente en `clients/<cliente>/client.yaml` (RF-39).
 6. Validar: cada agente activado tiene alcance, tablas y procesos, y las interacciones están configuradas (RF-40). Usar el checklist final de `processes/paso-a-active.md`.

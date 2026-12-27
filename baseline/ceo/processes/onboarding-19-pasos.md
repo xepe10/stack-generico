@@ -16,6 +16,8 @@ Tenant dado de alta y canal de WhatsApp disponible.
 
 ## Pasos
 
+Todas las preguntas al cliente se hacen en español sencillo, sin términos técnicos, según `baseline/ceo/AGENT.md`. Si una pregunta de abajo menciona algo técnico, reformularla antes de enviarla.
+
 Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting-started.md): obtiene automáticamente la línea base pública por HTTPS, sin conectar GitHub, y conecta Supabase mediante el skill de servidor de Supabase.
 
 1. Seguir los pasos de la tabla de abajo, en orden.
@@ -49,7 +51,7 @@ Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting
 
 | Elemento | Detalle |
 |---|---|
-| Qué pregunta el CEO | «Buen día, soy el asistente que va a configurar su sistema. Primero: ¿ya tiene una base de datos propia (por ejemplo Supabase) que quiera usar, o prefiere que la administremos nosotros?» |
+| Qué pregunta el CEO | No hacer preguntas técnicas. Si la base ya fue creada en `getting-started`, continuar con el siguiente paso. Si falta algún acceso, pedirlo en lenguaje sencillo mediante el formulario seguro. |
 | Formato que acepta | Respuesta libre. Si las variables todavía no están guardadas, pedir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` y `SUPABASE_JWKS_URL` mediante el formulario seguro de la bóveda y guardarlas como `env_secret`. Usar el skill de servidor de Supabase, no el conector MCP de Supabase. Nunca pedir estos valores por WhatsApp ni mostrarlos en chats o logs. |
 | Si no lo tiene | Caso normal: se usa la base dedicada de Supabase del cliente, administrada por el proveedor. |
 | Agente que desbloquea | Ninguno todavía; habilita el alta del tenant y todo lo demás. |
@@ -148,7 +150,7 @@ Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting
 
 | Elemento | Detalle |
 |---|---|
-| Qué pregunta el CEO | «¿Qué sistema de punto de venta usa? ¿Permite exportar los cierres o las ventas (Excel, CSV) o tiene API? ¿Cómo le reporta hoy el personal el cierre de caja? ¿Qué formas de pago acepta (efectivo, tarjeta, transferencia, otras) y con qué procesador de tarjetas?» |
+| Qué pregunta el CEO | «¿Qué sistema de punto de venta usa? ¿Puede descargar de ahí el reporte de ventas del día? ¿Cómo le reporta hoy el personal el cierre de caja? ¿Qué formas de pago acepta (efectivo, tarjeta, transferencia, otras) y con qué procesador de tarjetas?» |
 | Formato que acepta | Por orden de preferencia: API, exportación programada, archivo de cierre o foto por WhatsApp (4.c). |
 | Si no lo tiene | Si el POS no tiene conector, se usa la importación por archivo o foto como alternativa universal (sección 9); un conector nuevo se cotiza en el setup **[por definir]**. |
 | Agente que desbloquea | Caja/POS (operación). |
@@ -157,7 +159,7 @@ Antes de los 19 pasos, Barmin CEO completa [`getting-started`](../skills/getting
 
 | Elemento | Detalle |
 |---|---|
-| Qué pregunta el CEO | «¿Con qué certificador FEL emite sus facturas? ¿El certificador le da acceso por API o descarga? Para empezar, envíeme los DTE emitidos y recibidos del último mes (XML o PDF).» |
+| Qué pregunta el CEO | «¿Con qué certificador FEL emite sus facturas? ¿Cómo obtiene normalmente sus facturas? Para empezar, envíeme las facturas emitidas y recibidas del último mes.» |
 | Formato que acepta | API del certificador; descarga del portal de la SAT con intervención humana; XML o PDF de los DTE (4.c). |
 | Si no lo tiene | Carga manual de XML; el acceso al portal de la SAT sigue el flujo de 2FA **[por definir]** (decisión 14). La plataforma no emite DTE (3.3; alcance en decisión 11). |
 | Agente que desbloquea | Facturación. |
