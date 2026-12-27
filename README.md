@@ -10,6 +10,7 @@ Este repositorio, [`xepe10/stack-generico`](https://github.com/xepe10/stack-gene
 - **Responsable:** @xepe10 (responsable de la línea base)
 - **Idioma:** español (es-GT)
 - **Agente exportable:** **Barmin CEO**, definido en `baseline/ceo/`. Es el agente que se despliega en cada cliente nuevo; solo el proveedor o implementador exporta la plantilla oficial desde su cuenta maestra interna de origen. Ver la [Guía para implementadores](docs/GUIA_IMPLEMENTADORES.md#1-plantilla-de-entrada-barmin-ceo).
+- **Plantilla oficial de instalación de Barmin CEO:** [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm). Este enlace instala Barmin CEO directamente en la cuenta de Grok Bot del cliente.
 - **Base:** Requerimientos v1.9 (se cita por sección: 4.k, 4.l, Anexo A; el documento completo está en el repo privado del operador, no aquí), Guía de despliegue del CEO v0.1, esquema ERP erp_01 a erp_21.
 - **Regla de oro:** nada se inventa. Cada skill y proceso cita su fuente; lo que no tiene respaldo dice `PENDIENTE:` o «propuesta».
 

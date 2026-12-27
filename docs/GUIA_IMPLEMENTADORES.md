@@ -15,10 +15,10 @@ La plantilla de entrada del stack es la de **Barmin CEO**, definido en [`baselin
 | Elemento | Valor |
 |---|---|
 | Bot de entrada | Barmin CEO, slug técnico `ceo` |
-| URL de la plantilla de bot | `<URL_PLANTILLA_BARMIN_CEO>` |
+| URL de la plantilla oficial de Barmin CEO | [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm) |
 | Repositorio de la línea base | https://github.com/xepe10/stack-generico |
 
-**Estado:** PENDIENTE: este repositorio todavía no registra una URL publicada de la plantilla de Barmin CEO. La URL del repositorio de GitHub **no** es la URL de la plantilla del bot.
+**Estado:** publicada. El enlace oficial instala **Barmin CEO** directamente en la cuenta de Grok Bot del cliente. La URL del repositorio de GitHub **no** es la URL de la plantilla del bot.
 
 ### 1.1 Cómo generar la URL de la plantilla
 
@@ -35,8 +35,9 @@ Lo hace **solo el proveedor o implementador**, desde su cuenta maestra interna d
 5. Publicar la plantilla y copiar la URL que genera Grok Bot. Probar la importación en una cuenta de prueba.
 6. Registrar la URL:
    - en la tabla de la sección 1 de este documento;
+   - en `README.md`, en la sección 1.3 y en el paso 3 de este documento;
    - en el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva);
-   - en cualquier otra aparición de `<URL_PLANTILLA_BARMIN_CEO>` (buscar ese texto en todo el repositorio).
+   - en cualquier otra aparición de la URL anterior (buscarla en todo el repositorio).
 
    Agregar la entrada correspondiente en [`CHANGELOG.md`](../CHANGELOG.md), ejecutar `python3 tools/check_generico.py` y subir el cambio.
 
@@ -44,9 +45,11 @@ Lo hace **solo el proveedor o implementador**, desde su cuenta maestra interna d
 
 Cuando cambie la línea base de Barmin CEO, el responsable actualiza el Barmin CEO genérico y vuelve a exportar la plantilla con las mismas revisiones. Si Grok Bot entrega una URL nueva, se reemplaza en los mismos lugares y se registra en `CHANGELOG.md`. No se debe suponer que los clientes ya importados reciben automáticamente la nueva plantilla: cada cliente usa la versión fijada en su `stack.lock.yaml`, y sus cambios siguen [`liberacion-de-version.md`](../baseline/ceo/processes/liberacion-de-version.md).
 
-### 1.3 Camino alternativo sin URL publicada
+### 1.3 Instalación en la cuenta del cliente y camino alternativo
 
-Mientras la plantilla no esté publicada, o si la importación falla, el bot general de la cuenta nueva puede crear Barmin CEO leyendo directamente `stack-generico`, con el [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla). En ambos caminos se continúa con el Prompt 2.
+Abrir el enlace de la plantilla oficial, [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm), con la sesión iniciada en la **cuenta de Grok Bot del cliente**. Este enlace instala **Barmin CEO** directamente en esa cuenta. También se puede usar el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva).
+
+Si la importación falla o el enlace no está disponible, el bot general de la cuenta nueva puede crear Barmin CEO manualmente leyendo directamente `stack-generico`, con el [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla). En ambos caminos se continúa con el Prompt 2.
 
 ## 2. Flujo paso a paso
 
@@ -229,7 +232,7 @@ Consultar la Page o el tablero web lee datos ya preparados y no ejecuta agentes 
 ### Paso 3 — Importar Barmin CEO y desplegar el resto de los agentes
 
 1. Entrar a la **cuenta nueva de Grok Bot del cliente**.
-2. En el bot general de esa cuenta, pegar el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva) con la URL de la plantilla. También se puede abrir esa URL con la sesión iniciada en la cuenta del cliente. Si no hay URL publicada, usar el [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla).
+2. Con la sesión iniciada en la cuenta del cliente, abrir la plantilla oficial [https://x.ai/bot/SMdSvHdOSc7N9k9VskABm](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm). Este enlace instala **Barmin CEO** directamente en la cuenta de Grok Bot del cliente. También se puede pegar en el bot general de esa cuenta el [Prompt 1](#prompt-1-importar-barmin-ceo-en-la-cuenta-nueva). Si la importación falla, usar el camino manual del [Prompt 1B](#prompt-1b-crear-barmin-ceo-sin-url-de-plantilla).
 3. Comprobar que exista un solo bot **Barmin CEO** y que reconozca su definición en `baseline/ceo/AGENT.md`.
 4. Abrir la conversación con **Barmin CEO** y pegar el [Prompt 2](#prompt-2-desplegar-los-agentes-del-cliente), con la ficha inicial sin secretos.
 5. Barmin CEO sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
@@ -324,7 +327,7 @@ Reemplazar los marcadores antes de enviar cada prompt. No incluir contraseñas n
 
 ```text
 Quiero importar en esta cuenta la plantilla del bot Barmin CEO desde esta URL:
-<URL_PLANTILLA_BARMIN_CEO>
+https://x.ai/bot/SMdSvHdOSc7N9k9VskABm
 
 Barmin CEO será el bot director de este negocio y se encargará de desplegar los demás agentes del stack.
 Si ya existe un Barmin CEO en esta cuenta, no lo dupliques y avísame.
@@ -344,7 +347,7 @@ Avísame cuando pueda continuar en la conversación con Barmin CEO.
 
 ### Prompt 1B Crear Barmin CEO sin URL de plantilla
 
-**Dónde:** bot general de la cuenta nueva, solo si no hay URL de plantilla publicada o la importación no funciona.
+**Dónde:** bot general de la cuenta nueva, solo como alternativa manual si la importación de la [plantilla oficial](https://x.ai/bot/SMdSvHdOSc7N9k9VskABm) no funciona o el enlace no está disponible. Ese enlace instala Barmin CEO directamente en la cuenta de Grok Bot del cliente.
 
 ```text
 Quiero crear en esta cuenta el bot director Barmin CEO directamente desde el repositorio
