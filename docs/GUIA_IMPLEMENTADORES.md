@@ -1,0 +1,457 @@
+# Guía para implementadores: instanciar un cliente nuevo
+
+- **Fecha:** 26 de diciembre de 2026
+- **Fuente:** instrucción del dueño del producto del 26/12/2026; [Requerimientos de negocio](REQUERIMIENTOS_NEGOCIO.md); definiciones de `baseline/`.
+- **Alcance:** procedimiento genérico para que el implementador o proveedor del stack ponga en marcha un bar o restaurante nuevo. No contiene datos de ningún cliente.
+- Los valores entre `< >` son marcadores que se reemplazan al implementar. Los nombres de credenciales y roles propuestos aquí son convenciones configurables.
+
+## 1. Plantilla de entrada: GenCeo
+
+La plantilla de entrada del stack es la de **GenCeo (CEO Genérico)**, definido en [`baseline/ceo/AGENT.md`](../baseline/ceo/AGENT.md). GenCeo es el bot director: configura el negocio del cliente y despliega el resto de los agentes de área y de soporte. No se importan las plantillas de cada área por separado.
+
+| Elemento | Valor |
+|---|---|
+| Bot de entrada | GenCeo (CEO Genérico), slug técnico `ceo` |
+| URL de la plantilla de bot | `<URL_PLANTILLA_GENCEO>` |
+| Repositorio de la línea base | https://github.com/xepe10/stack-generico |
+
+**Estado:** PENDIENTE: este repositorio todavía no registra una URL publicada de la plantilla de GenCeo. La URL del repositorio de GitHub **no** es la URL de la plantilla del bot.
+
+### 1.1 Cómo generar la URL de la plantilla
+
+Lo hace el responsable de la línea base, una vez, desde un bot **GenCeo genérico**:
+
+1. Preparar GenCeo a partir de `baseline/ceo/` y de la versión de `stack-generico` que se va a distribuir. Usar el GenCeo genérico, nunca el GenCeo ya configurado en la cuenta de un cliente.
+2. Pedirle a ese GenCeo, en Grok Bot: «Exportate como plantilla pública de Grok Bot para que una cuenta nueva pueda importarte como bot director del stack».
+3. Incluir en la plantilla:
+   - el skill **`getting-started`**, que inicia la primera conversación: presenta a GenCeo, pide una por una las respuestas iniciales (negocio, repositorio del cliente, conexiones y forma de trabajar del equipo) y luego lee la línea base;
+   - los skills de despliegue, onboarding y validación de `baseline/ceo/skills/`, o la instrucción de leerlos desde el repositorio;
+   - solo memorias genéricas sobre la función de GenCeo y el stack;
+   - los conectores genéricos que necesite, sin cuentas ni credenciales.
+4. Antes de publicar, revisar la tarjeta de revisión de Grok Bot. La plantilla es pública: no debe contener secretos, tokens, conectores autenticados, nombres de personas, datos ni memorias de clientes, ni rutinas activas de un cliente.
+5. Publicar la plantilla y copiar la URL que genera Grok Bot. Probar la importación en una cuenta de prueba.
+6. Registrar la URL:
+   - en la tabla de la sección 1 de este documento;
+   - en el [Prompt 1](#prompt-1-importar-genceo-en-la-cuenta-nueva);
+   - en cualquier otra aparición de `<URL_PLANTILLA_GENCEO>` (buscar ese texto en todo el repositorio).
+
+   Agregar la entrada correspondiente en [`CHANGELOG.md`](../CHANGELOG.md), ejecutar `python3 tools/check_generico.py` y subir el cambio.
+
+### 1.2 Cómo actualizar la plantilla
+
+Cuando cambie la línea base de GenCeo, el responsable actualiza el GenCeo genérico y vuelve a exportar la plantilla con las mismas revisiones. Si Grok Bot entrega una URL nueva, se reemplaza en los mismos lugares y se registra en `CHANGELOG.md`. No se debe suponer que los clientes ya importados reciben automáticamente la nueva plantilla: cada cliente usa la versión fijada en su `stack.lock.yaml`, y sus cambios siguen [`liberacion-de-version.md`](../baseline/ceo/processes/liberacion-de-version.md).
+
+### 1.3 Camino alternativo sin URL publicada
+
+Mientras la plantilla no esté publicada, o si la importación falla, el bot general de la cuenta nueva puede crear GenCeo leyendo directamente `stack-generico`, con el [Prompt 1B](#prompt-1b-crear-genceo-sin-url-de-plantilla). En ambos caminos se continúa con el Prompt 2.
+
+## 2. Flujo paso a paso
+
+| Paso | Quién lo hace | Prompt |
+|---|---|---|
+| 1. Preparar la cuenta y la ficha del cliente | Implementador con el cliente | — |
+| 2. Aprovisionar y conectar base de datos, Evolution API y Apache Superset | Implementador o proveedor | — |
+| 3. Importar GenCeo y desplegar los agentes | Bot general y luego GenCeo | 1 o 1B, y 2 |
+| 4. Configurar negocio, roles y canales (CT-02) | GenCeo con el cliente | 3 |
+| 5. Probar y salir a producción | Implementador, GenCeo y dueño | 4 |
+
+### Paso 1 — Preparación de la cuenta y ficha del cliente
+
+1. Crear o recibir una **cuenta dedicada de Grok Bot del cliente**, con su propio Vault (bóveda) y sus propios conectores. Todos los agentes de ese cliente viven en esa cuenta.
+2. Definir un identificador `<slug>` para el cliente. Crear su repositorio privado `stack-<slug>` siguiendo [`clients/_template/README.md`](../clients/_template/README.md): copiar la plantilla como `clients/<slug>/` y llevar a la raíz `stack.lock.yaml`, `SKILLS_INDEX.txt`, las herramientas de validación y el flujo de CI.
+3. Fijar en `stack.lock.yaml` la versión de la línea base. Comprobar que esa versión incluya esta guía, los 16 procesos operativos y las 2 capacidades transversales. Si todavía no hay un tag que los incluya, publicar primero la versión correspondiente según `liberacion-de-version.md`.
+4. Dar a la cuenta del cliente acceso de lectura a `xepe10/stack-generico` y acceso a su propio `stack-<slug>`. No darle acceso a repositorios de otros clientes.
+5. Completar una ficha inicial, que GenCeo guardará en el repositorio privado del cliente (`clients/<slug>/client.yaml` y notas del cliente), según la sección 2.2 de los requerimientos:
+
+| Campo | Qué registrar |
+|---|---|
+| Negocio | Nombre, `<slug>`, zona horaria, hora de corte del día de negocio, moneda y dueño responsable |
+| Operación | Líneas de negocio y sucursales |
+| Sistemas externos | POS, inventario, bancos, facturación electrónica, contabilidad, hojas de cálculo y otros; método de acceso de cada uno |
+| Procesos | Procesos de RN-01 a RN-16 que se activarán y en qué orden |
+| Roles | Roles existentes, responsables y aprobadores (se detalla en el paso 4) |
+| Canales | Canales deseados, grupos de WhatsApp y canales privados |
+| Conexiones | Referencias no secretas a la base de datos, al gateway y la instancia de WhatsApp, y a Superset |
+
+Lo que el cliente no haya definido queda como `PENDIENTE`.
+
+6. Guardar cada secreto directamente en el **Vault de la cuenta del cliente**. Las credenciales administrativas del proveedor (administrador de bases de datos, clave global de Evolution API y administrador de Superset) se quedan en el Vault del proveedor. Nunca pegar contraseñas, tokens ni códigos en chats, repositorios, memorias o logs; en la configuración solo se anotan referencias (`vault_ref`).
+
+### Paso 2 — Aprovisionamiento y conexión de la infraestructura
+
+El implementador aprovisiona los tres servicios antes de importar GenCeo. Las conexiones definitivas de cada agente se completan en la cuenta del cliente durante el paso 3, cuando esos agentes ya existen. La base de datos dedicada es la decisión vigente; prevalece sobre las menciones antiguas a una base compartida en los procesos de `baseline/ceo/`.
+
+#### 2.A Base de datos dedicada del cliente
+
+**Aprovisionar**
+
+1. Crear una base de datos PostgreSQL exclusiva para el cliente, por ejemplo `<slug>`, en el servidor administrado por el proveedor. Habilitar conexión cifrada (TLS), restringir el acceso de red a lo necesario y configurar respaldos.
+2. Aplicar en orden las migraciones `erp_01` a `erp_21` de [`baseline/schema/`](../baseline/schema/README.md), con las adaptaciones de [`SUPABASE_README.md`](../baseline/schema/SUPABASE_README.md) si se usa Supabase, y ejecutar `baseline/schema/tests/smoke_test.sql`. Adaptar el modelo a los objetivos del cliente si hace falta.
+3. Crear el tenant en estado `onboarding` con el patrón de `clients/_template/seeds/tenant.sql.template`. Las escrituras en `platform` las hace el operador de la plataforma.
+
+**Separar permisos**
+
+Usar [`baseline/matrix/agent-tables.csv`](../baseline/matrix/agent-tables.csv): la columna `dueno` indica quién escribe cada tabla y `lectores`, quién la lee. Propuesta de usuarios, con credenciales distintas:
+
+| Usuario propuesto | Permisos |
+|---|---|
+| `<slug>_<agente>`, uno por agente escritor | `SELECT`, `INSERT` y `UPDATE` solo en las tablas de su dominio, y `SELECT` en las que tiene permitido leer. No se entrega el usuario administrador. |
+| `<slug>_lectura` | Solo `SELECT` sobre las vistas o tablas que puede consultar Analítica u otros consumidores de lectura. |
+| `<slug>_superset` | Usuario exclusivo de Superset, solo `SELECT` sobre las vistas de reportería del cliente. Si hace falta separar información confidencial, crear usuarios de lectura adicionales para distintos conjuntos de vistas. |
+
+- Cada tabla o dominio tiene **un solo agente escritor**. Si otro agente detecta un error, pide la corrección al responsable. Analítica solo lee y reporta.
+- Revocar los permisos innecesarios de `PUBLIC`, conceder `USAGE` solo en los esquemas requeridos y conceder `SELECT` a los usuarios de lectura. No dar a estos usuarios permisos de superusuario, de creación de objetos ni de omisión de RLS.
+- Revisar las políticas RLS para que permitan únicamente lo previsto. Si se agregan tablas o vistas, asignar sus permisos de forma explícita.
+- Restringir `CONNECT` de cada base para que las credenciales de un cliente no abran la base de otro.
+
+**Conectar en la cuenta de Grok Bot del cliente**
+
+1. Guardar en el Vault del cliente una entrada por usuario, por ejemplo con el nombre `DB_<AGENTE>` o `DB_LECTURA`, con la cadena de conexión o la contraseña. Por ejemplo `DB_CAJA_POS`.
+2. En esa misma cuenta, configurar el conector o servidor API/MCP de base de datos que use el proveedor, apuntando a la base dedicada y usando esas entradas del Vault. No reutilizar conectores de la cuenta del proveedor ni de otro cliente.
+3. Asociar cada conexión con el agente correspondiente. Si el conector disponible usa una sola credencial para toda la cuenta, no usar con él una credencial administrativa: crear conexiones separadas por dominio o usar el servidor API/MCP con la llave del tenant y permisos por agente.
+4. Registrar en el repositorio privado del cliente el nombre de la base, los agentes y la referencia de Vault de cada uno, sin valores secretos.
+5. GenCeo verifica primero con una lectura. Después del despliegue, cada agente repite la verificación con su propia conexión.
+
+**Verificar la conexión**
+
+1. Con cada conexión, ejecutar una lectura y comprobar que responde la base del cliente:
+
+```sql
+SELECT current_database(), current_user;
+```
+
+2. Revisar los permisos efectivos, por ejemplo:
+
+```sql
+SELECT table_schema, table_name, privilege_type
+FROM information_schema.role_table_grants
+WHERE grantee = current_user
+ORDER BY table_schema, table_name, privilege_type;
+```
+
+   Esta consulta no muestra todos los permisos heredados ni las políticas RLS; complementar con pruebas controladas usando datos de prueba.
+
+3. Comprobar que un agente puede escribir un registro de prueba en su dominio y que la base rechaza una escritura en el dominio de otro agente.
+4. Comprobar que los usuarios de lectura y el de Superset no pueden insertar, actualizar ni borrar.
+5. Comprobar que ninguna credencial del cliente permite conectarse a la base de otro cliente o de prueba.
+
+Registrar solo el resultado de cada prueba. Identificar y retirar los datos de prueba al terminar, sin borrar datos reales.
+
+#### 2.B WhatsApp mediante Evolution API centralizado
+
+**Aprovisionar (administrador del proveedor)**
+
+1. En el **Evolution API central**, alojado en un servidor administrado, crear una instancia exclusiva para el número del cliente, por ejemplo `<slug>`, con un token propio.
+2. Exponer esa instancia únicamente mediante un **gateway HTTPS restrictivo**. El gateway identifica al cliente por una credencial única, distinta para cada instancia, y la traduce internamente al token de su instancia. El servidor de Evolution API no debe quedar accesible directamente para los clientes.
+3. Configurar el gateway con una lista de operaciones permitidas: consultar el estado de la propia instancia, enviar mensajes y las demás operaciones necesarias. Debe responder `403` a cualquier acceso a otra instancia, al listado general de instancias, a la creación o eliminación de instancias, al cierre de sesión (`logout`) y a los cambios de webhook. Sin credencial, o con una inválida o revocada, responde `401`.
+4. Conservar la clave global de Evolution API solo en el Vault del administrador. Ni el cliente ni sus agentes reciben esa clave ni el token interno de la instancia.
+5. Generar un secreto distinto para el **webhook** de esta instancia. El administrador configura en Evolution API la URL HTTPS receptora de la cuenta del cliente, con una cabecera secreta, por ejemplo `X-Webhook-Secret`. El receptor comprueba la cabecera y que el evento corresponda a la instancia del cliente; rechaza y registra, sin exponer su contenido, los eventos sin cabecera, con secreto incorrecto o de otra instancia. Si la URL receptora solo existe después de crear el agente WhatsApp, completar este punto en el paso 3 y repetir las pruebas antes de activar.
+6. Vincular el número del cliente: el administrador genera el código QR o de vinculación y el dueño lo completa desde su teléfono. No compartir ese código fuera de la sesión de vinculación.
+7. El cliente agrega su número a los grupos operativos necesarios: Caja, Inventario, Compras y proveedores, Operaciones / Personal, Reportes / Gerencia, Alertas y los canales privados que use. Ver [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md).
+
+**Conectar en la cuenta de Grok Bot del cliente**
+
+1. Guardar en el Vault del cliente la credencial del gateway, por ejemplo `EVOLUTION_GATEWAY_APIKEY`, y el secreto del webhook, por ejemplo `EVOLUTION_WEBHOOK_SECRET`.
+2. Entregar al agente WhatsApp, y a GenCeo como referencia, únicamente estos datos:
+
+| Dato | Dónde se configura |
+|---|---|
+| URL HTTPS del gateway | Configuración del agente WhatsApp y `sistemas.gateway_whatsapp` en `clients/<slug>/client.yaml` |
+| Nombre de la instancia | Ficha del cliente en su repositorio privado y configuración del agente WhatsApp |
+| Credencial aislada del gateway | Vault del cliente; en archivos, solo `vault_ref` |
+| Secreto del webhook | Vault del cliente y receptor del webhook |
+| Grupos y rutas | `whatsapp.grupos` y `whatsapp.rutas` en `client.yaml` |
+
+3. Hacer que el agente WhatsApp envíe la credencial desde el Vault en la cabecera que espere el gateway. No escribir la credencial en skills ni en memorias.
+
+**Validar el aislamiento**
+
+Hacer las pruebas negativas con dos instancias de prueba, A y B, o con la instancia del cliente contra una instancia de prueba. No intentar borrar ni cerrar la sesión de un cliente real.
+
+| Prueba | Resultado esperado |
+|---|---|
+| Credencial de A consulta el estado de A | `200` y estado conectado |
+| Solicitud sin credencial o con credencial inválida | `401` |
+| Credencial de A lee o envía un mensaje a B | `403` |
+| Credencial de B lee o envía un mensaje a A | `403` |
+| Credencial de A intenta crear, borrar, cerrar sesión o cambiar el webhook de una instancia de prueba | `403` |
+| Mensaje de prueba en un grupo autorizado | Llega solo al receptor del cliente y la respuesta sale desde su número |
+| Webhook sin cabecera, con secreto incorrecto o con otra instancia | Rechazado, sin procesar el mensaje |
+
+Si se revoca o rota la credencial del gateway, la anterior debe dejar de funcionar sin desvincular el número de WhatsApp.
+
+#### 2.C Apache Superset (tablero web de reportería gráfica)
+
+Apache Superset es el tablero web de reportería gráfica que usa esta guía. Cada cliente tiene su propio espacio; puede alojarse en un Superset compartido por la plataforma si se aplica el aislamiento siguiente.
+
+**Conectar Superset a la base de datos**
+
+1. Entrar a Superset con el usuario administrador del proveedor. Comprobar que esté instalado el controlador de PostgreSQL (por ejemplo, `psycopg2-binary`) y que Superset alcance la base del cliente por la red.
+2. Ir a **Settings → Data: Database Connections → + DATABASE** y elegir PostgreSQL.
+3. Nombrar la conexión `<slug>_reporteria` e ingresar el servidor, puerto, base y usuario de solo lectura `<slug>_superset`, con TLS. Tomar la contraseña del Vault del proveedor. Formato de referencia, sin guardar la contraseña en archivos:
+
+```text
+postgresql+psycopg2://<USUARIO_SOLO_LECTURA>:<CONTRASENA>@<HOST>:<PUERTO>/<BASE>?sslmode=require
+```
+
+4. En las opciones avanzadas, dejar desactivadas las escrituras (DML) y la carga de archivos. No exponer la conexión en SQL Lab para los usuarios del cliente.
+5. Pulsar **Test Connection** y, si funciona, **Connect**. Repetir con una conexión separada si se crearon usuarios de lectura distintos para vistas generales y confidenciales.
+
+**Crear datasets, gráficos y dashboards**
+
+1. En la base del cliente, preparar vistas de reportería con las definiciones de indicadores de la sección 4.1 de los requerimientos, y conceder `SELECT` al usuario de Superset.
+2. En Superset, crear los **datasets** a partir de esas vistas, con el prefijo `<slug>_`. No crear datasets que combinen datos de distintos clientes.
+3. Crear los gráficos y publicar los dashboards del cliente con el mismo prefijo. Incluir filtros por fecha, sucursal y línea de negocio cuando corresponda, y mostrar la fecha de actualización.
+4. Separar los dashboards y datasets confidenciales (nómina, expedientes, propinas individuales, impuestos) de los operativos.
+
+**Aislar por cliente y por rol**
+
+1. En **Settings → Security → List Roles**, crear roles personalizados por cliente, por ejemplo `<slug>_operacion`, `<slug>_gerencia` y `<slug>_rrhh`. Los nombres de menú pueden variar según la versión de Superset.
+2. Dar a cada rol únicamente `datasource_access` sobre los datasets que le corresponden. No conceder `all_database_access`, `all_datasource_access` ni acceso a conexiones de otros clientes.
+3. Combinar esos roles con un rol de consulta. Superset permite usar **Gamma** junto con un rol de acceso a datos; para que el cliente solo consulte, se puede duplicar Gamma y quitar los permisos de escritura y de Explore. No asignar a usuarios del cliente **Admin**, **Alpha** ni `sql_lab`.
+4. Si la versión instalada permite asignar lectores a cada dashboard o gráfico, asignar solo los usuarios o grupos del cliente. Si usa `DASHBOARD_RBAC`, revisar cuidadosamente la configuración: ese modo puede dar acceso a los datos del dashboard a través del propio dashboard.
+5. Usar reglas de seguridad por fila (RLS) de Superset si dentro del mismo cliente hay que limitar sucursales. Estas reglas complementan, pero no reemplazan, la conexión separada por cliente.
+6. No dar acceso a los datos del cliente mediante el rol **Public** ni habilitar dashboards públicos.
+7. Si se importan dashboards desde una plantilla, revisar antes de publicar que todos sus datasets apunten a la conexión del cliente correcto.
+
+**Verificar y entregar el acceso**
+
+1. Crear un usuario individual para cada persona del cliente en **Settings → Security → List Users**, o mediante el inicio de sesión que use la plataforma, y asignarle sus roles.
+2. Iniciar sesión con un usuario de prueba de cada rol. Comprobar que ve sus dashboards y que no puede abrir, ni desde la lista ni con un enlace directo, dashboards, gráficos o datasets de otro cliente ni información restringida de su propio negocio. Revisar también descargas y exportaciones.
+3. Después de la aprobación de salida a producción, enviar a cada persona la URL HTTPS de Superset y el enlace a su dashboard. Cada persona establece su propia contraseña mediante el mecanismo seguro de la plataforma; no enviar contraseñas por chat.
+4. Registrar en el repositorio privado del cliente la URL de Superset, los dashboards y los roles asignados. Dar esa URL a GenCeo para que los agentes puedan incluir enlaces en sus mensajes; los enlaces siempre requieren iniciar sesión.
+5. Si GenCeo o Analítica necesitan consultar o preparar dashboards, darles un acceso limitado al espacio de ese cliente, guardado en el Vault del cliente. No entregarles la cuenta administradora de Superset.
+
+Consultar Superset lee datos ya preparados y no ejecuta agentes en cada visita.
+
+### Paso 3 — Importar GenCeo y desplegar el resto de los agentes
+
+1. Entrar a la **cuenta nueva de Grok Bot del cliente**.
+2. En el bot general de esa cuenta, pegar el [Prompt 1](#prompt-1-importar-genceo-en-la-cuenta-nueva) con la URL de la plantilla. También se puede abrir esa URL con la sesión iniciada en la cuenta del cliente. Si no hay URL publicada, usar el [Prompt 1B](#prompt-1b-crear-genceo-sin-url-de-plantilla).
+3. Comprobar que exista un solo bot **GenCeo** y que reconozca su definición en `baseline/ceo/AGENT.md`.
+4. Abrir la conversación con **GenCeo** y pegar el [Prompt 2](#prompt-2-desplegar-los-agentes-del-cliente), con la ficha inicial sin secretos.
+5. GenCeo sigue [`ceo-desplegar-cliente`](../baseline/ceo/skills/ceo-desplegar-cliente.md), [`despliegue-cliente.md`](../baseline/ceo/processes/despliegue-cliente.md) y [`onboarding-19-pasos.md`](../baseline/ceo/processes/onboarding-19-pasos.md). Crea los agentes desde `baseline/agents/<agente>/AGENT.md`:
+   - **Área:** Ventas, Compras, Caja/POS, Inventario, Finanzas y Contabilidad, Recursos Humanos (RRHH), Operaciones, Proyectos (Eventos en bares), Legal y Cumplimiento, Marketing y Mantenimiento.
+   - **Soporte:** Bancos, Facturación, Analítica y WhatsApp / mensajería.
+6. GenCeo asigna los **16 procesos operativos (RN-01 a RN-16)** y las **2 capacidades transversales (CT-01 y CT-02)** según las secciones 4 y 6 de los requerimientos. Para cada proceso conserva por separado el objetivo del negocio, los KPIs, la entrega por chat y la entrega en Superset.
+7. Configurar las conexiones de cada agente como se indica en el paso 2. GenCeo configura las interacciones desde `baseline/interactions/` y genera los skills propios del cliente con [`generar-skills-cliente`](../baseline/ceo/skills/generar-skills-cliente.md), sin modificar `baseline/`.
+8. Mantener las rutinas inactivas hasta que cada agente cumpla su criterio de «listo» y se apruebe la salida a producción.
+
+Si hay diferencias entre `baseline/` y `docs/REQUERIMIENTOS_NEGOCIO.md`, los requerimientos establecen la prioridad de los objetivos de negocio. GenCeo debe reportar lo que todavía no esté implementado en lugar de darlo por hecho.
+
+### Paso 4 — Configuración de negocio, roles y canales (CT-02)
+
+1. Pegar en GenCeo el [Prompt 3](#prompt-3-levantar-roles-kpis-y-canales-ct-02).
+2. GenCeo identifica los roles existentes a partir de la entrevista, el organigrama, RRHH, los turnos y los sistemas del cliente. El cliente confirma la lista.
+3. Analítica sugiere KPIs para cada rol. Ejemplos iniciales, que el cliente puede cambiar:
+
+| Rol | KPIs sugeridos |
+|---|---|
+| Barra | Costo de mercadería y merma; rendimiento de producción |
+| Meseros | Ticket promedio por mesa, tiempo de atención y porcentaje de mesas con pedido adicional |
+| Caja | Faltantes y sobrantes por turno; turnos conciliados sin diferencia |
+| Cocina | Costo de alimentos, merma y rendimiento de producción |
+| Gerencia | Ventas contra meta, margen, turnos sin cierre y pendientes |
+| Socios | Resultado operativo, rentabilidad y retorno sobre el capital invertido en inventario de producción |
+
+4. El cliente aprueba los KPIs, sus metas y sus umbrales, y elige para cada rol o indicador uno o varios canales: grupo de WhatsApp del rol, chat individual, Apache Superset, correo u otro medio. **No hay un canal fijo.**
+5. Ajustar los usuarios y roles de Superset según los KPIs aprobados.
+6. Acordar la frecuencia de las rutinas. Para ahorrar tokens, agrupar reportes, procesar solo información nueva o modificada y avisar por excepción. Como propuesta inicial, los reportes analíticos pueden enviarse dos veces por semana; las alertas urgentes se mantienen según lo que acuerde el cliente.
+7. Guardar la configuración aprobada en el repositorio privado del cliente.
+
+### Paso 5 — Checklist de pruebas y salida a producción
+
+Usar datos de prueba y canales de prueba o destinatarios autorizados. Pegar en GenCeo el [Prompt 4](#prompt-4-validación-previa-a-producción).
+
+**Conexiones**
+- [ ] La base de datos dedicada responde y corresponde al cliente.
+- [ ] Los sistemas externos acordados entregan datos, o tienen un procedimiento manual documentado.
+- [ ] WhatsApp recibe y responde desde el número del cliente a través del gateway.
+
+**Aislamiento de Evolution API**
+- [ ] La prueba cruzada devuelve `401` sin credencial válida y `403` al acceder a otra instancia o a operaciones prohibidas.
+- [ ] El webhook acepta solo eventos de la instancia con su cabecera secreta.
+- [ ] La cuenta del cliente no tiene la clave global de Evolution API.
+
+**Permisos de base de datos**
+- [ ] Cada agente escribe solo en su dominio.
+- [ ] Los usuarios de lectura, incluido el de Superset, no pueden escribir.
+- [ ] Ninguna credencial accede a la base de otro cliente.
+
+**Apache Superset**
+- [ ] La conexión de Superset apunta solo a la base del cliente.
+- [ ] Cada usuario ve únicamente los dashboards y datasets permitidos para su cliente y su rol.
+- [ ] No hay acceso público.
+
+**Canales privados**
+- [ ] Finanzas y Contabilidad y RRHH privado solo incluyen a personas autorizadas.
+- [ ] Una prueba con datos confidenciales ficticios no llega a grupos generales ni a usuarios sin permiso.
+
+**Entrega dual y CT-02**
+- [ ] El chat y Superset muestran las mismas cifras para el mismo periodo, también después de una corrección.
+- [ ] Cada rol recibe sus KPIs por el canal que eligió el cliente.
+- [ ] Las rutinas tienen la frecuencia acordada.
+
+**Trazabilidad (CT-01)**
+- [ ] Una operación de prueba se puede seguir desde su origen y evidencia hasta el pago y el asiento contable, y en sentido inverso.
+- [ ] Reenviar el mismo mensaje o documento no duplica el registro.
+- [ ] Una corrección conserva el registro original.
+
+**Cierre**
+- [ ] No hay secretos en chats, repositorios, memorias ni logs.
+- [ ] `python3 tools/check_client_repo.py` pasa en el repositorio del cliente.
+- [ ] Se completó el checklist de [`paso-a-active.md`](../baseline/ceo/processes/paso-a-active.md).
+- [ ] El dueño dio su visto bueno. El operador cambia el tenant de `onboarding` a `active` y se activan las rutinas acordadas.
+- [ ] Se entregó a cada usuario su acceso a Superset.
+
+Si una prueba de aislamiento, permisos o confidencialidad falla, no se sale a producción hasta corregirla y repetirla.
+
+## 3. Prompts listos para copiar y pegar
+
+Reemplazar los marcadores antes de enviar cada prompt. No incluir contraseñas ni tokens.
+
+### Prompt 1 Importar GenCeo en la cuenta nueva
+
+**Dónde:** bot general de la cuenta nueva de Grok Bot del cliente.
+
+```text
+Quiero importar en esta cuenta la plantilla del bot GenCeo (CEO Genérico) desde esta URL:
+<URL_PLANTILLA_GENCEO>
+
+GenCeo será el bot director de este negocio y se encargará de desplegar los demás agentes del stack.
+Si ya existe un GenCeo en esta cuenta, no lo dupliques y avísame.
+
+Después de importarlo, comprueba que GenCeo pueda leer el repositorio
+https://github.com/xepe10/stack-generico, en particular README.md,
+baseline/ceo/AGENT.md, docs/REQUERIMIENTOS_NEGOCIO.md y docs/GUIA_IMPLEMENTADORES.md,
+y el repositorio privado de este cliente: <REPOSITORIO_CLIENTE>.
+
+Déjalo listo como bot director, sin activar rutinas ni enviar mensajes.
+No me pidas contraseñas ni tokens en este chat; se guardan en el Vault de esta cuenta.
+Avísame cuando pueda continuar en la conversación con GenCeo.
+```
+
+### Prompt 1B Crear GenCeo sin URL de plantilla
+
+**Dónde:** bot general de la cuenta nueva, solo si no hay URL de plantilla publicada o la importación no funciona.
+
+```text
+Quiero crear en esta cuenta el bot director GenCeo (CEO Genérico) directamente desde el repositorio
+https://github.com/xepe10/stack-generico.
+
+Lee README.md, baseline/ceo/AGENT.md, los skills y procesos de baseline/ceo/,
+docs/REQUERIMIENTOS_NEGOCIO.md y docs/GUIA_IMPLEMENTADORES.md.
+Crea un bot llamado GenCeo con esa definición, sus skills y sus procesos,
+y dale acceso al repositorio privado de este cliente: <REPOSITORIO_CLIENTE>.
+Si ya existe un GenCeo en esta cuenta, no lo dupliques y avísame.
+
+Si no puedes crear otro bot desde aquí, indícame qué pasos debo hacer; no inventes que quedó creado.
+No actives rutinas ni envíes mensajes. No me pidas contraseñas ni tokens en este chat.
+Avísame cuando pueda continuar en la conversación con GenCeo.
+```
+
+### Prompt 2 Desplegar los agentes del cliente
+
+**Dónde:** GenCeo recién importado o creado.
+
+```text
+Eres GenCeo, el bot director de este negocio. Usa la línea base
+https://github.com/xepe10/stack-generico y el repositorio privado del cliente <REPOSITORIO_CLIENTE>.
+Lee docs/GUIA_IMPLEMENTADORES.md y docs/REQUERIMIENTOS_NEGOCIO.md.
+
+Contexto inicial del cliente:
+- Negocio e identificador: <NOMBRE_NEGOCIO> (<SLUG>)
+- Zona horaria y hora de corte: <ZONA_HORARIA> / <HORA_CORTE>
+- Líneas de negocio: <LINEAS_DE_NEGOCIO>
+- Sucursales: <SUCURSALES>
+- Sistemas externos: <POS_INVENTARIO_BANCOS_FACTURACION_OTROS>
+- Procesos que se activarán primero: <PROCESOS_PRIORITARIOS>
+
+Conexiones aprovisionadas (solo referencias; los secretos están en el Vault de esta cuenta):
+1. Base de datos dedicada: <NOMBRE_BASE>. Conexiones y referencias del Vault por agente: <REFERENCIAS_DB>.
+   Usuario de solo lectura: <REFERENCIA_DB_LECTURA>.
+2. WhatsApp mediante Evolution API central: gateway HTTPS <URL_GATEWAY>, instancia <NOMBRE_INSTANCIA>.
+   Credencial aislada: <REFERENCIA_VAULT_GATEWAY>. Secreto del webhook: <REFERENCIA_VAULT_WEBHOOK>.
+3. Tablero web Apache Superset: <URL_SUPERSET>, dashboards <DASHBOARDS_CLIENTE>.
+   Superset usa un usuario de solo lectura conectado únicamente a la base de este cliente.
+
+Confirma las tres conexiones con pruebas de lectura: que la base sea la de este cliente,
+que el gateway responda solo para esta instancia y que Superset muestre el espacio de este cliente.
+Reporta lo que no puedas comprobar.
+
+Después, despliega y configura los agentes de área y de soporte desde baseline/agents/,
+siguiendo baseline/ceo/skills/ceo-desplegar-cliente.md y baseline/interactions/.
+Asigna los 16 procesos operativos RN-01 a RN-16 y las capacidades transversales
+CT-01 (trazabilidad centralizada) y CT-02 (accountability por rol).
+Para cada proceso distingue objetivo del negocio, KPIs, entrega por chat y entrega en Superset.
+
+Conecta cada agente a la base dedicada respetando un solo agente escritor por dominio.
+Configura el agente WhatsApp para usar exclusivamente el gateway y la instancia indicados.
+Guarda la configuración en el repositorio privado del cliente, sin modificar baseline/.
+Deja las rutinas inactivas hasta aprobar la salida a producción.
+No pidas ni escribas secretos en el chat. Marca como PENDIENTE lo que falte
+y entrégame un resumen de agentes creados, conexiones verificadas y pendientes.
+```
+
+### Prompt 3 Levantar roles, KPIs y canales (CT-02)
+
+**Dónde:** GenCeo, con el dueño o la persona responsable del cliente.
+
+```text
+GenCeo, guía la entrevista de accountability por rol (CT-02) de docs/REQUERIMIENTOS_NEGOCIO.md.
+Haz una pregunta a la vez.
+
+1. Identifica los roles que existen en este negocio, sus responsabilidades, las personas asignadas
+   y sus sucursales. Usa también la información disponible de RRHH, turnos y sistemas,
+   y pídeme confirmar la lista.
+2. Con apoyo de Analítica, sugiere para cada rol los KPIs que corresponden a sus responsabilidades.
+   Por ejemplo: barra, costo de mercadería y merma; meseros, ticket promedio por mesa,
+   tiempo de atención y porcentaje de mesas con pedido adicional.
+   Incluye también caja, cocina, gerencia, socios y cualquier otro rol propio de este negocio.
+   Pídeme aprobar, cambiar o descartar cada KPI y definir metas y umbrales.
+3. Pregunta por qué canal quiere recibir cada rol sus indicadores: grupo de WhatsApp del rol,
+   chat individual, Apache Superset, correo u otro medio. No impongas un canal fijo.
+   Registra destinatarios y si el envío es periódico o solo al superar un umbral.
+4. Propón frecuencias de rutinas que ahorren tokens, agrupando reportes y priorizando excepciones.
+5. Respeta la confidencialidad: Finanzas y Contabilidad, RRHH, nómina y propinas individuales
+   solo para personas autorizadas.
+
+Al final, muéstrame una tabla con rol, KPIs aprobados, metas, canal, destinatarios y frecuencia.
+Indica qué usuarios y roles de Apache Superset hay que crear o ajustar para que cada rol vea
+solo lo permitido. Guarda la configuración en el repositorio privado del cliente
+únicamente después de mi aprobación, sin activar todavía los envíos.
+```
+
+### Prompt 4 Validación previa a producción
+
+**Dónde:** GenCeo, antes de entregar la operación al cliente.
+
+```text
+GenCeo, ejecuta la validación previa a producción con el checklist del paso 5 de
+docs/GUIA_IMPLEMENTADORES.md y baseline/ceo/processes/paso-a-active.md.
+Usa datos de prueba y envía mensajes de prueba solo a <DESTINATARIOS_DE_PRUEBA>.
+
+Verifica:
+1. Base de datos dedicada: cada agente se conecta a la base de este cliente y escribe solo
+   en su dominio; los usuarios de solo lectura no pueden escribir; ninguna credencial accede
+   a otra base. Revisa los permisos y usa solo datos de prueba.
+2. Evolution API central: el agente WhatsApp usa el gateway HTTPS y la instancia de este cliente;
+   recibe y responde mensajes; el webhook rechaza eventos sin la cabecera secreta correcta.
+   Comprueba el aislamiento contra <INSTANCIA_DE_PRUEBA>: 401 sin credencial válida y
+   403 al intentar acceder a otra instancia. No borres instancias ni cierres sesiones;
+   para esas operaciones, usa los resultados de las pruebas que hizo el administrador
+   con instancias de prueba.
+3. Apache Superset: está conectado en solo lectura únicamente a la base de este cliente;
+   cada usuario ve solo sus datasets y dashboards, sin acceso a otros clientes ni acceso público.
+4. Canales privados: Finanzas y Contabilidad y RRHH privado entregan información solo
+   a personas autorizadas.
+5. Entrega dual: el chat y Superset muestran las mismas cifras, y cada rol recibe sus KPIs
+   por el canal configurado (CT-02).
+6. Trazabilidad (CT-01): una operación de prueba se puede seguir desde su origen hasta
+   su resultado contable y viceversa, sin duplicados y conservando las correcciones.
+7. No hay secretos expuestos y las rutinas tienen las frecuencias acordadas.
+
+Entrégame una tabla con cada prueba, su resultado (OK, falla o no verificado) y la evidencia,
+sin incluir secretos. No marques como OK lo que no hayas podido comprobar.
+No actives la producción: espera mi aprobación y el visto bueno del dueño.
+```

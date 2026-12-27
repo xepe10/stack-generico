@@ -5,7 +5,7 @@ Línea base **genérica** y versionada del stack de agentes para bares y restaur
 - **Versión:** v0.3.0 (`VERSION`), 8 de diciembre de 2026
 - **Responsable:** @xepe10 (responsable de la línea base)
 - **Idioma:** español (es-GT)
-- **Agente exportable:** **GenCeo** (CEO Genérico), definido en `baseline/ceo/`. Es el agente que se despliega en cada cliente nuevo.
+- **Agente exportable:** **GenCeo** (CEO Genérico), definido en `baseline/ceo/`. Es el agente que se despliega en cada cliente nuevo. Ver la [Guía para implementadores](docs/GUIA_IMPLEMENTADORES.md#1-plantilla-de-entrada-genceo).
 - **Base:** Requerimientos v1.9 (se cita por sección: 4.k, 4.l, Anexo A; el documento completo está en el repo privado del operador, no aquí), Guía de despliegue del CEO v0.1, esquema ERP erp_01 a erp_21.
 - **Regla de oro:** nada se inventa. Cada skill y proceso cita su fuente; lo que no tiene respaldo dice `PENDIENTE:` o «propuesta».
 
@@ -40,7 +40,7 @@ baseline/
   schema/         README.md  migrations/  tests/
 clients/
   _template/      client.yaml  stack.lock.yaml.template  skills/  processes/  seeds/  tools/  ci/
-docs/             REQUERIMIENTOS_NEGOCIO.md  decisiones-abiertas.md  reglas-skills.md  diagramas/
+docs/             REQUERIMIENTOS_NEGOCIO.md  GUIA_IMPLEMENTADORES.md  decisiones-abiertas.md  reglas-skills.md  diagramas/
 tools/            check_generico.py  gen_index.py  secretscan.py
 .github/          workflows/ci.yml  CODEOWNERS
 ```
@@ -85,6 +85,8 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 | Skills y procesos de cliente | 0 (viven en el repo de cada cliente) |
 
 ## Cómo instanciar un cliente nuevo (flujo de GenCeo)
+
+La [Guía para implementadores](docs/GUIA_IMPLEMENTADORES.md) explica paso a paso cómo preparar la cuenta, conectar la base de datos dedicada, Evolution API y Apache Superset, e importar GenCeo, e incluye los prompts listos para usar.
 
 1. **Repo del cliente.** Crear un repositorio privado `stack-<slug>` (por ejemplo `stack-acme`) y copiar `clients/_template/` como `clients/<slug>/`. Copiar también `clients/_template/stack.lock.yaml.template` → `stack.lock.yaml`, `SKILLS_INDEX.txt` de este repo, `clients/_template/tools/check_client_repo.py` → `tools/` y `clients/_template/ci/ci.yml` → `.github/workflows/ci.yml`.
 2. **Fijar la versión.** En `stack.lock.yaml`: `generic_repo`, `generic_version` (por ejemplo `v0.3.0`), `client_slug`, `release_channel` (`stable`; `canary` solo para clientes de prueba que el operador designe).

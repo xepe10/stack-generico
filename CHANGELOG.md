@@ -4,6 +4,7 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Nueva [`docs/GUIA_IMPLEMENTADORES.md`](docs/GUIA_IMPLEMENTADORES.md): guía paso a paso para instanciar un cliente nuevo, con la plantilla de GenCeo (URL pendiente de publicar y arranque alternativo desde el repositorio), la conexión de la base de datos dedicada, Evolution API centralizado y Apache Superset, el checklist de salida a producción y prompts listos para usar. Instrucción del dueño del 26/12/2026.
 - Nuevo proceso RN-16, Producción de sabores e insumos, con indicadores operativos y para socios, y nueva capacidad transversal CT-02, Accountability por rol, con despacho de indicadores por los canales que configure el cliente. El documento queda con **16 procesos operativos y 2 capacidades transversales**. Instrucción del dueño del 26/12/2026.
 - Reestructuración de los requerimientos de negocio en **15 procesos operativos y 1 capacidad transversal**: se separan Compras y recepción (RN-04) y Cuentas por pagar (RN-05), así como Conciliación bancaria y tesorería (RN-12) y Control de facturación y cuentas por cobrar (RN-13); la trazabilidad centralizada pasa a ser CT-01. La equivalencia con la numeración anterior está en la sección 4.2 del documento. Instrucción del dueño del 26/12/2026.
 - Entrega dual de información por chat y tablero web de reportería gráfica por cliente. Cada uno de los 14 procesos separa objetivo de negocio, indicadores (KPIs) y forma de entrega. Instrucción del dueño del 26/12/2026.
