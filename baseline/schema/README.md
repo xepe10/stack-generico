@@ -1,4 +1,4 @@
-# Esquema ERP de la línea base
+# Barmin — Esquema ERP de la línea base
 
 - **Origen:** migraciones erp_01 a erp_21 (Supabase / PG17) al 8/12/2026, sin datos de ningún cliente.
 - **Contenido:** 11 esquemas, 154 tablas y 27 vistas [REQ 4.k]. Más 2 tablas propuestas de `legal` que **no** están en las migraciones [REQ 4.k, RF-33].

@@ -50,12 +50,12 @@ cols=[30,330,630,930,1230,1530]; bw=240
 box(cols[1],20,bw,90,'Personal del bar',['fotos y mensajes de corte'],fill='#f5f5ff')
 box(cols[4],20,bw,90,'Dueño del negocio',['WhatsApp + dashboard'],fill='#f5f5ff')
 # team
-group(20,195,1760,575,'Equipo de agentes del cliente: cada uno captura, procesa y propone')
+group(20,195,1760,575,'Equipo de agentes de Barmin: cada uno captura, procesa y propone')
 ay=280; ah=170
 box(cols[1],ay,bw,ah,'WhatsApp',['centro de mensajería','({gateway_whatsapp})'])
 box(cols[2],ay,bw,ah,'Caja',['cierres de turno,','ingresos del bar,','cuadre de efectivo'])
 box(cols[3],ay,bw,ah,'Analítica',['solo consolida y reporta','(lotes de jueves y lunes)'])
-box(cols[4],ay,bw,ah,'GenCeo',['orquestador para el dueño:','enruta solicitudes, reenvía lotes,','chequeo semanal de respaldo','del POS'])
+box(cols[4],ay,bw,ah,'Barmin CEO',['orquestador para el dueño:','enruta solicitudes, reenvía lotes,','chequeo semanal de respaldo','del POS'])
 cy2=520; bh=200
 box(cols[0],cy2,bw,bh,'Facturación',['DTE/FEL emitidas','y recibidas'])
 box(cols[2],cy2,bw,bh,'Inventario',['existencias, mínimos,','compras, alertas de reposición,','licor de la noche'])
@@ -63,8 +63,8 @@ box(cols[3],cy2,bw,bh,'Bancos',['cuentas bancarias, conciliaciones','y puente ba
 box(cols[4],cy2,bw,bh,'{app_finanzas}',['(si el cliente la usa)'],fill='#f5f5ff')
 
 # database
-group(20,800,1760,400,'Base de datos propia del negocio (una por cliente)')
-box(260,880,560,200,'Línea base genérica',['tablas mínimas de cada agente','(lo único versionado centralmente)'],fill='#E8F4EA',outline='#4c9a5f')
+group(20,800,1760,400,'Base de datos Supabase propia del negocio (una por cliente)')
+box(260,880,560,200,'Línea base de Barmin',['tablas mínimas de cada agente','(lo único versionado centralmente)'],fill='#E8F4EA',outline='#4c9a5f')
 box(980,880,560,200,'Extensiones del cliente',['cada agente propone y aplica directamente','los cambios de esquema que necesite','su cliente'],fill='#E8F4EA',outline='#4c9a5f')
 poly([(820,980),(980,980)],'se personaliza',loff=(0,-40))
 f=font(20)

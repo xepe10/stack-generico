@@ -7,7 +7,7 @@ version: v0.2.0
 process_key: orquestador.enrutar
 catalog_area: orquestador
 sources:
-  - "REQ 2.1, 4.k (flujo «Dueño ↔ GenCeo»), RF-12, RF-20, RNF-10"
+  - "REQ 2.1, 4.k (flujo «Dueño ↔ Barmin CEO»), RF-12, RF-20, RNF-10"
   - "GUIA 1.6.1"
   - "ESQ erp_01 (approval_requests)"
 ---
@@ -32,6 +32,6 @@ Recibe las solicitudes del dueño y las pasa al agente del área; enruta al due�
 
 ## Fuentes
 
-- REQ 2.1, 4.k (flujo «Dueño ↔ GenCeo»), RF-12, RF-20, RNF-10
+- REQ 2.1, 4.k (flujo «Dueño ↔ Barmin CEO»), RF-12, RF-20, RNF-10
 - GUIA 1.6.1
 - ESQ erp_01 (approval_requests)

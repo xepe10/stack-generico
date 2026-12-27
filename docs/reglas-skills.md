@@ -1,4 +1,4 @@
-# Reglas: skills genéricos y skills de cliente
+# Barmin — Reglas: skills de la línea base y skills de cliente
 
 - **Versión:** v0.3.0 (el stack se separó en dos repos: genérico y uno por cliente; ver `CHANGELOG.md`)
 - **Fuente:** instrucción del dueño del producto del 8/12/2026 (llamada de voz), REQ 4.i (catálogo central, `canary`/`stable`), 4.j (procesos privados `scope: tenant`, regla de productización, sin forks) y 4.k (línea base genérica + base propia por cliente).

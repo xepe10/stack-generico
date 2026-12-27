@@ -1,4 +1,4 @@
-# client.yaml — configuración de un cliente del stack genérico
+# client.yaml — configuración de un cliente de Barmin
 # Lo rellena el CEO con el skill baseline/ceo/skills/generar-skills-cliente.md.
 # Nunca va una credencial aquí: solo referencias a la bóveda (vault_ref).
 # Lo que el cliente no dio se deja como "PENDIENTE".

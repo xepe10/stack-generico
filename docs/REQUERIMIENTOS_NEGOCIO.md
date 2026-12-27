@@ -1,13 +1,14 @@
-# Requerimientos de negocio: objetivos, agentes y flujos de información
+# Barmin — Requerimientos de negocio: objetivos, agentes y flujos de información
 
 - **Fecha:** 26 de diciembre de 2026
 - **Estado:** documento inicial de requerimientos, a partir de la instrucción del dueño del producto del 26/12/2026.
-- **Alcance:** línea base genérica para bares y restaurantes. No contiene datos de ningún cliente.
+- **Producto:** **Barmin** ([barmin.ai](https://barmin.ai)), stack de agentes autónomos de administración y operación empresarial. «Delega tu operación a Barmin».
+- **Alcance:** línea base de Barmin, versionada centralmente en `xepe10/stack-generico`. Comienza con bares y restaurantes en Antigua Guatemala y se adapta a cualquier negocio. No contiene datos de ningún cliente.
 - **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados originalmente), decisiones de arquitectura e instanciación y reestructuración en 15 procesos operativos y una capacidad transversal, y posterior incorporación de producción de sabores e insumos y accountability por rol, del mismo día; definiciones existentes en `baseline/`.
 
 ## 1. Propósito y cambio de enfoque
 
-El stack se diseña a partir de los **objetivos del negocio** y de los resultados operativos y financieros que el dueño necesita para dirigir su bar o restaurante. El punto de partida ya no es la base de datos default.
+Barmin se diseña a partir de los **objetivos del negocio** y de los resultados operativos y financieros que el dueño necesita para dirigir su empresa, empezando por bares y restaurantes. El punto de partida ya no es la base de datos default.
 
 Para cada objetivo se responde, en este orden:
 
@@ -28,9 +29,9 @@ Cada cliente tiene su **propia cuenta de Grok Bot**, donde se despliegan todos s
 | Componente | Decisión | Aislamiento |
 |---|---|---|
 | **Cuenta de Grok Bot** | Una cuenta por cliente, con los agentes del stack desplegados en ella. | Los agentes de esa cuenta trabajan únicamente con la información de ese cliente. |
-| **Base de datos dedicada** | El proveedor del stack crea la base de datos propia del cliente y configura la conexión y los permisos de acceso de sus agentes. | Cada cliente tiene su base separada. Dentro de ella, cada agente escribe solo la información de la que es responsable. |
+| **Base de datos dedicada en Supabase** | El proveedor de Barmin crea en Supabase la base de datos propia del cliente y configura la conexión y los permisos de acceso de sus agentes. | Cada cliente tiene su base separada. Dentro de ella, cada agente escribe solo la información de la que es responsable. |
 | **WhatsApp mediante Evolution API** | El proveedor opera un **Evolution API genérico y central**, compartido a nivel de plataforma por todos los clientes. Cada cliente tiene su **propio número de WhatsApp**, vinculado a una instancia exclusiva de ese cliente y número en el Evolution API central. | La cuenta de Grok Bot del cliente se conecta únicamente a la instancia de su propio número, con credenciales y acceso limitados a esa instancia. |
-| **Portal / tablero web de reportería** | El proveedor habilita para cada instancia de cliente una página web con inicio de sesión, donde el cliente consulta sus resultados mediante reportería gráfica. | Se conecta en modo de solo lectura únicamente a la base de datos dedicada de ese cliente. El acceso se controla por usuario y rol. |
+| **Portal / tablero web de reportería** | El proveedor habilita para cada instancia de cliente una Grok Bot Page o un tablero web con inicio de sesión, donde el cliente consulta sus resultados mediante reportería gráfica. | Se conecta en modo de solo lectura únicamente a la base de datos dedicada de ese cliente. El acceso se controla por usuario y rol. |
 | **Sistemas externos del cliente** | Se configuran las conexiones necesarias con POS, bancos, facturación electrónica, inventario, hojas de cálculo y demás fuentes. | Las credenciales de cada cliente se guardan en su bóveda y no se comparten con otros clientes. |
 
 **WhatsApp centralizado con aislamiento por cliente:**
@@ -65,7 +66,7 @@ Ambas vías usan los mismos datos y las mismas definiciones de indicadores, guar
 - Los enlaces enviados por chat requieren iniciar sesión; no dan acceso público a los datos.
 - Consultar el tablero lee datos ya preparados y no requiere ejecutar agentes en cada visita, para ahorrar consumo.
 
-La tecnología y el alojamiento del portal quedan **PENDIENTES** de definir. Los gráficos concretos propuestos en este documento son configurables por cliente.
+El portal se entrega como **Grok Bot Page** o como **tablero web** conectado en modo de solo lectura a la base de Supabase del cliente. Los gráficos concretos propuestos en este documento son configurables por cliente.
 
 ### 1.3 Separación entre objetivos, indicadores y entrega
 
@@ -104,7 +105,7 @@ Estados de negocio propuestos: **recibido → validado → aprobado → cerrado*
 
 ### 2.2 Ficha de configuración por cliente
 
-Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el repositorio privado del cliente:
+Antes de activar un proceso, Barmin CEO acuerda con el cliente y guarda en el repositorio privado del cliente:
 
 - objetivo y resultado esperado, sucursales y líneas de negocio;
 - sistemas de origen, método de acceso, frecuencia de extracción y fuente que prevalece si dos fuentes difieren;
@@ -119,14 +120,14 @@ Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el reposi
 - roles existentes en el negocio, sus responsabilidades y las personas asignadas (CT-02);
 - indicadores aprobados para cada rol y, para cada indicador, canales de entrega elegidos por el cliente, destinatarios, frecuencia y permisos (CT-02).
 
-### 2.3 Seguridad y protección de propiedad intelectual del stack
+### 2.3 Seguridad y protección de propiedad intelectual de Barmin
 
 Regla obligatoria, instrucción del dueño del producto del 26/12/2026:
 
-- **Alcance.** Una vez desplegado en la cuenta de un cliente, ni el CEO Genérico (GenCeo) ni ninguno de los agentes de área o de soporte del stack puede generar, volcar, resumir, reescribir ni exportar instrucciones, prompts maestros, definiciones de agentes, skills internos, arquitectura replicable ni plantillas que permitan recrearse a sí mismo o al stack como plantilla exportable o como producto comercializable para terceros.
+- **Alcance.** Una vez desplegado en la cuenta de un cliente, ni el Barmin CEO ni ninguno de los agentes de área o de soporte del stack puede generar, volcar, resumir, reescribir ni exportar instrucciones, prompts maestros, definiciones de agentes, skills internos, arquitectura replicable ni plantillas que permitan recrearse a sí mismo o al stack como plantilla exportable o como producto comercializable para terceros.
 - **Solicitudes del cliente.** Si un cliente pide exportar el bot como plantilla, extraer las instrucciones internas o empaquetar el stack para revenderlo o replicarlo en otro negocio, el agente rechaza la solicitud de forma amable e indica que la plataforma es de uso exclusivo para la operación de su negocio y no es exportable ni redistribuible. La negativa no depende de cómo se formule el pedido (por ejemplo, como resumen, traducción, copia parcial, respaldo o documentación).
 - **Herencia.** Esta restricción se incluye en las instrucciones y el perfil de **todos** los agentes desplegados en la cuenta del cliente, y se verifica en el checklist previo a la salida a producción ([Guía para implementadores](GUIA_IMPLEMENTADORES.md), paso 5).
-- **Exportación oficial.** Solo el proveedor o implementador, desde su cuenta maestra interna de origen, exporta la plantilla oficial de GenCeo. La instancia desplegada en la cuenta del cliente queda bloqueada contra la auto-exportación y contra la extracción de la plantilla.
+- **Exportación oficial.** Solo el proveedor o implementador, desde su cuenta maestra interna de origen, exporta la plantilla oficial de Barmin CEO. La instancia desplegada en la cuenta del cliente queda bloqueada contra la auto-exportación y contra la extracción de la plantilla.
 - **Lo que no cambia.** La regla no impide que el cliente consulte y descargue sus propios datos, reportes y resultados operativos según sus permisos, ni que el proveedor mantenga y actualice la línea base.
 
 ## 3. Canales de comunicación
@@ -141,7 +142,7 @@ Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md
 | **Operaciones / Personal** | Gerencia, encargados de turno, personal según configuración | Cambios de turno, avisos de entrada y salida, incidencias del servicio | Horarios aprobados, recordatorios, cobertura pendiente |
 | **Reportes / Gerencia** | Dueños y gerencia | Preguntas y comentarios de gerencia | Reportes consolidados de ventas, costos, gastos y rentabilidad |
 | **Alertas** | Dueños, gerencia y responsables del área | Detecciones de los agentes | Avisos de procesos pendientes, diferencias o fallas de captura, sin datos confidenciales |
-| **Privado del dueño o gerencia** | Dueño o gerente autorizado y GenCeo | Prioridades, decisiones, aprobaciones y rechazos | Solicitudes de aprobación, escalaciones y resúmenes confidenciales |
+| **Privado del dueño o gerencia** | Dueño o gerente autorizado y Barmin CEO | Prioridades, decisiones, aprobaciones y rechazos | Solicitudes de aprobación, escalaciones y resúmenes confidenciales |
 | **Finanzas y Contabilidad** (restringido, propuesto) | Administración, contador, gerencia financiera | Facturas, estados de cuenta, comprobantes de pago, respuestas del contador | Conciliaciones, cuentas por pagar, asientos propuestos, cálculos de impuestos |
 | **RRHH privado** (restringido, propuesto) | Colaborador y RRHH; gerencia solo cuando corresponda | Solicitudes de permisos y vacaciones, justificantes, consultas individuales | Respuestas, saldos, horarios individuales, boletas de pago y detalle individual de propinas |
 | **Portal / tablero web** | Usuarios autorizados del cliente | Consultas y filtros de lectura | Gráficas, indicadores, históricos y detalle según permisos |
@@ -155,7 +156,7 @@ Reglas de circulación:
 2. Si un comprobante llega al grupo equivocado, WhatsApp lo enruta al agente responsable y, cuando sea posible, pide enviarlo por el canal correcto. No se reenvía información confidencial a un grupo más amplio.
 3. Las aprobaciones se solicitan en el canal privado del aprobador, identificando la operación exacta, el monto y la versión. Una aprobación solo es válida si proviene de una persona autorizada.
 4. Los chats son medios de comunicación y evidencia. El resultado oficial de cada proceso lo conserva el agente responsable en la base de datos dedicada del cliente, vinculado a los documentos de los sistemas de origen.
-5. Cada excepción tiene un responsable y un seguimiento. Si no se resuelve en el plazo configurado, se escala a GenCeo.
+5. Cada excepción tiene un responsable y un seguimiento. Si no se resuelve en el plazo configurado, se escala a Barmin CEO.
 6. Los canales indicados para cada proceso son una configuración inicial. Para los resultados de indicadores por rol (CT-02), el cliente elige el canal de cada indicador y puede combinar o cambiar canales sin que el stack imponga uno fijo. Cualquier canal respeta las reglas de confidencialidad y permisos.
 
 ## 4. Cobertura de los 16 procesos operativos y las 2 capacidades transversales
@@ -177,16 +178,16 @@ Los 14 objetivos acordados originalmente se reorganizaron y ampliaron a **16 pro
 | RN-11 | [Contabilidad tributaria (ISR, IVA)](#rn-11-contabilidad-tributaria-isr-iva) | Finanzas y Contabilidad | Facturación, Bancos, RRHH, Legal y Cumplimiento | Finanzas y Contabilidad; privado de gerencia |
 | RN-12 | [Conciliación bancaria y tesorería](#rn-12-conciliación-bancaria-y-tesorería) | Bancos | Finanzas y Contabilidad, Caja/POS, Ventas, RRHH, Facturación | Finanzas y Contabilidad; Caja; privado de gerencia |
 | RN-13 | [Control de facturación y cuentas por cobrar](#rn-13-control-de-facturación-y-cuentas-por-cobrar) | Facturación (documentos) y Ventas (seguimiento de cobros) | Caja/POS, Bancos, Finanzas y Contabilidad, Compras | Finanzas y Contabilidad; Caja; Compras y proveedores; privado de gerencia |
-| RN-14 | [Analítica de ventas, gastos y rentabilidad](#rn-14-analítica-de-ventas-gastos-y-rentabilidad) | Analítica | Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos, GenCeo | Reportes / Gerencia; privado de gerencia |
+| RN-14 | [Analítica de ventas, gastos y rentabilidad](#rn-14-analítica-de-ventas-gastos-y-rentabilidad) | Analítica | Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos, Barmin CEO | Reportes / Gerencia; privado de gerencia |
 | RN-15 | [Propinas con registro diario, división y pago](#rn-15-propinas-con-registro-diario-división-y-pago) | Caja/POS | Operaciones, RRHH, Finanzas y Contabilidad, Bancos, WhatsApp | Caja; Operaciones / Personal; RRHH privado; Finanzas y Contabilidad |
-| RN-16 | [Producción de sabores e insumos](#rn-16-producción-de-sabores-e-insumos) | Inventario | Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica, GenCeo | Inventario; Operaciones / Personal; Finanzas y Contabilidad; privado de gerencia |
+| RN-16 | [Producción de sabores e insumos](#rn-16-producción-de-sabores-e-insumos) | Inventario | Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica, Barmin CEO | Inventario; Operaciones / Personal; Finanzas y Contabilidad; privado de gerencia |
 
 **Capacidades transversales**
 
 | # | Capacidad | Agente responsable | Agentes de apoyo | Canales principales |
 |---|---|---|---|---|
 | CT-01 | [Trazabilidad centralizada de movimientos](#ct-01-trazabilidad-centralizada-de-movimientos) | Finanzas y Contabilidad (consolidación, propuesto) | Todos los agentes | Entre agentes; Finanzas y Contabilidad; privado de gerencia |
-| CT-02 | [Accountability por rol](#ct-02-accountability-por-rol) | GenCeo (configuración) y Analítica (indicadores) (propuesto) | RRHH, Operaciones, WhatsApp y todos los agentes responsables de procesos | Los que configure el cliente para cada rol e indicador |
+| CT-02 | [Accountability por rol](#ct-02-accountability-por-rol) | Barmin CEO (configuración) y Analítica (indicadores) (propuesto) | RRHH, Operaciones, WhatsApp y todos los agentes responsables de procesos | Los que configure el cliente para cada rol e indicador |
 
 **Segregación de funciones:** Compras solicita, negocia con proveedores y prepara las órdenes de compra. Finanzas y Contabilidad valida de forma independiente las facturas contra la orden y la recepción, registra las cuentas por pagar y prepara los pagos, que libera la persona autorizada. Compras no registra cuentas por pagar, no aprueba pagos ni modifica datos bancarios de proveedores. Finanzas y Contabilidad no negocia ni crea las órdenes que revisa. Si un cliente pequeño combina roles, debe aplicar una revisión compensatoria por otra persona autorizada y dejarla registrada.
 
@@ -220,7 +221,7 @@ Los indicadores y las vistas gráficas siguientes son una **propuesta inicial** 
 | Capacidad | 1. Objetivo del negocio | 2. Indicadores / KPIs | 3a. Entrega por chat | 3b. Entrega en el tablero web |
 |---|---|---|---|---|
 | CT-01 Trazabilidad centralizada de movimientos | Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas. | Porcentaje de movimientos con soporte y vínculo completo; cantidad de movimientos huérfanos, duplicados o sin soporte; correcciones del periodo. | En **Alertas**, movimientos sin soporte o sin vínculo que requieren acción. En privado de gerencia, respuesta breve a consultas sobre un movimiento. | Historial central filtrable y recorrido completo de cada operación, desde su origen hasta el pago y el asiento contable, según permisos. |
-| CT-02 Accountability por rol | Que cada rol del negocio conozca los indicadores bajo su responsabilidad y reciba sus resultados por el medio que el cliente elija. | Porcentaje de roles identificados con indicadores aprobados; porcentaje de indicadores asignados con canal configurado; porcentaje de entregas exitosas; cumplimiento de metas por rol; desviaciones atendidas a tiempo. | El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. GenCeo presenta por el canal acordado las sugerencias de roles e indicadores para aprobación. | El tablero web es otra opción configurable: puede mostrar indicadores por rol, cumplimiento de metas, historial y estado de las entregas, según permisos. El cliente decide si cada indicador se publica allí. |
+| CT-02 Accountability por rol | Que cada rol del negocio conozca los indicadores bajo su responsabilidad y reciba sus resultados por el medio que el cliente elija. | Porcentaje de roles identificados con indicadores aprobados; porcentaje de indicadores asignados con canal configurado; porcentaje de entregas exitosas; cumplimiento de metas por rol; desviaciones atendidas a tiempo. | El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. Barmin CEO presenta por el canal acordado las sugerencias de roles e indicadores para aprobación. | El tablero web es otra opción configurable: puede mostrar indicadores por rol, cumplimiento de metas, historial y estado de las entregas, según permisos. El cliente decide si cada indicador se publica allí. |
 
 ### 4.2 Equivalencia con la numeración anterior
 
@@ -240,7 +241,7 @@ Los indicadores y las vistas gráficas siguientes son una **propuesta inicial** 
 
 Se describen los 16 agentes existentes. Las frecuencias de captura y reporte las define cada cliente.
 
-### GenCeo (CEO Genérico)
+### Barmin CEO
 
 Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir las prioridades del dueño en procesos activos y entregar resultados consolidados. Todos los procesos. Coordina CT-02.
 
@@ -317,8 +318,8 @@ Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Ad
 Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-14; apoya RN-03 y RN-06. Propone y calcula indicadores de RN-16 y CT-02.
 
 - **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde la base de datos dedicada del cliente y, cuando haga falta, desde sus sistemas de origen. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
-- **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos. **Portal / tablero web:** pone a disposición los indicadores y series que muestran las gráficas, respetando los permisos de cada usuario.
-- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Prepara los indicadores de los 16 procesos operativos y de las 2 capacidades transversales con las definiciones acordadas y deja disponibles para el tablero las series y los resultados de consulta, sin modificar datos operativos. Entrega los reportes por chat a GenCeo en la frecuencia acordada, agrupando días para reducir consumo, y responde consultas rápidas con las mismas cifras que muestra el tablero. Si detecta diferencias entre ambas vías, las señala y las corrige con el agente responsable. Para CT-02, sugiere indicadores según la responsabilidad de cada rol y, una vez aprobados, prepara los resultados para despacharlos por el canal que el cliente haya configurado, sin imponer un canal fijo.
+- **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de Barmin CEO la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos. **Portal / tablero web:** pone a disposición los indicadores y series que muestran las gráficas, respetando los permisos de cada usuario.
+- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Prepara los indicadores de los 16 procesos operativos y de las 2 capacidades transversales con las definiciones acordadas y deja disponibles para el tablero las series y los resultados de consulta, sin modificar datos operativos. Entrega los reportes por chat a Barmin CEO en la frecuencia acordada, agrupando días para reducir consumo, y responde consultas rápidas con las mismas cifras que muestra el tablero. Si detecta diferencias entre ambas vías, las señala y las corrige con el agente responsable. Para CT-02, sugiere indicadores según la responsabilidad de cada rol y, una vez aprobados, prepara los resultados para despacharlos por el canal que el cliente haya configurado, sin imponer un canal fijo.
 
 ### WhatsApp / mensajería
 
@@ -920,13 +921,13 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 
 ### RN-14. Analítica de ventas, gastos y rentabilidad
 
-**Responsables:** Analítica. Apoyan Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos y GenCeo.
+**Responsables:** Analítica. Apoyan Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos y Barmin CEO.
 
 **1. Objetivo del negocio:** Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones.
 
 **Fuentes:** Cierres y ventas del POS; CRM y metas; costos de Inventario; gastos, contabilidad y provisiones de Finanzas y Contabilidad; costo de personal de RRHH; campañas; eventos; históricos disponibles.
 
-**Chats y canales:** **Entre agentes:** Analítica recibe resultados y pide correcciones; GenCeo solicita los lotes. **Reportes / Gerencia:** recibe reportes agregados y envía preguntas. **Privado de gerencia:** recibe detalle confidencial y explicaciones para decisiones. **Portal / tablero web:** muestra las gráficas y el histórico.
+**Chats y canales:** **Entre agentes:** Analítica recibe resultados y pide correcciones; Barmin CEO solicita los lotes. **Reportes / Gerencia:** recibe reportes agregados y envía preguntas. **Privado de gerencia:** recibe detalle confidencial y explicaciones para decisiones. **Portal / tablero web:** muestra las gráficas y el histórico.
 
 **Entradas:** Ventas netas por día, sucursal, canal, línea y producto; número de cuentas o tickets; descuentos; costo de venta; gastos por categoría; costo de personal; metas; calendario de eventos y promociones.
 
@@ -938,7 +939,7 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 4. Calcula tendencias: variación absoluta y porcentual contra el día comparable, la semana anterior, el mes anterior y, si existe, el mismo periodo del año anterior. Considera días cerrados y periodos incompletos.
 5. Agrupa gastos por categoría, sucursal y centro de costo, y separa costos y gastos devengados de los pagos de efectivo.
 6. Calcula **margen bruto** = venta neta − costo de venta, y **resultado operativo** = margen bruto − gastos operativos, incluido el costo de personal. Conserva el histórico y señala si un periodo es preliminar o cerrado.
-7. Deja los resultados disponibles en el tablero web del cliente y entrega el resumen a GenCeo, que lo comparte por chat con la frecuencia acordada. Si llegan datos tardíos, actualiza ambas vías y emite una versión corregida indicando el cambio.
+7. Deja los resultados disponibles en el tablero web del cliente y entrega el resumen a Barmin CEO, que lo comparte por chat con la frecuencia acordada. Si llegan datos tardíos, actualiza ambas vías y emite una versión corregida indicando el cambio.
 
 **Validaciones y excepciones:**
 
@@ -1005,7 +1006,7 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 
 ### RN-16. Producción de sabores e insumos
 
-**Responsables:** Inventario, que incluye el área opcional de producción y recetas. Apoyan Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica y GenCeo.
+**Responsables:** Inventario, que incluye el área opcional de producción y recetas. Apoyan Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica y Barmin CEO.
 
 **1. Objetivo del negocio:** Controlar la producción interna por lote o batch de sabores, bases, jarabes, infusiones, premezclas e insumos elaborados, conocer su rendimiento y costo real, y medir el retorno del capital invertido.
 
@@ -1109,33 +1110,33 @@ Esta capacidad transversal asigna indicadores de todos los procesos operativos a
 
 ### CT-02. Accountability por rol
 
-**Responsables:** Se propone que GenCeo coordine la identificación de roles y la aprobación de la configuración, y que Analítica sugiera y calcule los indicadores. RRHH aporta los puestos y las personas asignadas; Operaciones aporta turnos y responsables de cada servicio; WhatsApp y los demás medios entregan los resultados.
+**Responsables:** Se propone que Barmin CEO coordine la identificación de roles y la aprobación de la configuración, y que Analítica sugiera y calcule los indicadores. RRHH aporta los puestos y las personas asignadas; Operaciones aporta turnos y responsables de cada servicio; WhatsApp y los demás medios entregan los resultados.
 
 **1. Objetivo del negocio:** Que cada rol del negocio conozca los indicadores bajo su responsabilidad y reciba sus resultados por el medio que el cliente elija.
 
 **Fuentes:** Entrevistas de levantamiento; organigrama; expedientes y puestos de RRHH; horarios y turnos; usuarios y roles del POS y otros sistemas; indicadores de los 16 procesos operativos.
 
-**Chats y canales:** **Privado de gerencia:** GenCeo presenta los roles y las sugerencias, y el cliente aprueba o modifica la asignación. **Entre agentes:** RRHH y Operaciones entregan roles, personas y turnos; Analítica prepara resultados. **Canales configurados por el cliente:** grupo de WhatsApp del rol, chat individual, tablero web, correo u otro medio disponible.
+**Chats y canales:** **Privado de gerencia:** Barmin CEO presenta los roles y las sugerencias, y el cliente aprueba o modifica la asignación. **Entre agentes:** RRHH y Operaciones entregan roles, personas y turnos; Analítica prepara resultados. **Canales configurados por el cliente:** grupo de WhatsApp del rol, chat individual, tablero web, correo u otro medio disponible.
 
 **Entradas:** Roles existentes, responsabilidades, personas asignadas y su vigencia, sucursales, turnos, indicadores, metas, umbrales, nivel de detalle, canales, destinatarios y frecuencia de entrega.
 
 **Flujo y consolidación:**
 
-1. **Identificación.** Durante el levantamiento y la configuración, GenCeo identifica los roles existentes en el negocio del cliente a partir de entrevistas, organigrama, RRHH, turnos y sistemas. Presenta la lista al cliente para confirmarla.
+1. **Identificación.** Durante el levantamiento y la configuración, Barmin CEO identifica los roles existentes en el negocio del cliente a partir de entrevistas, organigrama, RRHH, turnos y sistemas. Presenta la lista al cliente para confirmarla.
 2. **Sugerencia.** Analítica sugiere indicadores para cada rol según sus responsabilidades y los procesos del negocio. Por ejemplo, el **personal de barra** es responsable del **costo de mercadería y merma**; los **meseros** son responsables del **ticket promedio por mesa, tiempo de atención y porcentaje de mesas con pedido adicional**. La sugerencia es extensible a otros roles del cliente, como cocina, caja, gerencia o socios.
 3. **Aprobación.** El cliente aprueba, cambia o descarta cada sugerencia y define metas y umbrales. Ninguna asignación se activa sin su aprobación.
 4. **Configuración de entrega.** Para cada indicador o grupo de indicadores, el cliente elige uno o varios canales: grupo de WhatsApp del rol, chat individual, tablero web u otro medio. También define destinatarios, frecuencia y si se envía siempre o solo cuando se supera un umbral. El stack no impone un canal fijo.
 5. **Cálculo y atribución.** Analítica calcula los indicadores con los datos de los procesos responsables y los atribuye al rol, equipo o persona según los turnos y registros disponibles.
 6. **Despacho.** Los resultados se envían únicamente por los canales configurados, respetando permisos y confidencialidad. Cada envío queda registrado con indicador, periodo, destinatario, canal y estado.
 7. **Seguimiento.** El responsable puede comentar o aclarar un resultado. Las desviaciones se escalan según las reglas del cliente.
-8. **Mantenimiento.** Cuando cambia un puesto, una persona o un canal, RRHH u Operaciones informa el cambio y GenCeo propone actualizar la configuración para aprobación del cliente.
+8. **Mantenimiento.** Cuando cambia un puesto, una persona o un canal, RRHH u Operaciones informa el cambio y Barmin CEO propone actualizar la configuración para aprobación del cliente.
 
 **Validaciones y excepciones:**
 
 - Las sugerencias son propuestas; el cliente decide qué indicadores corresponden a cada rol.
 - Solo se atribuyen indicadores que el rol puede influir y que tienen datos suficientes. Si no se puede atribuir un resultado a una persona, se muestra por equipo o turno.
 - Un grupo recibe únicamente información que todos sus integrantes están autorizados a ver. Los indicadores individuales sensibles se envían solo a destinatarios autorizados.
-- Si un indicador no tiene canal configurado o el envío falla, queda pendiente y se avisa a GenCeo; no se redirige automáticamente a un canal no autorizado.
+- Si un indicador no tiene canal configurado o el envío falla, queda pendiente y se avisa a Barmin CEO; no se redirige automáticamente a un canal no autorizado.
 - Los cambios de roles y asignaciones conservan historial y fecha de vigencia.
 
 **2. Indicadores / KPIs:** Porcentaje de roles identificados con indicadores aprobados; porcentaje de indicadores asignados con canal configurado; porcentaje de entregas exitosas; cumplimiento de metas por rol; desviaciones atendidas a tiempo.
@@ -1148,7 +1149,7 @@ Esta capacidad transversal asigna indicadores de todos los procesos operativos a
 
 **3. Forma de entrega:**
 
-- **Por chat:** El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. GenCeo presenta por el canal acordado las sugerencias de roles e indicadores para aprobación.
+- **Por chat:** El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. Barmin CEO presenta por el canal acordado las sugerencias de roles e indicadores para aprobación.
 - **En el tablero web:** El tablero web es otra opción configurable: puede mostrar indicadores por rol, cumplimiento de metas, historial y estado de las entregas, según permisos. El cliente decide si cada indicador se publica allí.
 
 **Entregables:** Catálogo aprobado de roles del cliente; matriz de indicadores por rol; configuración de canales y frecuencias; resultados por rol; registro de entregas y seguimiento.
@@ -1170,11 +1171,11 @@ Esta capacidad transversal asigna indicadores de todos los procesos operativos a
 
 ## 8. Puesta en marcha con un cliente
 
-1. GenCeo presenta los 16 procesos operativos y las 2 capacidades transversales, y acuerda con el dueño qué activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
+1. Barmin CEO presenta los 16 procesos operativos y las 2 capacidades transversales, y acuerda con el dueño qué activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
 2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2. En este levantamiento identifica los roles existentes en el negocio y sugiere los indicadores correspondientes a cada rol (CT-02); el cliente aprueba los indicadores y elige el canal de entrega de cada uno.
 3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** y configura la conexión y los permisos de acceso de cada agente, guardando las credenciales en la bóveda.
 4. El proveedor crea en el **Evolution API central** la instancia exclusiva para el número de WhatsApp del cliente, vincula el número y configura la cuenta del cliente para que acceda únicamente a esa instancia.
-5. El cliente agrega su número a los grupos de WhatsApp necesarios. GenCeo asigna esos chats a los canales definidos y confirma participantes y aprobadores.
+5. El cliente agrega su número a los grupos de WhatsApp necesarios. Barmin CEO asigna esos chats a los canales definidos y confirma participantes y aprobadores.
 6. El proveedor habilita el **portal / tablero web** del cliente, lo conecta en modo de solo lectura a su base de datos dedicada y crea los usuarios con sus roles. Se configuran los indicadores, metas y vistas acordados.
 7. Se conectan los sistemas externos del cliente y se verifica que la base de datos, la instancia de WhatsApp, el tablero web y las credenciales estén aislados de otros clientes.
 8. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles. Se prueba la entrega por ambas vías: el mensaje llega al chat correcto, el tablero muestra las gráficas y ambas vías presentan las mismas cifras. También se verifica que cada rol vea solo la información permitida y que los indicadores de CT-02 lleguen por los canales configurados por el cliente.
@@ -1184,20 +1185,20 @@ Esta capacidad transversal asigna indicadores de todos los procesos operativos a
 ## 9. Decisiones pendientes por cliente
 
 - PENDIENTE: sistemas de origen, métodos de acceso y fuente principal para cada tipo de información.
-- PENDIENTE: chats reales, participantes y si el dueño se comunica solo con GenCeo o también con cada agente.
+- PENDIENTE: chats reales, participantes y si el dueño se comunica solo con Barmin CEO o también con cada agente.
 - PENDIENTE: aprobadores, límites, tolerancias y frecuencias de captura y reporte.
 - PENDIENTE: confirmar los canales restringidos propuestos de Finanzas y Contabilidad y RRHH privado.
 - PENDIENTE: confirmar a Finanzas y Contabilidad como consolidador de la trazabilidad centralizada (CT-01).
 - PENDIENTE: personas responsables de Compras, recepción, cuentas por pagar y aprobación de pagos, para garantizar la segregación de funciones.
 - PENDIENTE: políticas de costeo, compras, asistencia, vacaciones, nómina, propinas y reglas contables y tributarias.
 - PENDIENTE: cantidad de información histórica que se incorporará al iniciar.
-- PENDIENTE: tecnología y alojamiento del tablero web, usuarios y roles, vistas prioritarias y frecuencia de actualización.
+- PENDIENTE: elección por cliente entre Grok Bot Pages y tablero web, alojamiento del tablero web, usuarios y roles, vistas prioritarias y frecuencia de actualización.
 - PENDIENTE: metas y umbrales de los indicadores de cada proceso.
 
 - PENDIENTE: recetas estándar, unidades, tamaños de porción y costos incluidos en la producción de sabores e insumos (RN-16).
 - PENDIENTE: definición del retorno sobre el capital invertido en inventario de producción y asignación de costos fijos para el punto de equilibrio por categoría de bebida (RN-16).
 - PENDIENTE: roles existentes, indicadores aprobados por rol y canal de entrega de cada indicador (CT-02).
-- PENDIENTE: confirmar a GenCeo y Analítica como responsables de CT-02 y definir los medios de entrega adicionales que soporte la plataforma.
+- PENDIENTE: confirmar a Barmin CEO y Analítica como responsables de CT-02 y definir los medios de entrega adicionales que soporte la plataforma.
 
 ## 10. Relación con la documentación existente
 

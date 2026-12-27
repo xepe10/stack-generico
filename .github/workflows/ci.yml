@@ -1,4 +1,4 @@
-name: reglas-del-stack-generico
+name: reglas-de-barmin
 on:
   pull_request:
     branches: [main]

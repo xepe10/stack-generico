@@ -1,6 +1,6 @@
-# Plantilla de cliente
+# Barmin — Plantilla de cliente
 
-Se copia al repo privado del cliente (`stack-<slug>`) como `clients/<slug>/`, con el skill `baseline/ceo/skills/generar-skills-cliente.md` de GenCeo.
+Se copia al repo privado del cliente (`stack-<slug>`) como `clients/<slug>/`, con el skill `baseline/ceo/skills/generar-skills-cliente.md` de Barmin CEO.
 
 | Archivo | Para qué |
 |---|---|

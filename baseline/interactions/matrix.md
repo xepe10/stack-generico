@@ -12,8 +12,8 @@
 | Caja → Analítica | Ventas |
 | Inventario → Analítica | Licor al costo |
 | Bancos → {app_finanzas} | Puente banco→{app_finanzas} |
-| Analítica → GenCeo → Dueño | Lotes de jueves y lunes (ventas y licor al costo) |
-| Dueño ↔ GenCeo | Solicitudes y aprobaciones |
+| Analítica → Barmin CEO → Dueño | Lotes de jueves y lunes (ventas y licor al costo) |
+| Dueño ↔ Barmin CEO | Solicitudes y aprobaciones |
 
 Además, de las conversaciones de los bots (CONV-Caja, CONV-Bancos): Caja → Bancos (lotes de tarjeta del cierre) y Bancos → Caja (LIQ con el OK del dueño).
 

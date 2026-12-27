@@ -1,4 +1,4 @@
-# Despliegue en Supabase (PG17)
+# Barmin — Despliegue en Supabase (PG17)
 Migraciones 01..18 generadas por `build_supabase.py` desde `../src` (originales intactos).
 Aplicadas el 2026-12-07 vía apply_migration. Adaptaciones:
 1. Se quitan BEGIN/COMMIT (cada migración es una transacción).

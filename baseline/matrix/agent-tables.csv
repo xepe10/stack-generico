@@ -1,7 +1,7 @@
 tabla,esquema,dueno,lectores,estado_asignacion,estado_tabla,dueno_texto_anexo_a,lectores_texto_anexo_a
-platform.tenants,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo y los demás agentes
-platform.branches,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo y los demás agentes
-platform.app_users,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo
+platform.tenants,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,Barmin CEO y los demás agentes
+platform.branches,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,Barmin CEO y los demás agentes
+platform.app_users,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,Barmin CEO
 platform.tenant_modules,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
 platform.tenant_configs,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
 platform.date_attribution_rules,platform,operador-plataforma,inventario,,desplegada,Operador de la plataforma,Inventario
@@ -11,10 +11,10 @@ platform.raw_ingestions,platform,conectores-sistema,whatsapp;agente-de-cada-fuen
 platform.process_catalog,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
 platform.process_releases,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
 platform.tenant_process_pins,platform,operador-plataforma,todos,,desplegada,Operador de la plataforma,Todos los agentes
-platform.tenant_agents,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,GenCeo
-platform.agent_runs,platform,sistema,cada-agente;ceo,bitácora de ejecuciones,desplegada,Sistema (bitácora de ejecuciones),Cada agente registra sus propias ejecuciones; GenCeo
-platform.approval_requests,platform,agente-solicitante,ceo,,desplegada,El agente que propone la acción crea la solicitud,GenCeo (enruta al dueño)
-platform.audit_log,platform,sistema,ceo,bitácora inmutable,desplegada,Sistema (bitácora inmutable),GenCeo
+platform.tenant_agents,platform,operador-plataforma,ceo,,desplegada,Operador de la plataforma,Barmin CEO
+platform.agent_runs,platform,sistema,cada-agente;ceo,bitácora de ejecuciones,desplegada,Sistema (bitácora de ejecuciones),Cada agente registra sus propias ejecuciones; Barmin CEO
+platform.approval_requests,platform,agente-solicitante,ceo,,desplegada,El agente que propone la acción crea la solicitud,Barmin CEO (enruta al dueño)
+platform.audit_log,platform,sistema,ceo,bitácora inmutable,desplegada,Sistema (bitácora inmutable),Barmin CEO
 platform.data_quality_issues,platform,agente-que-detecta,analitica,,desplegada,Agente del área que detecta el problema,Analítica
 core.attachments,core,whatsapp,caja-pos;agente-creador,propuesta,desplegada,WhatsApp para las fotos de corte (propuesta),Caja; el agente que creó cada adjunto
 core.business_units,core,caja-pos,todos,decidido 8/12/2026,desplegada,Caja (decidido 8/12/2026),Todos los agentes
@@ -82,13 +82,13 @@ fin.petty_cash_funds,fin,finanzas-contabilidad,analitica,decidido,desplegada,Fin
 fin.petty_cash_vouchers,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
 fin.petty_cash_counts,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
 fin.petty_cash_replenishments,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
-fin.partners,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.partner_capital_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.partner_loans,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.partner_loan_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.profit_distributions,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.distribution_runs,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
-fin.distribution_lines,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,GenCeo (decidido),Finanzas y Contabilidad; Analítica
+fin.partners,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_capital_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_loans,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.partner_loan_movements,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.profit_distributions,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.distribution_runs,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
+fin.distribution_lines,fin,ceo,finanzas-contabilidad;analitica,decidido,desplegada,Barmin CEO (decidido),Finanzas y Contabilidad; Analítica
 fin.budgets,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
 fin.kpi_definitions,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
 fin.kpi_values,fin,finanzas-contabilidad,analitica,decidido,desplegada,Finanzas y Contabilidad (decidido),Analítica
