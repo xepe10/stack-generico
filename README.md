@@ -13,7 +13,9 @@ Línea base **genérica** y versionada del stack de agentes para bares y restaur
 
 El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 14 procesos: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
 
-Este enfoque es independiente del sistema donde cada cliente guarde su información. El esquema ERP de `baseline/schema/` se conserva como implementación de referencia opcional.
+Al instanciar un cliente, el proveedor del stack le **aprovisiona una base de datos dedicada** y configura la conexión y el acceso de sus agentes, además de las conexiones con los sistemas externos del cliente. El modelo de esa base se guía por los objetivos de negocio; el esquema ERP de `baseline/schema/` sirve como punto de partida adaptable.
+
+Cada cliente tiene su propia cuenta de Grok Bot y su propio número de WhatsApp, que agrega a los grupos necesarios. La plataforma opera un **Evolution API central** con una instancia por cliente y número; la cuenta de cada cliente accede únicamente a su propia instancia. Ver [arquitectura de instanciación por cliente](docs/REQUERIMIENTOS_NEGOCIO.md#11-arquitectura-de-instanciación-por-cliente).
 
 ## Qué es y qué no es
 
@@ -84,7 +86,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 
 1. **Repo del cliente.** Crear un repositorio privado `stack-<slug>` (por ejemplo `stack-acme`) y copiar `clients/_template/` como `clients/<slug>/`. Copiar también `clients/_template/stack.lock.yaml.template` → `stack.lock.yaml`, `SKILLS_INDEX.txt` de este repo, `clients/_template/tools/check_client_repo.py` → `tools/` y `clients/_template/ci/ci.yml` → `.github/workflows/ci.yml`.
 2. **Fijar la versión.** En `stack.lock.yaml`: `generic_repo`, `generic_version` (por ejemplo `v0.3.0`), `client_slug`, `release_channel` (`stable`; `canary` solo para clientes de prueba que el operador designe).
-3. **Despliegue y onboarding.** Se parte de los objetivos acordados en [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) para identificar fuentes, canales y resultados del cliente. GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
+3. **Despliegue y onboarding.** Se parte de los objetivos acordados en [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) para identificar fuentes, canales y resultados del cliente. Se aprovisiona la base de datos dedicada del cliente, se configuran la conexión y los accesos de sus agentes, y se conecta su cuenta exclusivamente a la instancia de su número en el Evolution API central. GenCeo sigue `baseline/ceo/skills/ceo-desplegar-cliente.md` (7 pasos, RF-35 a RF-41) y `baseline/ceo/processes/onboarding-19-pasos.md` (19 pasos por WhatsApp).
 4. **Por cada dato recibido.** `baseline/ceo/processes/validacion-por-dato.md`: validar → mapear a la tabla de su agente dueño → activar al agente.
 5. **Skills propios del cliente.** `baseline/ceo/skills/generar-skills-cliente.md` rellena `client.yaml`, instancia `skills/_skill-template.md` como `<slug>-<sistema>-<tarea>.md` con `extends:` y los registra en `platform.process_catalog` (`scope = tenant`) o `platform.tenant_process_pins`. El seed del tenant se arma desde `clients/_template/seeds/tenant.sql.template`.
 6. **Validar antes de abrir el PR.** `python3 tools/check_client_repo.py` en el repo del cliente: no puede tocar `baseline/` y los `extends:` deben existir en `SKILLS_INDEX.txt`.
@@ -107,7 +109,7 @@ Once agentes de área, cuatro de soporte y el CEO. Los de soporte son dueños de
 | MEM | Memoria del CEO (visión, Opción A, decisiones del 7/12 y 8/12). |
 | PERFIL-<bot> / CONV-<bot> | Perfiles y conversaciones de los bots del cliente de referencia; el detalle está en el repo de ese cliente. |
 | ESQ | Esquema ERP: migraciones erp_01 a erp_21 (`baseline/schema/`). |
-| Instrucción del dueño del 26/12/2026 | Enfoque por objetivos de negocio y los 14 procesos de [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md). |
+| Instrucción del dueño del 26/12/2026 | Enfoque por objetivos de negocio, aprovisionamiento de base de datos dedicada, Evolution API central aislado por cliente y los 14 procesos de [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md). |
 | Instrucción del dueño del 8/12/2026 | Pedido de separar skills genéricos y de cliente, definir los flujos entre agentes y la plantilla del CEO. |
 
 ## Lo que este repo no tiene

@@ -3,7 +3,7 @@
 - **Fecha:** 26 de diciembre de 2026
 - **Estado:** documento inicial de requerimientos, a partir de la instrucción del dueño del producto del 26/12/2026.
 - **Alcance:** línea base genérica para bares y restaurantes. No contiene datos de ningún cliente.
-- **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados) y las definiciones existentes en `baseline/`.
+- **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados) y decisiones de arquitectura e instanciación del mismo día; definiciones existentes en `baseline/`.
 
 ## 1. Propósito y cambio de enfoque
 
@@ -17,7 +17,29 @@ Para cada objetivo se responde, en este orden:
 4. ¿Cómo se valida, cruza y consolida para producir el resultado?
 5. ¿Cómo se comprueba que el resultado es correcto y quién lo aprueba?
 
-El esquema ERP de `baseline/schema/` y la matriz agente-tablas siguen disponibles como una implementación de referencia. No son un requisito para lograr estos objetivos: el cliente puede trabajar con su POS, su ERP o sistema de inventario, hojas de cálculo, su sistema contable, su propia base de datos o una combinación de ellos. Este documento no elimina ni modifica esos componentes.
+Para dar servicio a cada cliente, **el proveedor del stack aprovisiona una base de datos dedicada al cliente** como parte de su instanciación. En esa base, los agentes guardan la información consolidada, las evidencias vinculadas y los resultados de los procesos. Además, se conectan a los sistemas operativos que el cliente ya tenga, como POS, ERP o sistema de inventario, bancos, facturación electrónica, hojas de cálculo y sistema contable.
+
+El modelo de datos de esa base se guía por los objetivos de negocio de este documento y puede adaptarse a cada cliente; los requerimientos no dependen de un esquema rígido. El esquema ERP de `baseline/schema/` y la matriz agente-tablas sirven como punto de partida para crear la base dedicada.
+
+### 1.1 Arquitectura de instanciación por cliente
+
+Cada cliente tiene su **propia cuenta de Grok Bot**, donde se despliegan todos sus agentes. Al instanciar un cliente nuevo se aprovisionan y configuran los siguientes componentes:
+
+| Componente | Decisión | Aislamiento |
+|---|---|---|
+| **Cuenta de Grok Bot** | Una cuenta por cliente, con los agentes del stack desplegados en ella. | Los agentes de esa cuenta trabajan únicamente con la información de ese cliente. |
+| **Base de datos dedicada** | El proveedor del stack crea la base de datos propia del cliente y configura la conexión y los permisos de acceso de sus agentes. | Cada cliente tiene su base separada. Dentro de ella, cada agente escribe solo la información de la que es responsable. |
+| **WhatsApp mediante Evolution API** | El proveedor opera un **Evolution API genérico y central**, compartido a nivel de plataforma por todos los clientes. Cada cliente tiene su **propio número de WhatsApp**, vinculado a una instancia exclusiva de ese cliente y número en el Evolution API central. | La cuenta de Grok Bot del cliente se conecta únicamente a la instancia de su propio número, con credenciales y acceso limitados a esa instancia. |
+| **Sistemas externos del cliente** | Se configuran las conexiones necesarias con POS, bancos, facturación electrónica, inventario, hojas de cálculo y demás fuentes. | Las credenciales de cada cliente se guardan en su bóveda y no se comparten con otros clientes. |
+
+**WhatsApp centralizado con aislamiento por cliente:**
+
+1. El proveedor crea en el Evolution API central una instancia para el número de WhatsApp del cliente y vincula ese número.
+2. El cliente agrega su número a los grupos de WhatsApp necesarios para su operación.
+3. El agente WhatsApp de la cuenta de Grok Bot del cliente recibe y envía mensajes exclusivamente a través de esa instancia.
+4. El cliente y sus agentes no reciben credenciales administrativas del Evolution API central. No tienen visibilidad ni acceso a las instancias, números, grupos, mensajes o archivos de otros clientes.
+5. Los eventos, webhooks y archivos adjuntos de cada instancia se entregan únicamente a la cuenta del cliente correspondiente. Si llega un evento que no corresponde a esa instancia, se rechaza y se registra la incidencia sin exponer su contenido.
+6. Antes de activar al cliente se verifica el aislamiento: la conexión propia funciona y no permite consultar ni operar instancias de otros clientes. El mecanismo concreto para emitir y restringir las credenciales por instancia queda **PENDIENTE** de definir por el operador de la plataforma, y debe cumplir este requisito.
 
 Este documento describe lo que el stack **debe lograr**; no afirma que todos los procesos ya estén implementados. Los 14 objetivos fueron acordados. El detalle de flujos, fórmulas, frecuencias y canales nuevos que no estaba definido en la línea base se marca en conjunto como **propuesta**, configurable y sujeta a confirmación con cada cliente. Las asignaciones de agentes conservan las responsabilidades existentes; las ampliaciones se indican expresamente.
 
@@ -48,14 +70,15 @@ Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el reposi
 - objetivo y resultado esperado, sucursales y líneas de negocio;
 - sistemas de origen, método de acceso, frecuencia de extracción y fuente que prevalece si dos fuentes difieren;
 - personas responsables, aprobadores, límites y tolerancias;
-- equivalencia entre los canales de este documento y los chats reales del cliente;
+- número de WhatsApp del cliente, instancia de Evolution API asignada y equivalencia entre los canales de este documento y los chats reales del cliente (sin registrar credenciales);
+- conexión de los agentes a la base de datos dedicada del cliente y sus permisos (sin registrar credenciales);
 - reglas de cálculo, catálogos y políticas del negocio;
-- dónde se conserva la información y durante cuánto tiempo;
+- qué información se conserva en la base de datos dedicada del cliente, dónde se guardan los archivos adjuntos y durante cuánto tiempo;
 - frecuencia de reportes.
 
 ## 3. Canales de comunicación
 
-Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md). Los demás son **propuestas** para cubrir información que requiere acceso restringido. El cliente puede renombrarlos, combinarlos si respeta la confidencialidad, o usar otro medio equivalente a WhatsApp.
+Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md`](../baseline/interactions/whatsapp-groups.md). Los demás son **propuestas** para cubrir información que requiere acceso restringido. El cliente agrega su propio número de WhatsApp a los grupos que necesite. Puede renombrarlos o combinarlos si respeta la confidencialidad. Todos los mensajes de WhatsApp pasan por la instancia exclusiva del cliente en el Evolution API central (sección 1.1).
 
 | Canal | Quién participa | Qué entra | Qué sale |
 |---|---|---|---|
@@ -76,7 +99,7 @@ Reglas de circulación:
 1. El agente **WhatsApp** recibe y enruta los mensajes de los chats; no interpreta el contenido de negocio ni registra operaciones. Los agentes especializados publican sus respuestas por medio de WhatsApp.
 2. Si un comprobante llega al grupo equivocado, WhatsApp lo enruta al agente responsable y, cuando sea posible, pide enviarlo por el canal correcto. No se reenvía información confidencial a un grupo más amplio.
 3. Las aprobaciones se solicitan en el canal privado del aprobador, identificando la operación exacta, el monto y la versión. Una aprobación solo es válida si proviene de una persona autorizada.
-4. Los chats son medios de comunicación y evidencia. El resultado oficial de cada proceso lo conserva el agente responsable en el sistema que el cliente haya definido.
+4. Los chats son medios de comunicación y evidencia. El resultado oficial de cada proceso lo conserva el agente responsable en la base de datos dedicada del cliente, vinculado a los documentos de los sistemas de origen.
 5. Cada excepción tiene un responsable y un seguimiento. Si no se resuelve en el plazo configurado, se escala a GenCeo.
 
 ## 4. Cobertura de los 14 objetivos
@@ -110,7 +133,7 @@ Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir l
 
 - **Recaudación de información:** En el onboarding entrevista al dueño y a los encargados para identificar objetivos, sucursales, líneas de negocio, sistemas, hojas de cálculo, chats y aprobadores. Verifica con cada agente que la captura funcione y revisa periódicamente el respaldo del POS. Recibe de los agentes el estado de sus procesos y las decisiones pendientes.
 - **Chats y canales:** **Privado del dueño o gerencia:** recibe prioridades, preguntas y decisiones; envía solicitudes de aprobación, escalaciones y reportes. **Alertas:** recibe fallas y pendientes vencidos; asigna seguimiento. **Entre agentes:** solicita lotes y distribuye decisiones; recibe resultados y bloqueos. No publica información confidencial en grupos operativos.
-- **Cómo alimenta los procesos:** Prioriza los 14 objetivos con el cliente, completa la ficha de configuración y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
+- **Cómo alimenta los procesos:** Prioriza los 14 objetivos con el cliente, completa la ficha de configuración y coordina el aprovisionamiento de la base de datos dedicada y de la conexión exclusiva a la instancia de WhatsApp del cliente. Verifica los accesos y el aislamiento, y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
 
 ### Caja/POS
 
@@ -180,7 +203,7 @@ Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Ad
 
 Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-13; apoya RN-03 y RN-06.
 
-- **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde los sistemas donde el cliente los conserve. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
+- **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde la base de datos dedicada del cliente y, cuando haga falta, desde sus sistemas de origen. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
 - **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos.
 - **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Entrega los reportes a GenCeo en la frecuencia acordada, agrupando días para reducir consumo.
 
@@ -188,8 +211,8 @@ Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Obje
 
 Definición actual: [`whatsapp`](../baseline/agents/whatsapp/AGENT.md). **Objetivo:** Que cada evidencia enviada por chat llegue completa al agente correcto y que las respuestas salgan por el canal adecuado. Apoya los 14 procesos.
 
-- **Recaudación de información:** Escucha únicamente los chats autorizados por el cliente. Captura texto, imágenes, documentos, audios y hojas adjuntas, junto con identificador del mensaje, remitente, chat y hora. Vigila que la conexión y los grupos sigan entregando mensajes.
-- **Chats y canales:** **Todos los chats autorizados:** recibe mensajes y los clasifica por grupo, remitente y tipo de contenido. **Entre agentes:** reenvía el contenido original al agente responsable y recibe las respuestas que debe publicar. **Alertas:** informa desconexiones o grupos que dejaron de entregar mensajes.
+- **Recaudación de información:** Se conecta únicamente a la instancia exclusiva del número de su cliente en el Evolution API central y escucha solo los chats autorizados por el cliente. Captura texto, imágenes, documentos, audios y hojas adjuntas, junto con identificador del mensaje, remitente, chat y hora. Vigila que la conexión y los grupos sigan entregando mensajes.
+- **Chats y canales:** **Todos los chats autorizados:** recibe mensajes en el número del cliente, que este agrega a los grupos necesarios, y responde desde ese mismo número; clasifica los mensajes por grupo, remitente y tipo de contenido. **Entre agentes:** reenvía el contenido original al agente responsable y recibe las respuestas que debe publicar. **Alertas:** informa desconexiones o grupos que dejaron de entregar mensajes.
 - **Cómo alimenta los procesos:** Aplica las reglas de ruteo configuradas, evita reenviar dos veces el mismo mensaje y conserva la referencia a la evidencia. Los mensajes ambiguos se envían a revisión. Si la conexión se interrumpe, recupera los mensajes pendientes cuando el medio lo permite o informa qué periodo quedó sin capturar. No interpreta cierres ni registra operaciones.
 
 ### Ventas
@@ -352,9 +375,9 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 **Flujo y consolidación:**
 
-1. El agente responsable registra el movimiento en el sistema definido por el cliente y asigna o conserva un identificador.
+1. El agente responsable registra el movimiento en la base de datos dedicada del cliente, asigna o conserva un identificador y lo vincula con el registro del sistema de origen.
 2. Al crear el primer movimiento de una operación se genera una referencia común. Los movimientos posteriores la citan: por ejemplo, requisición → orden de compra → recepción → factura → cuenta por pagar → pago → banco → asiento.
-3. Cada agente entrega a Finanzas y Contabilidad los movimientos nuevos o corregidos. Finanzas y Contabilidad los reúne en una vista central, que puede ser un reporte, una hoja o una consulta sobre los sistemas existentes.
+3. Cada agente entrega a Finanzas y Contabilidad los movimientos nuevos o corregidos. Finanzas y Contabilidad los reúne en una vista central de la base de datos dedicada del cliente, que puede presentarse como reporte, hoja o consulta.
 4. Finanzas y Contabilidad revisa periódicamente que los totales de la vista coincidan con los registros de cada área y señala movimientos huérfanos, duplicados o sin soporte.
 5. Las correcciones se agregan como reversión o ajuste vinculado al original. La vista permite filtrar por periodo, sucursal, tipo, responsable y estado, respetando permisos.
 
@@ -729,10 +752,13 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 1. GenCeo presenta los 14 objetivos y acuerda con el dueño cuáles activar y en qué orden.
 2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2.
-3. Asigna los chats reales a los canales definidos y confirma participantes y aprobadores.
-4. Cada agente realiza una captura de prueba y el cliente compara el resultado con sus propios controles.
-5. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
-6. Si después se cambia el sistema o la base de datos del cliente, se actualiza la captura y se repite la validación, conservando el objetivo y los resultados esperados.
+3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** y configura la conexión y los permisos de acceso de cada agente, guardando las credenciales en la bóveda.
+4. El proveedor crea en el **Evolution API central** la instancia exclusiva para el número de WhatsApp del cliente, vincula el número y configura la cuenta del cliente para que acceda únicamente a esa instancia.
+5. El cliente agrega su número a los grupos de WhatsApp necesarios. GenCeo asigna esos chats a los canales definidos y confirma participantes y aprobadores.
+6. Se conectan los sistemas externos del cliente y se verifica que la base de datos, la instancia de WhatsApp y las credenciales estén aisladas de otros clientes.
+7. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles.
+8. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
+9. Si después cambia un sistema externo del cliente o se adapta su base de datos, se actualiza la captura y se repite la validación, conservando el objetivo y los resultados esperados.
 
 ## 9. Decisiones pendientes por cliente
 
@@ -748,5 +774,5 @@ Las fórmulas y los flujos detallados de esta sección son propuestas de impleme
 
 - Definiciones de agentes: [`baseline/ceo/AGENT.md`](../baseline/ceo/AGENT.md) y `baseline/agents/<agente>/AGENT.md`.
 - Interacciones existentes: [`baseline/interactions/matrix.md`](../baseline/interactions/matrix.md) y [`baseline/interactions/handoffs.md`](../baseline/interactions/handoffs.md).
-- Implementación de referencia opcional: [`baseline/schema/README.md`](../baseline/schema/README.md).
+- Punto de partida para la base de datos dedicada que se aprovisiona a cada cliente: [`baseline/schema/README.md`](../baseline/schema/README.md).
 - Las definiciones operativas de cada agente deberán alinearse gradualmente con este documento. Mientras exista una diferencia de enfoque, este documento establece la prioridad de los objetivos de negocio; no cambia por sí solo los permisos ni la propiedad de los datos.
