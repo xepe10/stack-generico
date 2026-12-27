@@ -3,7 +3,7 @@
 - **Fecha:** 26 de diciembre de 2026
 - **Estado:** documento inicial de requerimientos, a partir de la instrucción del dueño del producto del 26/12/2026.
 - **Alcance:** línea base genérica para bares y restaurantes. No contiene datos de ningún cliente.
-- **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados originalmente), decisiones de arquitectura e instanciación y reestructuración en 15 procesos operativos y una capacidad transversal del mismo día; definiciones existentes en `baseline/`.
+- **Fuente:** instrucción del dueño del 26/12/2026 (enfoque por objetivos de negocio y los 14 procesos acordados originalmente), decisiones de arquitectura e instanciación y reestructuración en 15 procesos operativos y una capacidad transversal, y posterior incorporación de producción de sabores e insumos y accountability por rol, del mismo día; definiciones existentes en `baseline/`.
 
 ## 1. Propósito y cambio de enfoque
 
@@ -49,7 +49,7 @@ La información se entrega obligatoriamente por **ambas vías**, que son complem
 | Aspecto | Chats | Portal / tablero web del cliente |
 |---|---|---|
 | **Uso** | Conversación con los agentes, envío de comprobantes, consultas rápidas, alertas, solicitudes de aprobación y resúmenes diarios o periódicos. | Consulta cuando el cliente quiera de resultados actuales e históricos, con reportería gráfica y acceso al detalle. |
-| **Contenido** | Mensajes breves: cifras principales, excepciones, pendientes y acciones requeridas. Puede incluir un enlace al tablero. | Gráficas, tablas, comparaciones históricas y detalle de los 15 procesos operativos y de la capacidad transversal. |
+| **Contenido** | Mensajes breves: cifras principales, excepciones, pendientes y acciones requeridas. Puede incluir un enlace al tablero. | Gráficas, tablas, comparaciones históricas y detalle de los 16 procesos operativos y de las 2 capacidades transversales. |
 | **Acceso** | Número de WhatsApp del cliente, mediante su instancia exclusiva de Evolution API, respetando los canales de la sección 3. | Usuarios autorizados del cliente, con inicio de sesión y permisos por rol. |
 
 Ambas vías usan los mismos datos y las mismas definiciones de indicadores, guardados en la base de datos dedicada del cliente. Si un dato se corrige, ambas reflejan la corrección; cada reporte indica su fecha de actualización.
@@ -75,7 +75,9 @@ Cada proceso distingue tres elementos:
 2. **Indicadores / métricas clave (KPIs):** las medidas que produce el proceso para saber si se cumple ese objetivo. Las metas y umbrales de cada indicador los define el cliente.
 3. **Forma de entrega:** qué información se envía o responde por chat y qué información se consulta en el tablero web.
 
-La sección 4.1 resume estos tres elementos para los 15 procesos operativos y la capacidad transversal, y la sección 6 los detalla por separado.
+Además, la capacidad transversal CT-02 permite asignar indicadores a los roles del negocio y despachar sus resultados por el canal que el cliente configure, sin imponer un canal fijo.
+
+La sección 4.1 resume estos tres elementos para los 16 procesos operativos y las 2 capacidades transversales, y la sección 6 los detalla por separado.
 
 Este documento describe lo que el stack **debe lograr**; no afirma que todos los procesos ya estén implementados. Los 14 objetivos originales fueron acordados y posteriormente reorganizados según la sección 4.2. El detalle de flujos, fórmulas, frecuencias y canales nuevos que no estaba definido en la línea base se marca en conjunto como **propuesta**, configurable y sujeta a confirmación con cada cliente. Las asignaciones de agentes conservan las responsabilidades existentes; las ampliaciones se indican expresamente.
 
@@ -112,7 +114,9 @@ Antes de activar un proceso, GenCeo acuerda con el cliente y guarda en el reposi
 - qué información se conserva en la base de datos dedicada del cliente, dónde se guardan los archivos adjuntos y durante cuánto tiempo;
 - frecuencia de reportes y destinatarios de los mensajes por chat;
 - indicadores, metas y umbrales de cada proceso;
-- usuarios del tablero web, sus roles, vistas permitidas y gráficos prioritarios.
+- usuarios del tablero web, sus roles, vistas permitidas y gráficos prioritarios;
+- roles existentes en el negocio, sus responsabilidades y las personas asignadas (CT-02);
+- indicadores aprobados para cada rol y, para cada indicador, canales de entrega elegidos por el cliente, destinatarios, frecuencia y permisos (CT-02).
 
 ## 3. Canales de comunicación
 
@@ -130,6 +134,7 @@ Los seis primeros grupos provienen de [`baseline/interactions/whatsapp-groups.md
 | **Finanzas y Contabilidad** (restringido, propuesto) | Administración, contador, gerencia financiera | Facturas, estados de cuenta, comprobantes de pago, respuestas del contador | Conciliaciones, cuentas por pagar, asientos propuestos, cálculos de impuestos |
 | **RRHH privado** (restringido, propuesto) | Colaborador y RRHH; gerencia solo cuando corresponda | Solicitudes de permisos y vacaciones, justificantes, consultas individuales | Respuestas, saldos, horarios individuales, boletas de pago y detalle individual de propinas |
 | **Portal / tablero web** | Usuarios autorizados del cliente | Consultas y filtros de lectura | Gráficas, indicadores, históricos y detalle según permisos |
+| **Canales configurables por rol** | Personas de cada rol definido por el cliente | Comentarios y aclaraciones sobre sus indicadores | Resultados de los indicadores asignados, enviados por grupo de WhatsApp del rol, chat individual, tablero web, correo u otro medio que el cliente configure |
 | **Entre agentes** (interno) | Agentes del stack | Entregas con el contrato común de la sección 2.1 | Confirmaciones, devoluciones y resultados consolidados |
 | **Proveedores y otros externos** | Proveedor o tercero autorizado | Cotizaciones, confirmaciones, facturas | Solo mensajes aprobados por una persona autorizada |
 
@@ -140,10 +145,11 @@ Reglas de circulación:
 3. Las aprobaciones se solicitan en el canal privado del aprobador, identificando la operación exacta, el monto y la versión. Una aprobación solo es válida si proviene de una persona autorizada.
 4. Los chats son medios de comunicación y evidencia. El resultado oficial de cada proceso lo conserva el agente responsable en la base de datos dedicada del cliente, vinculado a los documentos de los sistemas de origen.
 5. Cada excepción tiene un responsable y un seguimiento. Si no se resuelve en el plazo configurado, se escala a GenCeo.
+6. Los canales indicados para cada proceso son una configuración inicial. Para los resultados de indicadores por rol (CT-02), el cliente elige el canal de cada indicador y puede combinar o cambiar canales sin que el stack imponga uno fijo. Cualquier canal respeta las reglas de confidencialidad y permisos.
 
-## 4. Cobertura de los 15 procesos operativos y la capacidad transversal
+## 4. Cobertura de los 16 procesos operativos y las 2 capacidades transversales
 
-Los 14 objetivos acordados originalmente se reorganizaron en **15 procesos operativos (RN-01 a RN-15)** y **1 capacidad transversal de auditoría y gobierno de datos (CT-01)**. La equivalencia está en la sección 4.2.
+Los 14 objetivos acordados originalmente se reorganizaron y ampliaron a **16 procesos operativos (RN-01 a RN-16)** y **2 capacidades transversales**: CT-01, de auditoría y gobierno de datos, y CT-02, de accountability por rol. La equivalencia está en la sección 4.2.
 
 | # | Proceso operativo | Agente responsable | Agentes de apoyo | Canales principales |
 |---|---|---|---|---|
@@ -162,12 +168,14 @@ Los 14 objetivos acordados originalmente se reorganizaron en **15 procesos opera
 | RN-13 | [Control de facturación y cuentas por cobrar](#rn-13-control-de-facturación-y-cuentas-por-cobrar) | Facturación (documentos) y Ventas (seguimiento de cobros) | Caja/POS, Bancos, Finanzas y Contabilidad, Compras | Finanzas y Contabilidad; Caja; Compras y proveedores; privado de gerencia |
 | RN-14 | [Analítica de ventas, gastos y rentabilidad](#rn-14-analítica-de-ventas-gastos-y-rentabilidad) | Analítica | Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH, Marketing, Proyectos, GenCeo | Reportes / Gerencia; privado de gerencia |
 | RN-15 | [Propinas con registro diario, división y pago](#rn-15-propinas-con-registro-diario-división-y-pago) | Caja/POS | Operaciones, RRHH, Finanzas y Contabilidad, Bancos, WhatsApp | Caja; Operaciones / Personal; RRHH privado; Finanzas y Contabilidad |
+| RN-16 | [Producción de sabores e insumos](#rn-16-producción-de-sabores-e-insumos) | Inventario | Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica, GenCeo | Inventario; Operaciones / Personal; Finanzas y Contabilidad; privado de gerencia |
 
-**Capacidad transversal**
+**Capacidades transversales**
 
 | # | Capacidad | Agente responsable | Agentes de apoyo | Canales principales |
 |---|---|---|---|---|
 | CT-01 | [Trazabilidad centralizada de movimientos](#ct-01-trazabilidad-centralizada-de-movimientos) | Finanzas y Contabilidad (consolidación, propuesto) | Todos los agentes | Entre agentes; Finanzas y Contabilidad; privado de gerencia |
+| CT-02 | [Accountability por rol](#ct-02-accountability-por-rol) | GenCeo (configuración) y Analítica (indicadores) (propuesto) | RRHH, Operaciones, WhatsApp y todos los agentes responsables de procesos | Los que configure el cliente para cada rol e indicador |
 
 **Segregación de funciones:** Compras solicita, negocia con proveedores y prepara las órdenes de compra. Finanzas y Contabilidad valida de forma independiente las facturas contra la orden y la recepción, registra las cuentas por pagar y prepara los pagos, que libera la persona autorizada. Compras no registra cuentas por pagar, no aprueba pagos ni modifica datos bancarios de proveedores. Finanzas y Contabilidad no negocia ni crea las órdenes que revisa. Si un cliente pequeño combina roles, debe aplicar una revisión compensatoria por otra persona autorizada y dejarla registrada.
 
@@ -194,12 +202,14 @@ Los indicadores y las vistas gráficas siguientes son una **propuesta inicial** 
 | RN-13 Control de facturación y cuentas por cobrar | Asegurar que todas las ventas y compras estén documentadas fiscalmente y que las ventas a crédito se cobren a tiempo. | Cantidad y monto de ventas sin factura; facturas anuladas o sin vincular; compras y gastos sin factura recibida; porcentaje de facturas emitidas cobradas; cuentas por cobrar vencidas; antigüedad de cuentas por cobrar; días promedio de cobro. | En **Finanzas y Contabilidad** y **Caja**, ventas sin factura y documentos faltantes. En privado de gerencia, cuentas por cobrar vencidas y aprobación de recordatorios de cobro. | Facturas emitidas y recibidas por estado, ventas sin factura, antigüedad de cuentas por cobrar por cliente y evolución de cobros. |
 | RN-14 Analítica de ventas y rentabilidad | Dar al dueño una visión diaria, semanal y mensual del desempeño, con tendencias, gastos por categoría e histórico de rentabilidad para tomar decisiones. | Venta neta diaria, semanal y mensual; ticket promedio; variación contra periodos anteriores; cumplimiento de metas; gastos por categoría; margen bruto; resultado operativo y margen operativo. | En **Reportes / Gerencia**, resúmenes diarios o periódicos y respuestas rápidas. En privado de gerencia, rentabilidad detallada. Alertas de variaciones relevantes. | Tablero principal con ventas diarias, semanales y mensuales, tendencias, comparación con metas, gastos por categoría e histórico de rentabilidad por periodo, sucursal y línea. |
 | RN-15 Propinas | Registrar todas las propinas, dividirlas según la política aprobada y demostrar cuánto recibió cada persona y cuándo. | Propinas registradas por día y medio de pago; propinas distribuidas, pagadas y pendientes; diferencia entre propinas registradas y distribuidas; reclamos abiertos. | En **Caja**, confirmación del total diario y diferencias. En **RRHH privado**, detalle individual. En privado de gerencia, aprobación de distribución y pago. | Evolución de propinas por día y medio de pago, estado de distribución y pagos, y detalle por persona solo para usuarios autorizados. |
+| RN-16 Producción de sabores e insumos | Controlar la producción interna por lote o batch de sabores, bases, jarabes, infusiones, premezclas e insumos elaborados, conocer su rendimiento y costo real, y medir el retorno del capital invertido. | Rendimiento de cada lote contra la receta estándar; costo real por mililitro producido versus el teórico; porciones por batch; merma de producción; varianza de costo. A nivel de socios: retorno sobre el capital invertido en inventario de producción y punto de equilibrio por categoría de bebida. | En **Inventario**, cierre de cada lote con rendimiento, costo y merma, y alertas de desviaciones o vencimientos. En privado de gerencia, resumen periódico para socios con retorno del inventario y punto de equilibrio. | Comparación de rendimiento y costo real contra teórico por lote y receta, porciones por batch, mermas por causa y varianzas de costo; vista restringida para socios con retorno del capital en inventario de producción y punto de equilibrio por categoría de bebida. |
 
-**Capacidad transversal de auditoría y gobierno de datos**
+**Capacidades transversales de auditoría y accountability**
 
 | Capacidad | 1. Objetivo del negocio | 2. Indicadores / KPIs | 3a. Entrega por chat | 3b. Entrega en el tablero web |
 |---|---|---|---|---|
 | CT-01 Trazabilidad centralizada de movimientos | Permitir que el dueño siga cualquier movimiento de dinero, inventario u obligación desde su origen hasta su resultado contable, y viceversa, aunque la información esté en distintos sistemas. | Porcentaje de movimientos con soporte y vínculo completo; cantidad de movimientos huérfanos, duplicados o sin soporte; correcciones del periodo. | En **Alertas**, movimientos sin soporte o sin vínculo que requieren acción. En privado de gerencia, respuesta breve a consultas sobre un movimiento. | Historial central filtrable y recorrido completo de cada operación, desde su origen hasta el pago y el asiento contable, según permisos. |
+| CT-02 Accountability por rol | Que cada rol del negocio conozca los indicadores bajo su responsabilidad y reciba sus resultados por el medio que el cliente elija. | Porcentaje de roles identificados con indicadores aprobados; porcentaje de indicadores asignados con canal configurado; porcentaje de entregas exitosas; cumplimiento de metas por rol; desviaciones atendidas a tiempo. | El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. GenCeo presenta por el canal acordado las sugerencias de roles e indicadores para aprobación. | El tablero web es otra opción configurable: puede mostrar indicadores por rol, cumplimiento de metas, historial y estado de las entregas, según permisos. El cliente decide si cada indicador se publica allí. |
 
 ### 4.2 Equivalencia con la numeración anterior
 
@@ -212,6 +222,8 @@ Los indicadores y las vistas gráficas siguientes son una **propuesta inicial** 
 | RN-12 Facturación emitida y recibida conciliada con bancos | RN-12 Conciliación bancaria y tesorería; RN-13 Control de facturación y cuentas por cobrar |
 | RN-13 Analítica de ventas, gastos y rentabilidad | RN-14 Analítica de ventas, gastos y rentabilidad |
 | RN-14 Propinas con registro diario, división y pago | RN-15 Propinas con registro diario, división y pago |
+| No existía | RN-16 Producción de sabores e insumos (proceso nuevo) |
+| No existía | CT-02 Accountability por rol (capacidad transversal nueva) |
 
 ## 5. Qué hace cada agente
 
@@ -219,11 +231,11 @@ Se describen los 16 agentes existentes. Las frecuencias de captura y reporte las
 
 ### GenCeo (CEO Genérico)
 
-Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir las prioridades del dueño en procesos activos y entregar resultados consolidados. Todos los procesos.
+Definición actual: [`ceo`](../baseline/ceo/AGENT.md). **Objetivo:** Convertir las prioridades del dueño en procesos activos y entregar resultados consolidados. Todos los procesos. Coordina CT-02.
 
 - **Recaudación de información:** En el onboarding entrevista al dueño y a los encargados para identificar objetivos, sucursales, líneas de negocio, sistemas, hojas de cálculo, chats y aprobadores. Verifica con cada agente que la captura funcione y revisa periódicamente el respaldo del POS. Recibe de los agentes el estado de sus procesos y las decisiones pendientes.
 - **Chats y canales:** **Privado del dueño o gerencia:** recibe prioridades, preguntas y decisiones; envía solicitudes de aprobación, escalaciones y reportes. **Alertas:** recibe fallas y pendientes vencidos; asigna seguimiento. **Entre agentes:** solicita lotes y distribuye decisiones; recibe resultados y bloqueos. No publica información confidencial en grupos operativos.
-- **Cómo alimenta los procesos:** Prioriza los 15 procesos operativos y la capacidad transversal con el cliente, completa la ficha de configuración y coordina el aprovisionamiento de la base de datos dedicada, de la conexión exclusiva a la instancia de WhatsApp del cliente y del tablero web del cliente. Verifica los accesos y el aislamiento, y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño por chat, con enlace al tablero web cuando corresponda. Escala conflictos entre agentes y mantiene separada la información de cada cliente.
+- **Cómo alimenta los procesos:** Prioriza los 16 procesos operativos y las 2 capacidades transversales con el cliente, completa la ficha de configuración y coordina el aprovisionamiento de la base de datos dedicada, de la conexión exclusiva a la instancia de WhatsApp del cliente y del tablero web del cliente. Verifica los accesos y el aislamiento, y acuerda una prueba con un periodo real. Activa cada proceso cuando su resultado se valida. En operación, pide a Analítica los reportes, revisa que indiquen los faltantes y los entrega al dueño por chat, con enlace al tablero web cuando corresponda. Escala conflictos entre agentes y mantiene separada la información de cada cliente. Para CT-02, identifica durante el levantamiento los roles existentes en el negocio, presenta al cliente los indicadores sugeridos para cada rol y registra los canales de entrega que el cliente apruebe.
 
 ### Caja/POS
 
@@ -235,11 +247,11 @@ Definición actual: [`caja-pos`](../baseline/agents/caja-pos/AGENT.md). **Objeti
 
 ### Inventario
 
-Definición actual: [`inventario`](../baseline/agents/inventario/AGENT.md). **Objetivo:** Conocer existencias, consumo, costo de venta y rotación, y asegurar que lo recibido corresponda a lo comprado. RN-03 y RN-06; participa en CT-01 y RN-04.
+Definición actual: [`inventario`](../baseline/agents/inventario/AGENT.md). **Objetivo:** Conocer existencias, consumo, costo de venta y rotación, y asegurar que lo recibido corresponda a lo comprado. RN-03 y RN-06; participa en CT-01 y RN-04. Responsable de RN-16.
 
 - **Recaudación de información:** Lee del sistema de inventario o ERP el kardex, existencias, costos, unidades, recetas y mínimos. Si no hay sistema, usa hojas de conteo y kardex. Recibe por WhatsApp fotos de conteos, notas de envío, mermas y traslados. Obtiene de Caja/POS las ventas por producto y de Compras las órdenes pendientes.
 - **Chats y canales:** **Inventario:** recibe conteos, recepciones, traslados y mermas; devuelve confirmaciones, diferencias y solicitudes de conteo. **Compras y proveedores:** envía necesidades de reposición. **Reportes / Gerencia:** aporta costos y rotación mediante Analítica. **Entre agentes:** entrega recepciones a Compras y Finanzas y Contabilidad, costos a Finanzas y Contabilidad y Analítica, y alertas de mínimos a Compras.
-- **Cómo alimenta los procesos:** Normaliza unidades y productos, registra cada movimiento una sola vez y calcula existencias y consumo por ubicación y línea de negocio. Compara consumo teórico según recetas con consumo real según conteos. Si falta un conteo, deja el periodo pendiente y acumula el consumo hasta el siguiente conteo válido, indicando el rango.
+- **Cómo alimenta los procesos:** Normaliza unidades y productos, registra cada movimiento una sola vez y calcula existencias y consumo por ubicación y línea de negocio. Compara consumo teórico según recetas con consumo real según conteos. Si falta un conteo, deja el periodo pendiente y acumula el consumo hasta el siguiente conteo válido, indicando el rango. Registra los lotes de producción de sabores e insumos, calcula su rendimiento, costo y merma, y entrega el costo del producto elaborado a RN-03 y sus existencias a RN-06.
 
 ### Compras
 
@@ -251,11 +263,11 @@ Definición actual: [`compras`](../baseline/agents/compras/AGENT.md). **Objetivo
 
 ### Finanzas y Contabilidad
 
-Definición actual: [`finanzas-contabilidad`](../baseline/agents/finanzas-contabilidad/AGENT.md). **Objetivo:** Controlar el dinero, las obligaciones y la contabilidad, y producir resultados financieros y tributarios confiables. RN-02, CT-01, RN-10 y RN-11; RN-05 (cuentas por pagar); provisiones de RN-09.
+Definición actual: [`finanzas-contabilidad`](../baseline/agents/finanzas-contabilidad/AGENT.md). **Objetivo:** Controlar el dinero, las obligaciones y la contabilidad, y producir resultados financieros y tributarios confiables. RN-02, CT-01, RN-10 y RN-11; RN-05 (cuentas por pagar); provisiones de RN-09. Apoya RN-16.
 
 - **Recaudación de información:** Recibe cierres, movimientos bancarios, facturas, recepciones, costos de inventario, planillas y propinas de los agentes responsables. Lee el sistema contable o ERP, la aplicación financiera o las hojas del cliente, y el portal tributario cuando exista acceso autorizado. Recibe vales y comprobantes de caja chica y respuestas del contador.
 - **Chats y canales:** **Finanzas y Contabilidad:** recibe comprobantes, catálogo de cuentas y criterios del contador; envía conciliaciones, vencimientos, asientos propuestos y cálculos tributarios. **Caja:** recibe vales de caja chica y devuelve saldos o comprobantes faltantes. **Privado de gerencia:** solicita aprobación de pagos, reposiciones, ajustes, cierres y declaraciones. **Entre agentes:** recibe transacciones y devuelve clasificaciones pendientes al agente de origen.
-- **Cómo alimenta los procesos:** Clasifica cada transacción con reglas contables aprobadas, verifica que tenga soporte y evita duplicar el mismo hecho económico. Consolida el libro de movimientos, las cuentas por pagar y por cobrar, la contabilidad y los papeles de trabajo de IVA e ISR. Cierra el periodo después de resolver o documentar las diferencias y obtener aprobación.
+- **Cómo alimenta los procesos:** Clasifica cada transacción con reglas contables aprobadas, verifica que tenga soporte y evita duplicar el mismo hecho económico. Consolida el libro de movimientos, las cuentas por pagar y por cobrar, la contabilidad y los papeles de trabajo de IVA e ISR. Cierra el periodo después de resolver o documentar las diferencias y obtener aprobación. Controla el costo y las variaciones de producción y prepara para los socios el retorno sobre el capital invertido en inventario de producción y el punto de equilibrio por categoría de bebida.
 
 ### Bancos
 
@@ -275,35 +287,35 @@ Definición actual: [`facturacion`](../baseline/agents/facturacion/AGENT.md). **
 
 ### Operaciones
 
-Definición actual: [`operaciones`](../baseline/agents/operaciones/AGENT.md). **Objetivo:** Cubrir cada servicio con el personal necesario y conocer la asistencia real. RN-07; apoya RN-01, RN-08, RN-09 y RN-15.
+Definición actual: [`operaciones`](../baseline/agents/operaciones/AGENT.md). **Objetivo:** Cubrir cada servicio con el personal necesario y conocer la asistencia real. RN-07; apoya RN-01, RN-08, RN-09 y RN-15. Apoya RN-16 y CT-02.
 
 - **Recaudación de información:** Lee horarios publicados en hojas, imágenes o sistema de personal; marcas de biométrico, aplicación o POS; y avisos de entrada, salida y cambios de turno por WhatsApp. Recibe de RRHH el personal activo y las ausencias aprobadas, y de Proyectos las necesidades de eventos.
 - **Chats y canales:** **Operaciones / Personal:** recibe cambios de turno, confirmaciones y avisos de asistencia; publica horarios aprobados y solicita aclaraciones. **RRHH privado:** deriva solicitudes personales o justificantes sin difundir motivos. **Privado de gerencia:** envía turnos sin cobertura y horas extra por aprobar. **Entre agentes:** entrega asistencia confirmada a RRHH y Caja/POS.
-- **Cómo alimenta los procesos:** Compara horario planificado, cambios aprobados y marcas reales. Calcula horas trabajadas, tardanzas, salidas anticipadas, faltas y horas extra. Pide al encargado confirmar las excepciones y entrega la asistencia cerrada para nómina y propinas.
+- **Cómo alimenta los procesos:** Compara horario planificado, cambios aprobados y marcas reales. Calcula horas trabajadas, tardanzas, salidas anticipadas, faltas y horas extra. Pide al encargado confirmar las excepciones y entrega la asistencia cerrada para nómina y propinas. Informa necesidades de producción y, para CT-02, entrega los turnos y responsables de cada servicio para atribuir los indicadores al rol o equipo correspondiente.
 
 ### Recursos Humanos (RRHH)
 
-Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Administrar al personal, sus permisos y vacaciones, y preparar planillas correctas. RN-08 y RN-09; apoya RN-07 y RN-15.
+Definición actual: [`rrhh`](../baseline/agents/rrhh/AGENT.md). **Objetivo:** Administrar al personal, sus permisos y vacaciones, y preparar planillas correctas. RN-08 y RN-09; apoya RN-07 y RN-15. Apoya CT-02.
 
 - **Recaudación de información:** Lee expedientes, contratos, sistema de nómina u hojas de personal para obtener altas, bajas, puestos, salarios y condiciones. Recibe solicitudes y justificantes por chat privado. Obtiene de Operaciones la asistencia cerrada y de Finanzas y Contabilidad los pagos y provisiones.
 - **Chats y canales:** **RRHH privado:** recibe solicitudes, justificantes y consultas; responde con decisiones, saldos y boletas individuales. **Operaciones / Personal:** informa únicamente quién no estará disponible y en qué fechas, sin motivos privados. **Privado de gerencia:** solicita aprobación de permisos, vacaciones y planillas. **Finanzas y Contabilidad:** entrega la planilla aprobada solo a personas autorizadas. **Entre agentes:** entrega a Operaciones disponibilidad y a Finanzas y Contabilidad el detalle de nómina.
-- **Cómo alimenta los procesos:** Mantiene el expediente y los saldos de vacaciones. Valida solicitudes contra políticas y saldos, y tras la aprobación actualiza disponibilidad. En cada periodo de pago consolida asistencia, ausencias, novedades y descuentos autorizados, prepara la planilla y la entrega para aprobación, pago y contabilización.
+- **Cómo alimenta los procesos:** Mantiene el expediente y los saldos de vacaciones. Valida solicitudes contra políticas y saldos, y tras la aprobación actualiza disponibilidad. En cada periodo de pago consolida asistencia, ausencias, novedades y descuentos autorizados, prepara la planilla y la entrega para aprobación, pago y contabilización. Para CT-02, entrega los puestos y roles existentes, sus responsabilidades y las personas asignadas, e informa altas, bajas y cambios de rol, sin compartir datos personales innecesarios.
 
 ### Analítica
 
-Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-14; apoya RN-03 y RN-06.
+Definición actual: [`analitica`](../baseline/agents/analitica/AGENT.md). **Objetivo:** Explicar cómo evoluciona el negocio en ventas, gastos y rentabilidad. RN-14; apoya RN-03 y RN-06. Propone y calcula indicadores de RN-16 y CT-02.
 
 - **Recaudación de información:** Lee los resultados validados de Caja/POS, Ventas, Inventario, Finanzas y Contabilidad, RRHH y demás áreas, desde la base de datos dedicada del cliente y, cuando haga falta, desde sus sistemas de origen. Puede leer históricos en hojas o exportaciones para construir comparaciones. No modifica datos operativos.
 - **Chats y canales:** **Entre agentes:** recibe resultados y solicita correcciones al agente responsable; recibe de GenCeo la solicitud de reportes. **Reportes / Gerencia:** recibe preguntas y publica indicadores agregados. **Privado de gerencia:** entrega rentabilidad detallada o información sensible. No publica datos individuales de nómina o propinas en grupos. **Portal / tablero web:** pone a disposición los indicadores y series que muestran las gráficas, respetando los permisos de cada usuario.
-- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Prepara los indicadores de los 15 procesos operativos y de la capacidad transversal con las definiciones acordadas y deja disponibles para el tablero las series y los resultados de consulta, sin modificar datos operativos. Entrega los reportes por chat a GenCeo en la frecuencia acordada, agrupando días para reducir consumo, y responde consultas rápidas con las mismas cifras que muestra el tablero. Si detecta diferencias entre ambas vías, las señala y las corrige con el agente responsable.
+- **Cómo alimenta los procesos:** Unifica periodos, sucursales, monedas y líneas de negocio. Calcula indicadores diarios, semanales y mensuales, compara contra periodos anteriores y metas, y marca datos incompletos. Prepara los indicadores de los 16 procesos operativos y de las 2 capacidades transversales con las definiciones acordadas y deja disponibles para el tablero las series y los resultados de consulta, sin modificar datos operativos. Entrega los reportes por chat a GenCeo en la frecuencia acordada, agrupando días para reducir consumo, y responde consultas rápidas con las mismas cifras que muestra el tablero. Si detecta diferencias entre ambas vías, las señala y las corrige con el agente responsable. Para CT-02, sugiere indicadores según la responsabilidad de cada rol y, una vez aprobados, prepara los resultados para despacharlos por el canal que el cliente haya configurado, sin imponer un canal fijo.
 
 ### WhatsApp / mensajería
 
-Definición actual: [`whatsapp`](../baseline/agents/whatsapp/AGENT.md). **Objetivo:** Que cada evidencia enviada por chat llegue completa al agente correcto y que las respuestas salgan por el canal adecuado. Apoya los 15 procesos operativos y la capacidad transversal.
+Definición actual: [`whatsapp`](../baseline/agents/whatsapp/AGENT.md). **Objetivo:** Que cada evidencia enviada por chat llegue completa al agente correcto y que las respuestas salgan por el canal adecuado. Apoya los 16 procesos operativos y las 2 capacidades transversales. Apoya CT-02.
 
 - **Recaudación de información:** Se conecta únicamente a la instancia exclusiva del número de su cliente en el Evolution API central y escucha solo los chats autorizados por el cliente. Captura texto, imágenes, documentos, audios y hojas adjuntas, junto con identificador del mensaje, remitente, chat y hora. Vigila que la conexión y los grupos sigan entregando mensajes.
 - **Chats y canales:** **Todos los chats autorizados:** recibe mensajes en el número del cliente, que este agrega a los grupos necesarios, y responde desde ese mismo número; clasifica los mensajes por grupo, remitente y tipo de contenido. **Entre agentes:** reenvía el contenido original al agente responsable y recibe las respuestas que debe publicar. **Alertas:** informa desconexiones o grupos que dejaron de entregar mensajes.
-- **Cómo alimenta los procesos:** Aplica las reglas de ruteo configuradas, evita reenviar dos veces el mismo mensaje y conserva la referencia a la evidencia. Los mensajes ambiguos se envían a revisión. Si la conexión se interrumpe, recupera los mensajes pendientes cuando el medio lo permite o informa qué periodo quedó sin capturar. No interpreta cierres ni registra operaciones.
+- **Cómo alimenta los procesos:** Aplica las reglas de ruteo configuradas, evita reenviar dos veces el mismo mensaje y conserva la referencia a la evidencia. Los mensajes ambiguos se envían a revisión. Si la conexión se interrumpe, recupera los mensajes pendientes cuando el medio lo permite o informa qué periodo quedó sin capturar. No interpreta cierres ni registra operaciones. Para CT-02, entrega los resultados al grupo de WhatsApp del rol o al chat individual únicamente cuando el cliente configuró ese canal. Si el cliente eligió otro medio, la entrega se realiza por ese medio.
 
 ### Ventas
 
@@ -345,11 +357,11 @@ Definición actual: [`legal-cumplimiento`](../baseline/agents/legal-cumplimiento
 - **Chats y canales:** **Privado de gerencia:** envía vencimientos y riesgos y recibe decisiones. **Finanzas y Contabilidad:** comparte condiciones contractuales de pago. **Entre agentes:** entrega a Compras condiciones de contratos, a RRHH referencias de políticas laborales y a Finanzas y Contabilidad vencimientos relevantes.
 - **Cómo alimenta los procesos:** Extrae de cada documento vigente las condiciones, fechas y responsables. Avisa antes de vencimientos y entrega a los agentes solo la información que necesitan. Las reglas legales y tributarias se confirman con el asesor del cliente.
 
-## 6. Detalle de los 15 procesos operativos y la capacidad transversal
+## 6. Detalle de los 16 procesos operativos y las 2 capacidades transversales
 
 Las fórmulas y los flujos detallados de esta sección son propuestas de implementación funcional. Cada cliente confirma sus reglas antes de activar el proceso.
 
-Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sección 6.2.
+Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sección 6.1, y sus indicadores pueden asignarse a roles mediante CT-02.
 
 ### RN-01. Conciliación de turno
 
@@ -439,7 +451,7 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 
 **1. Objetivo del negocio:** Saber cuánto cuestan los insumos consumidos para generar las ventas de cada línea, por ejemplo bebidas, alimentos u otras que defina el cliente, y obtener el margen bruto de cada una.
 
-**Fuentes:** POS con productos y líneas de negocio; sistema de inventario o ERP; recetas; compras y costos; conteos físicos; traslados; mermas; cortesías y consumo de personal.
+**Fuentes:** POS con productos y líneas de negocio; sistema de inventario o ERP; recetas; compras y costos; lotes de producción interna y su costo (RN-16); conteos físicos; traslados; mermas; cortesías y consumo de personal.
 
 **Chats y canales:** **Inventario:** recibe conteos, mermas, traslados y cambios de receta; solicita conteos faltantes. **Finanzas y Contabilidad:** recibe el costo consolidado para contabilizarlo. **Reportes / Gerencia:** recibe costo y margen por línea mediante Analítica.
 
@@ -569,7 +581,7 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 
 **1. Objetivo del negocio:** Saber qué productos se consumen rápido o lento, cuánto capital está inmovilizado y cuándo reponer, para evitar faltantes y pérdidas por vencimiento.
 
-**Fuentes:** Kardex y existencias del sistema de inventario o ERP; conteos físicos; ventas del POS; recetas; compras; fechas de vencimiento; tiempos de entrega de proveedores.
+**Fuentes:** Kardex y existencias del sistema de inventario o ERP; conteos físicos; ventas del POS; recetas; compras; lotes de producción interna (RN-16); fechas de vencimiento; tiempos de entrega de proveedores.
 
 **Chats y canales:** **Inventario:** recibe conteos y reportes de vencimiento; publica alertas de productos por agotarse o vencer. **Compras y proveedores:** recibe sugerencias de reposición y de reducción de compras. **Reportes / Gerencia:** recibe indicadores mediante Analítica.
 
@@ -980,11 +992,65 @@ Todos los procesos operativos alimentan la capacidad transversal CT-01 de la sec
 
 **Configuración por cliente:** Política de reparto, elegibilidad, deducciones, redondeo, periodicidad de pago, medio de pago y aprobadores.
 
+### RN-16. Producción de sabores e insumos
+
+**Responsables:** Inventario, que incluye el área opcional de producción y recetas. Apoyan Operaciones, Compras, Finanzas y Contabilidad, Caja/POS, Analítica y GenCeo.
+
+**1. Objetivo del negocio:** Controlar la producción interna por lote o batch de sabores, bases, jarabes, infusiones, premezclas e insumos elaborados, conocer su rendimiento y costo real, y medir el retorno del capital invertido.
+
+**Fuentes:** Recetas estándar y sus versiones; órdenes o registros de producción; kardex del sistema de inventario o ERP; hojas de producción; fotos o mensajes del personal de barra y cocina; costos de compra; conteos; POS; costos de personal y gastos de Finanzas y Contabilidad.
+
+**Chats y canales:** **Inventario:** recibe inicio y cierre de lotes, cantidades consumidas y obtenidas, mermas y vencimientos; devuelve diferencias y solicita aclaraciones. **Operaciones / Personal:** comunica necesidades de producción por turno. **Finanzas y Contabilidad:** recibe costos de lotes y variaciones. **Privado de gerencia:** recibe indicadores para socios y aprueba cambios de receta o ajustes relevantes.
+
+**Entradas:** Identificador del lote, producto elaborado, versión de la receta, fecha, sucursal, responsable, insumos planificados y consumidos, costos, mano de obra y otros costos directos si el cliente los incluye, cantidad utilizable obtenida, tamaño de porción, mermas y sus causas, lote de destino y vencimiento.
+
+**Flujo y consolidación:**
+
+1. Inventario mantiene la receta estándar vigente: insumos, cantidades, rendimiento esperado en mililitros u otra unidad, tamaño de porción y costo teórico.
+2. Operaciones o Inventario planifica la producción según existencias, demanda y rotación (RN-06). Si faltan insumos, se solicita reposición a Compras (RN-04).
+3. Al iniciar el lote, se registra el identificador y los insumos entregados a producción.
+4. Al cerrar, el responsable reporta los insumos realmente consumidos, las devoluciones a bodega, la cantidad utilizable obtenida y las mermas.
+5. Inventario descuenta los insumos consumidos y da entrada al producto elaborado como un nuevo lote, con su costo real, ubicación y vencimiento. La producción es una transformación de inventario, no una venta.
+6. Calcula rendimiento, costo por mililitro, porciones, merma y varianza de costo, y solicita explicación de las diferencias fuera de tolerancia.
+7. Entrega el producto elaborado y su costo a RN-03. Cuando se vende una bebida o se consume el insumo, el costo de venta usa ese lote; la rotación y el vencimiento se controlan en RN-06.
+8. Finanzas y Contabilidad registra la transformación, las variaciones y las mermas según la política contable del cliente.
+9. Por periodo, Finanzas y Contabilidad y Analítica calculan para los socios el retorno sobre el capital invertido en inventario de producción y el punto de equilibrio por categoría de bebida.
+
+**Validaciones y excepciones:**
+
+- Cada lote usa una versión identificada de la receta; un cambio de receta no modifica lotes cerrados.
+- Las unidades se convierten con equivalencias aprobadas. Para insumos elaborados que no se miden en mililitros, se reporta el costo por gramo o unidad y solo se convierte a mililitros si existe una equivalencia aprobada.
+- La merma se registra una sola vez: si ya está incluida en la diferencia entre insumos entregados y producto obtenido, no se vuelve a descontar.
+- El costo de producción no se reconoce de nuevo como costo de venta hasta que el producto se vende o se consume, según la política del cliente.
+- Si falta el rendimiento, el costo o la cantidad de un lote, el lote queda pendiente; no se calcula con valores inventados.
+- Los indicadores de socios solo se entregan a personas autorizadas.
+
+**2. Indicadores / KPIs:** Rendimiento de cada lote contra la receta estándar; costo real por mililitro producido versus el teórico; porciones por batch; merma de producción; varianza de costo. A nivel de socios: retorno sobre el capital invertido en inventario de producción y punto de equilibrio por categoría de bebida.
+
+- **Rendimiento de cada lote contra la receta estándar:** cantidad utilizable obtenida ÷ cantidad esperada según la receta estándar, ajustada al tamaño del lote × 100.
+- **Costo real por mililitro producido versus el teórico:** costo real del lote ÷ mililitros utilizables producidos, comparado con costo teórico de la receta ÷ mililitros esperados. Se muestra la diferencia en monto y porcentaje.
+- **Porciones por batch:** cantidad utilizable del lote ÷ tamaño estándar de la porción, comparada con las porciones esperadas según la receta.
+- **Merma de producción:** cantidad perdida o descartada durante la producción, su valor al costo y su porcentaje sobre la cantidad esperada, desglosada por causa.
+- **Varianza de costo:** costo real del lote − costo estándar de la producción obtenida. Cuando sea posible, se separa en variación por precio de insumos y variación por cantidad o rendimiento; un valor positivo indica sobrecosto.
+- **Socios — retorno sobre el capital invertido en inventario de producción:** margen de contribución del periodo generado por los productos que utilizan inventario de producción ÷ valor promedio del inventario de producción del mismo periodo × 100. El cliente aprueba la definición del retorno y la asignación del margen.
+- **Socios — punto de equilibrio por categoría de bebida:** costos fijos asignados a la categoría ÷ margen de contribución porcentual de la categoría, para obtener las ventas de equilibrio; o costos fijos asignados ÷ margen de contribución promedio por porción, para obtener las porciones de equilibrio.
+
+**3. Forma de entrega:**
+
+- **Por chat:** En **Inventario**, cierre de cada lote con rendimiento, costo y merma, y alertas de desviaciones o vencimientos. En privado de gerencia, resumen periódico para socios con retorno del inventario y punto de equilibrio.
+- **En el tablero web:** Comparación de rendimiento y costo real contra teórico por lote y receta, porciones por batch, mermas por causa y varianzas de costo; vista restringida para socios con retorno del capital en inventario de producción y punto de equilibrio por categoría de bebida.
+
+**Entregables:** Registro de lotes producidos; movimientos de consumo y entrada de productos elaborados; costo por mililitro y por porción; reporte de mermas y variaciones; reporte para socios.
+
+**Criterio de aceptación:** Un lote con menor rendimiento que la receta, un insumo a precio distinto y una merma descuenta los insumos, ingresa solo la cantidad utilizable y calcula correctamente todos los indicadores. Su costo llega a RN-03 sin duplicarse, y los indicadores de socios solo son visibles para usuarios autorizados.
+
+**Configuración por cliente:** Recetas y versiones, unidades, tamaños de porción, costos incluidos en producción, tratamiento contable de mermas y variaciones, tolerancias, vida útil, categorías de bebida, asignación de costos fijos y definición del retorno para socios.
+
 ### 6.1 Capacidad transversal: auditoría y gobierno de datos
 
 ### CT-01. Trazabilidad centralizada de movimientos
 
-Esta capacidad no es un proceso operativo independiente: es una capa transversal de auditoría y gobierno de datos que atraviesa los 15 procesos operativos, desde RN-01 hasta RN-15.
+Esta capacidad no es un proceso operativo independiente: es una capa transversal de auditoría y gobierno de datos que atraviesa los 16 procesos operativos, desde RN-01 hasta RN-16.
 
 **Responsables:** Finanzas y Contabilidad consolida la vista central (propuesta). Cada agente sigue siendo responsable de escribir sus propios movimientos.
 
@@ -1026,26 +1092,81 @@ Esta capacidad no es un proceso operativo independiente: es una capa transversal
 
 **Configuración por cliente:** Dónde se presenta la vista central, permisos, retención de evidencias y frecuencia de revisión.
 
+### 6.2 Capacidad transversal: accountability por rol
+
+Esta capacidad transversal asigna indicadores de todos los procesos operativos a los roles del negocio y distribuye sus resultados por los canales que el cliente configure.
+
+### CT-02. Accountability por rol
+
+**Responsables:** Se propone que GenCeo coordine la identificación de roles y la aprobación de la configuración, y que Analítica sugiera y calcule los indicadores. RRHH aporta los puestos y las personas asignadas; Operaciones aporta turnos y responsables de cada servicio; WhatsApp y los demás medios entregan los resultados.
+
+**1. Objetivo del negocio:** Que cada rol del negocio conozca los indicadores bajo su responsabilidad y reciba sus resultados por el medio que el cliente elija.
+
+**Fuentes:** Entrevistas de levantamiento; organigrama; expedientes y puestos de RRHH; horarios y turnos; usuarios y roles del POS y otros sistemas; indicadores de los 16 procesos operativos.
+
+**Chats y canales:** **Privado de gerencia:** GenCeo presenta los roles y las sugerencias, y el cliente aprueba o modifica la asignación. **Entre agentes:** RRHH y Operaciones entregan roles, personas y turnos; Analítica prepara resultados. **Canales configurados por el cliente:** grupo de WhatsApp del rol, chat individual, tablero web, correo u otro medio disponible.
+
+**Entradas:** Roles existentes, responsabilidades, personas asignadas y su vigencia, sucursales, turnos, indicadores, metas, umbrales, nivel de detalle, canales, destinatarios y frecuencia de entrega.
+
+**Flujo y consolidación:**
+
+1. **Identificación.** Durante el levantamiento y la configuración, GenCeo identifica los roles existentes en el negocio del cliente a partir de entrevistas, organigrama, RRHH, turnos y sistemas. Presenta la lista al cliente para confirmarla.
+2. **Sugerencia.** Analítica sugiere indicadores para cada rol según sus responsabilidades y los procesos del negocio. Por ejemplo, el **personal de barra** es responsable del **costo de mercadería y merma**; los **meseros** son responsables del **ticket promedio por mesa, tiempo de atención y porcentaje de mesas con pedido adicional**. La sugerencia es extensible a otros roles del cliente, como cocina, caja, gerencia o socios.
+3. **Aprobación.** El cliente aprueba, cambia o descarta cada sugerencia y define metas y umbrales. Ninguna asignación se activa sin su aprobación.
+4. **Configuración de entrega.** Para cada indicador o grupo de indicadores, el cliente elige uno o varios canales: grupo de WhatsApp del rol, chat individual, tablero web u otro medio. También define destinatarios, frecuencia y si se envía siempre o solo cuando se supera un umbral. El stack no impone un canal fijo.
+5. **Cálculo y atribución.** Analítica calcula los indicadores con los datos de los procesos responsables y los atribuye al rol, equipo o persona según los turnos y registros disponibles.
+6. **Despacho.** Los resultados se envían únicamente por los canales configurados, respetando permisos y confidencialidad. Cada envío queda registrado con indicador, periodo, destinatario, canal y estado.
+7. **Seguimiento.** El responsable puede comentar o aclarar un resultado. Las desviaciones se escalan según las reglas del cliente.
+8. **Mantenimiento.** Cuando cambia un puesto, una persona o un canal, RRHH u Operaciones informa el cambio y GenCeo propone actualizar la configuración para aprobación del cliente.
+
+**Validaciones y excepciones:**
+
+- Las sugerencias son propuestas; el cliente decide qué indicadores corresponden a cada rol.
+- Solo se atribuyen indicadores que el rol puede influir y que tienen datos suficientes. Si no se puede atribuir un resultado a una persona, se muestra por equipo o turno.
+- Un grupo recibe únicamente información que todos sus integrantes están autorizados a ver. Los indicadores individuales sensibles se envían solo a destinatarios autorizados.
+- Si un indicador no tiene canal configurado o el envío falla, queda pendiente y se avisa a GenCeo; no se redirige automáticamente a un canal no autorizado.
+- Los cambios de roles y asignaciones conservan historial y fecha de vigencia.
+
+**2. Indicadores / KPIs:** Porcentaje de roles identificados con indicadores aprobados; porcentaje de indicadores asignados con canal configurado; porcentaje de entregas exitosas; cumplimiento de metas por rol; desviaciones atendidas a tiempo.
+
+- **Porcentaje de roles identificados con indicadores aprobados.**
+- **Porcentaje de indicadores asignados con canal de entrega configurado.**
+- **Porcentaje de entregas exitosas** en el canal y la frecuencia configurados.
+- **Cumplimiento de metas por rol**, según los indicadores aprobados para cada uno.
+- **Desviaciones atendidas a tiempo**, según los plazos del cliente.
+
+**3. Forma de entrega:**
+
+- **Por chat:** El chat es una de las opciones: el cliente puede elegir el grupo de WhatsApp del rol, el chat individual u otro medio para cada indicador. GenCeo presenta por el canal acordado las sugerencias de roles e indicadores para aprobación.
+- **En el tablero web:** El tablero web es otra opción configurable: puede mostrar indicadores por rol, cumplimiento de metas, historial y estado de las entregas, según permisos. El cliente decide si cada indicador se publica allí.
+
+**Entregables:** Catálogo aprobado de roles del cliente; matriz de indicadores por rol; configuración de canales y frecuencias; resultados por rol; registro de entregas y seguimiento.
+
+**Criterio de aceptación:** En un cliente de prueba con barra, meseros, cocina y otro rol propio, el stack identifica los roles y sugiere indicadores. Tras la aprobación, envía a barra su costo de mercadería y merma por un grupo, a un mesero sus indicadores por chat individual y a gerencia los suyos por el tablero u otro medio configurado. Cambiar un canal modifica la entrega sin alterar el indicador.
+
+**Configuración por cliente:** Roles, personas, indicadores por rol, metas, umbrales, canales, destinatarios, frecuencias, permisos, reglas de escalamiento y medio alternativo autorizado.
+
 ## 7. Secuencia de información entre procesos
 
 1. **Personal:** RRHH mantiene el personal y las ausencias (RN-08); Operaciones publica turnos y confirma asistencia (RN-07).
-2. **Operación diaria:** Caja/POS concilia turnos (RN-01) y registra propinas (RN-15). Inventario registra consumo (RN-03). Finanzas y Contabilidad controla cajas chicas (RN-02).
+2. **Operación diaria:** Caja/POS concilia turnos (RN-01) y registra propinas (RN-15). Inventario registra la producción de sabores e insumos (RN-16), su consumo y costo (RN-03) y su rotación (RN-06). Finanzas y Contabilidad controla cajas chicas (RN-02).
 3. **Abastecimiento:** la rotación y los mínimos generan necesidades (RN-06); Compras gestiona las órdenes y recepciones (RN-04) y entrega el expediente a Finanzas y Contabilidad, que valida las facturas y gestiona las cuentas por pagar (RN-05).
 4. **Documentos y dinero:** Facturación controla los documentos emitidos y recibidos, y Ventas da seguimiento a las cuentas por cobrar (RN-13). Bancos concilia todos los movimientos bancarios: ventas, depósitos, pagos a proveedores, nómina, impuestos y traslados (RN-12).
 5. **Cierre periódico:** RRHH prepara la nómina y Finanzas y Contabilidad calcula provisiones (RN-09), contabiliza (RN-10) y prepara impuestos (RN-11).
 6. **Control transversal:** todos los movimientos alimentan la capacidad transversal de trazabilidad centralizada (CT-01), y los resultados alimentan la analítica (RN-14).
 7. **Entrega al cliente:** los resultados e indicadores se comunican por chat y quedan disponibles para consulta gráfica en el tablero web del cliente.
+8. **Accountability por rol:** Analítica prepara los indicadores aprobados para cada rol y los despacha por el canal que el cliente configuró para cada indicador (CT-02).
 
 ## 8. Puesta en marcha con un cliente
 
-1. GenCeo presenta los 15 procesos operativos y la capacidad transversal, y acuerda con el dueño qué activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
-2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2.
+1. GenCeo presenta los 16 procesos operativos y las 2 capacidades transversales, y acuerda con el dueño qué activar y en qué orden, junto con los indicadores, metas y la forma de entrega de cada uno.
+2. Para cada objetivo, identifica las fuentes actuales del cliente, aunque sean hojas de cálculo o chats, y completa la ficha de la sección 2.2. En este levantamiento identifica los roles existentes en el negocio y sugiere los indicadores correspondientes a cada rol (CT-02); el cliente aprueba los indicadores y elige el canal de entrega de cada uno.
 3. El proveedor prepara la cuenta de Grok Bot del cliente y despliega sus agentes. Como parte de la instanciación, **crea la base de datos dedicada del cliente** y configura la conexión y los permisos de acceso de cada agente, guardando las credenciales en la bóveda.
 4. El proveedor crea en el **Evolution API central** la instancia exclusiva para el número de WhatsApp del cliente, vincula el número y configura la cuenta del cliente para que acceda únicamente a esa instancia.
 5. El cliente agrega su número a los grupos de WhatsApp necesarios. GenCeo asigna esos chats a los canales definidos y confirma participantes y aprobadores.
 6. El proveedor habilita el **portal / tablero web** del cliente, lo conecta en modo de solo lectura a su base de datos dedicada y crea los usuarios con sus roles. Se configuran los indicadores, metas y vistas acordados.
 7. Se conectan los sistemas externos del cliente y se verifica que la base de datos, la instancia de WhatsApp, el tablero web y las credenciales estén aislados de otros clientes.
-8. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles. Se prueba la entrega por ambas vías: el mensaje llega al chat correcto, el tablero muestra las gráficas y ambas vías presentan las mismas cifras. También se verifica que cada rol vea solo la información permitida.
+8. Cada agente realiza una captura de prueba, guarda el resultado en la base de datos del cliente y el cliente lo compara con sus propios controles. Se prueba la entrega por ambas vías: el mensaje llega al chat correcto, el tablero muestra las gráficas y ambas vías presentan las mismas cifras. También se verifica que cada rol vea solo la información permitida y que los indicadores de CT-02 lleguen por los canales configurados por el cliente.
 9. El proceso se activa cuando cumple su criterio de aceptación. Los faltantes de integración se cubren temporalmente con un procedimiento manual documentado.
 10. Si después cambia un sistema externo del cliente o se adapta su base de datos, se actualiza la captura y se repite la validación en ambas vías, conservando el objetivo y los resultados esperados.
 
@@ -1061,6 +1182,11 @@ Esta capacidad no es un proceso operativo independiente: es una capa transversal
 - PENDIENTE: cantidad de información histórica que se incorporará al iniciar.
 - PENDIENTE: tecnología y alojamiento del tablero web, usuarios y roles, vistas prioritarias y frecuencia de actualización.
 - PENDIENTE: metas y umbrales de los indicadores de cada proceso.
+
+- PENDIENTE: recetas estándar, unidades, tamaños de porción y costos incluidos en la producción de sabores e insumos (RN-16).
+- PENDIENTE: definición del retorno sobre el capital invertido en inventario de producción y asignación de costos fijos para el punto de equilibrio por categoría de bebida (RN-16).
+- PENDIENTE: roles existentes, indicadores aprobados por rol y canal de entrega de cada indicador (CT-02).
+- PENDIENTE: confirmar a GenCeo y Analítica como responsables de CT-02 y definir los medios de entrega adicionales que soporte la plataforma.
 
 ## 10. Relación con la documentación existente
 

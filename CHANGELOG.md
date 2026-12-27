@@ -4,6 +4,7 @@ Formato: versión semántica del repo (`vX.Y.Z`). Las versiones de procesos en `
 
 ## Sin publicar
 
+- Nuevo proceso RN-16, Producción de sabores e insumos, con indicadores operativos y para socios, y nueva capacidad transversal CT-02, Accountability por rol, con despacho de indicadores por los canales que configure el cliente. El documento queda con **16 procesos operativos y 2 capacidades transversales**. Instrucción del dueño del 26/12/2026.
 - Reestructuración de los requerimientos de negocio en **15 procesos operativos y 1 capacidad transversal**: se separan Compras y recepción (RN-04) y Cuentas por pagar (RN-05), así como Conciliación bancaria y tesorería (RN-12) y Control de facturación y cuentas por cobrar (RN-13); la trazabilidad centralizada pasa a ser CT-01. La equivalencia con la numeración anterior está en la sección 4.2 del documento. Instrucción del dueño del 26/12/2026.
 - Entrega dual de información por chat y tablero web de reportería gráfica por cliente. Cada uno de los 14 procesos separa objetivo de negocio, indicadores (KPIs) y forma de entrega. Instrucción del dueño del 26/12/2026.
 - Arquitectura de instanciación: base de datos dedicada aprovisionada por el proveedor para cada cliente y Evolution API central con una instancia aislada por cliente y número de WhatsApp. Instrucción del dueño del 26/12/2026.

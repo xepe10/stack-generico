@@ -11,13 +11,13 @@ Línea base **genérica** y versionada del stack de agentes para bares y restaur
 
 ## Enfoque por objetivos de negocio
 
-El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 15 procesos operativos y una capacidad transversal de trazabilidad centralizada: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
+El punto de partida del stack son los **objetivos del negocio** y los resultados operativos y financieros que necesita el cliente. Los [Requerimientos de negocio](docs/REQUERIMIENTOS_NEGOCIO.md) definen 16 procesos operativos, incluida la producción de sabores e insumos, y dos capacidades transversales, trazabilidad centralizada y accountability por rol: qué información recauda cada agente de los sistemas del cliente, en qué chats circula y cómo se valida y consolida para obtener esos resultados.
 
 Al instanciar un cliente, el proveedor del stack le **aprovisiona una base de datos dedicada** y configura la conexión y el acceso de sus agentes, además de las conexiones con los sistemas externos del cliente. El modelo de esa base se guía por los objetivos de negocio; el esquema ERP de `baseline/schema/` sirve como punto de partida adaptable.
 
 Cada cliente tiene su propia cuenta de Grok Bot y su propio número de WhatsApp, que agrega a los grupos necesarios. La plataforma opera un **Evolution API central** con una instancia por cliente y número; la cuenta de cada cliente accede únicamente a su propia instancia. Ver [arquitectura de instanciación por cliente](docs/REQUERIMIENTOS_NEGOCIO.md#11-arquitectura-de-instanciación-por-cliente).
 
-La información se entrega por **dos vías**: chats, para consultas rápidas, alertas y resúmenes, y un **tablero web por cliente**, para reportería gráfica conectada únicamente a la base de datos de ese cliente. Cada proceso distingue su objetivo de negocio, sus indicadores (KPIs) y su forma de entrega.
+La información se entrega por **dos vías**: chats, para consultas rápidas, alertas y resúmenes, y un **tablero web por cliente**, para reportería gráfica conectada únicamente a la base de datos de ese cliente. Cada proceso distingue su objetivo de negocio, sus indicadores (KPIs) y su forma de entrega. El stack identifica los roles de cada cliente, sugiere indicadores para cada rol y despacha sus resultados por el canal que el cliente configure, sin imponer un canal fijo.
 
 ## Qué es y qué no es
 
